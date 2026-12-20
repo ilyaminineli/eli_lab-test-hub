@@ -72,13 +72,13 @@ def make_page(paths, width, height, fps):
         if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
         else if(mode==='trace'){const u=clamp((t-(.075+i*.018))/.53);a=smooth((t-.62)/.12);tr=u>0?1-smooth((t-.56)/.12):0;dash=lens[i]*(1-out(u))}
         else if(mode==='phase'){a=smooth((t-.24)/.32)*(.84+.16*Math.sin(t*195+i*3.1))}
-        else if(mode==='drift'){const p=t*Math.PI*2+i*.47;x=Math.sin(p)*.85;y=Math.cos(p)*.7}
+        else if(mode==='drift'){const p=t*Math.PI*2+i*.47;x=Math.sin(p)*3.2;y=Math.cos(p)*2.4;a=.96+.04*Math.sin(t*Math.PI*2)}
         return {x,y,a,tr,dash};
       });
       if(mode==='phase'){
         const life=Math.sin(Math.PI*clamp((t-.08)/.69)),strength=Math.max(0,life)*(.7+.3*Math.sin(t*90)),decay=1-smooth((t-.53)/.25);
-        c.save();c.translate(22*(1-smooth(t/.62)),0);c.globalAlpha=strength*.66*decay;c.strokeStyle='#a3c7bb';c.lineWidth=2.6;paths.forEach(p=>c.stroke(p));c.restore();
-        c.save();c.translate(-18*(1-smooth(t/.62)),0);c.globalAlpha=strength*.43*decay;c.strokeStyle='#cf9a91';c.lineWidth=2.6;paths.forEach(p=>c.stroke(p));c.restore();
+        c.save();c.translate(30*(1-smooth(t/.62)),0);c.globalAlpha=strength*.82*decay;c.strokeStyle='#a3c7bb';c.lineWidth=3.0;paths.forEach(p=>c.stroke(p));c.restore();
+        c.save();c.translate(-26*(1-smooth(t/.62)),0);c.globalAlpha=strength*.65*decay;c.strokeStyle='#cf9a91';c.lineWidth=3.0;paths.forEach(p=>c.stroke(p));c.restore();
       }
       if(mode==='trace'){
         c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';
