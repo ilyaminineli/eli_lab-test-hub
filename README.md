@@ -34,4 +34,4 @@ Tempo, displacement and mark colour are adjustable. The page respects `prefers-r
 - `assets/logo/parts/0.svg` through `5.svg` — supplied separate vector elements.
 - `index.html` — self-contained preview; the animation uses inline SVG paths to avoid runtime asset loading.
 
-The source SVGs are preserved as received. The preview's animated paths are copies of those same six source paths.
+The combined source SVG is retained as supplied. The six component files keep the original viewBox and exact path data; redundant nested namespace declarations in the standalone component wrappers are normalized away. The preview's animated paths are exact copies of those six path data strings.
