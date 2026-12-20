@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Frame-controlled ELI_LAB SVG motion renderer."""
+from __future__ import annotations
+import argparse, base64, json, shutil, subprocess, sys
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PARTS = ROOT / "assets" / "logo" / "parts"
+NAMES = {
+    "lock": "01-vector-lock.mp4",
+    "trace": "02-trace-reveal.mp4",
+    "phase": "03-phase-shift.mp4",
+    "drift": "04-signal-drift.mp4",
+}
+
+def load_parts():
+    parts = []
+    for i in range(6):
+        path = PARTS / f"{i}.svg"
+        if not path.exists():
+            raise FileNotFoundError(path)
+        root = ET.parse(path).getroot()
+        node = next((e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "path"), None)
+        if node is None or not node.attrib.get("d"):
+            raise ValueError(f"No path data in {path}")
+        parts.append(node.attrib["d"])
+    source = ET.parse(ROOT / "assets/logo/source/eli_lab-logo.svg").getroot()
+    original = [e.attrib.get("d") for e in source.iter() if e.tag.rsplit("}", 1)[-1] == "path"]
+    if original != parts:
+        raise ValueError("Component geometry does not match the combined source logo.")
+    return parts
+
+def make_page(paths, width, height, fps):
+    html = r"""<!doctype html><html><head><meta charset="utf-8"><style>
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b0a}
+    canvas{display:block;width:100vw;height:100vh}
+    </style></head><body><canvas id="out" width="__W__" height="__H__"></canvas><script>
+    const DATA=__PATHS__, W=__W__, H=__H__, FPS=__FPS__;
+    const OFF=[[-178,132],[178,-132],[-230,-18],[155,112],[-88,168],[0,-190]];
+    const canvas=document.getElementById('out'), c=canvas.getContext('2d',{alpha:false,desynchronized:true});
+    const paths=DATA.map(d=>new Path2D(d));
+    const meas=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    meas.style.cssText='position:absolute;left:-100px;top:-100px;visibility:hidden';
+    const lengths=DATA.map(d=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);meas.appendChild(p);return p});
+    document.body.appendChild(meas); const lens=lengths.map(p=>p.getTotalLength());
+    const clamp=x=>Math.max(0,Math.min(1,x));
+    const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+    const out=x=>1-Math.pow(1-clamp(x),3);
+    const back=x=>{x=clamp(x);const k=1.35;return 1+(k+1)*Math.pow(x-1,3)+k*Math.pow(x-1,2)};
+    function background(){
+      const g=c.createRadialGradient(W*.5,H*.48,H*.04,W*.5,H*.48,W*.62);
+      g.addColorStop(0,'#17201a');g.addColorStop(.53,'#101511');g.addColorStop(1,'#090b0a');
+      c.fillStyle=g;c.fillRect(0,0,W,H);
+      c.save();c.strokeStyle='rgba(145,163,147,.07)';c.lineWidth=1;
+      for(let x=0;x<=W;x+=48){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke()}
+      for(let y=0;y<=H;y+=48){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke()}
+      c.restore();
+      const glow=c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.32);
+      glow.addColorStop(0,'rgba(214,243,106,.045)');glow.addColorStop(1,'rgba(214,243,106,0)');
+      c.fillStyle=glow;c.fillRect(0,0,W,H);
+      c.save();c.strokeStyle='rgba(156,175,159,.085)';c.lineWidth=1;c.beginPath();
+      c.moveTo(W*.14,H*.5);c.lineTo(W*.86,H*.5);c.moveTo(W*.5,H*.13);c.lineTo(W*.5,H*.87);c.stroke();
+      c.strokeStyle='rgba(160,176,161,.07)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.32,0,Math.PI*2);c.stroke();
+      c.setLineDash([2,11]);c.strokeStyle='rgba(160,176,161,.05)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);c.stroke();c.restore();
+    }
+    function draw(mode,t){
+      background();const scale=W*.705/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
+      c.save();c.translate(x0,y0);c.scale(scale,scale);
+      const states=paths.map((p,i)=>{let x=0,y=0,a=1,tr=0,dash=lens[i];
+        if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
+        else if(mode==='trace'){const u=clamp((t-(.075+i*.018))/.53);a=smooth((t-.62)/.12);tr=u>0?1-smooth((t-.56)/.12):0;dash=lens[i]*(1-out(u))}
+        else if(mode==='phase'){a=smooth((t-.24)/.32)*(.84+.16*Math.sin(t*195+i*3.1))}
+        else if(mode==='drift'){const p=t*Math.PI*2+i*.47;x=Math.sin(p)*.85;y=Math.cos(p)*.7}
+        return {x,y,a,tr,dash};
+      });
+      if(mode==='phase'){
+        const life=Math.sin(Math.PI*clamp((t-.08)/.69)),strength=Math.max(0,life)*(.7+.3*Math.sin(t*90)),decay=1-smooth((t-.53)/.25);
+        c.save();c.translate(22*(1-smooth(t/.62)),0);c.globalAlpha=strength*.66*decay;c.strokeStyle='#a3c7bb';c.lineWidth=2.6;paths.forEach(p=>c.stroke(p));c.restore();
+        c.save();c.translate(-18*(1-smooth(t/.62)),0);c.globalAlpha=strength*.43*decay;c.strokeStyle='#cf9a91';c.lineWidth=2.6;paths.forEach(p=>c.stroke(p));c.restore();
+      }
+      if(mode==='trace'){
+        c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';
+        states.forEach((s,i)=>{c.globalAlpha=s.tr;c.setLineDash([lens[i]]);c.lineDashOffset=s.dash;c.stroke(paths[i])});c.restore();
+      }
+      c.fillStyle='#edf1eb';states.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.globalAlpha=s.a;c.fill(paths[i]);c.restore()});
+      c.restore();
+      let ba=0,by=0;
+      if(mode==='trace'){ba=.8*(1-smooth((t-.84)/.08));by=H*(.11+.76*clamp((t-.1)/.82))}
+      if(mode==='phase'){ba=.45*(1-smooth((t-.52)/.11));by=H*(.22+.55*clamp(t/.75))}
+      if(ba>0){const g=c.createLinearGradient(W*.08,0,W*.92,0);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,'+(ba*.9)+')');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(W*.08,by,W*.84,2)}
+    }
+    window.recordClip=async function(mode,duration){
+      const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';
+      if(!MediaRecorder.isTypeSupported(mime))throw new Error('WebM MediaRecorder is not supported in this browser.');
+      const stream=canvas.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:22000000}),chunks=[];
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      const stopped=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=e=>reject(e.error||new Error('Recorder failed'))});
+      rec.start(250);const start=performance.now();
+      await new Promise(resolve=>{function tick(now){const elapsed=(now-start)/1000;draw(mode,clamp(elapsed/duration));if(elapsed>=duration){rec.stop();resolve()}else requestAnimationFrame(tick)}draw(mode,0);requestAnimationFrame(tick)});
+      await stopped;stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(chunks,{type:mime}),buf=await blob.arrayBuffer(),bytes=new Uint8Array(buf);let binary='',step=32768;
+      for(let i=0;i<bytes.length;i+=step)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+step,bytes.length)));
+      return {base64:btoa(binary),size:blob.size};
+    };
+    draw('lock',0);
+    </script></body></html>"""
+    return (html.replace("__W__", str(width)).replace("__H__", str(height))
+            .replace("__FPS__", str(fps)).replace("__PATHS__", json.dumps(paths)))
+
+def render_one(page, mode, output, width, height, fps, duration):
+    print(f"Rendering {mode} ({width}x{height}, {fps} fps, {duration}s)…", flush=True)
+    result = page.evaluate("async a => await window.recordClip(a[0],a[1])", [mode, duration])
+    temp = output / ("." + mode + ".webm")
+    temp.write_bytes(base64.b64decode(result["base64"]))
+    target = output / NAMES[mode]
+    subprocess.run([
+        "ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(temp),
+        "-an","-vf",f"tpad=stop_mode=clone:stop_duration=0.25,fps={fps}",
+        "-frames:v",str(int(round(fps*duration))),"-c:v","libx264","-preset","slow","-crf","17",
+        "-pix_fmt","yuv420p","-profile:v","high","-r",str(fps),"-movflags","+faststart",str(target)
+    ],check=True)
+    temp.unlink(missing_ok=True)
+    print(f"  wrote {target} ({target.stat().st_size/1048576:.2f} MiB)",flush=True)
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--mode",choices=["all",*NAMES],default="all")
+    p.add_argument("--output",type=Path,default=ROOT/"renders")
+    p.add_argument("--width",type=int,default=1920);p.add_argument("--height",type=int,default=1080)
+    p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=6.0)
+    a=p.parse_args()
+    if not shutil.which("ffmpeg"):raise RuntimeError("FFmpeg must be installed and available on PATH.")
+    if a.width<640 or a.height<360 or a.width%2 or a.height%2:raise ValueError("Use even dimensions of at least 640x360.")
+    if not 1<=a.fps<=60:raise ValueError("FPS must be between 1 and 60.")
+    if not 3<=a.duration<=30:raise ValueError("Duration must be between 3 and 30 seconds.")
+    paths=load_parts();modes=list(NAMES) if a.mode=="all" else [a.mode];a.output.mkdir(parents=True,exist_ok=True)
+    with sync_playwright() as pw:
+        exe=shutil.which("chromium") or shutil.which("chromium-browser")
+        browser=pw.chromium.launch(headless=True,executable_path=exe,args=["--no-sandbox","--disable-dev-shm-usage"])
+        page=browser.new_page(viewport={"width":a.width,"height":a.height},device_scale_factor=1)
+        page.set_content(make_page(paths,a.width,a.height,a.fps),wait_until="load")
+        for mode in modes:render_one(page,mode,a.output,a.width,a.height,a.fps,a.duration)
+        browser.close()
+    spec={"project":"ELI_LAB Motion Identity Study 002","format":"MP4 / H.264 / yuv420p",
+          "width":a.width,"height":a.height,"fps":a.fps,"duration_seconds":a.duration,
+          "frame_count":int(round(a.fps*a.duration)),"audio":"none","background":"#0B0D0C",
+          "source":"six source SVG parts verified against combined original logo",
+          "renders":[NAMES[m] for m in modes]}
+    (a.output/"render-spec.json").write_text(json.dumps(spec,indent=2)+"\n",encoding="utf-8")
+    print("Render complete.")
+
+if __name__=="__main__":
+    try:main()
+    except Exception as exc:
+        print(f"ERROR: {exc}",file=sys.stderr);raise
