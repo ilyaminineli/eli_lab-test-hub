@@ -40,7 +40,7 @@ python render/render.py --mode phase --duration 8 --output renders/phase-8s
 python render/render.py --mode all --width 3840 --height 2160 --fps 30 --output renders/4k
 ```
 
-The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration.
+The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration. A GitHub Actions smoke test renders all four modes at a reduced frame size and verifies their encoded delivery properties on every relevant change.
 
 ## Motion directions
 
