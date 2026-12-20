@@ -56,6 +56,19 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
 @media(max-width:850px){.shell{width:calc(100% - 36px)}.intro{align-items:flex-start;flex-direction:column;gap:14px}.intro-copy{max-width:620px}.control-deck{grid-template-columns:1fr}.mode-panel{border-right:0;border-bottom:1px solid var(--line)}.mode-grid{grid-template-columns:repeat(4,1fr)}.notes{grid-template-columns:1fr 1fr}.note:first-child{grid-column:span 2;border-bottom:1px solid var(--line)}.note:nth-child(2){border-right:1px solid var(--line)}.note:last-child{border-left:0}.stage{height:440px}}
 @media(max-width:560px){.shell{width:calc(100% - 24px);padding-top:17px}.top-meta{gap:10px;font-size:8px}.top-meta .meta-extra{display:none}.intro{padding:24px 0 19px}.intro h1{font-size:43px}.stage{height:345px;min-height:320px}.logo-wrap{width:88%}.orbit{width:72vw}.grid-label{font-size:7px}.g-tl{left:12px}.g-tr{right:12px}.g-bl{left:12px}.g-br{right:12px}.crosshair.a,.crosshair.c{left:8%}.crosshair.b,.crosshair.d{right:8%}.mode-readout{bottom:42px;font-size:7px}.mode-panel,.param-panel{padding:13px}.mode-grid{grid-template-columns:repeat(2,1fr)}.mode-btn{min-height:50px}.param-row{grid-template-columns:68px 1fr 31px;gap:8px}.action-bar{padding:10px 12px;flex-wrap:wrap}.timeline{max-width:none;min-width:70px}.transport-status{display:none}.notes{grid-template-columns:1fr}.note,.note:first-child,.note:nth-child(2),.note:last-child{grid-column:auto;border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:14px}.note:last-child{border-bottom:0}.bottom{font-size:7px}.stage-head{padding:0 10px;font-size:8px}.stage-head .right{gap:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}.stage:not([data-mode="drift"]) .mark-path{opacity:1!important}}
+
+        .render-ready{margin-top:22px;border:1px solid var(--line);background:#101512;display:grid;grid-template-columns:1.15fr 1fr;gap:0}
+        .render-ready .render-copy,.render-ready .render-spec{padding:17px 19px}
+        .render-ready .render-spec{border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+        .render-ready h2{margin:0 0 10px;color:var(--acid);font-size:8px;font-weight:400;letter-spacing:.16em;text-transform:uppercase}
+        .render-ready p{margin:0;color:var(--muted);font-size:10px;line-height:1.75}
+        .render-ready code{display:inline-block;margin-top:10px;padding:8px 10px;border:1px solid var(--line);background:#090d0a;color:#dce5dc;font:10px var(--mono)}
+        .render-ready .spec-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line-soft);font-size:9px}
+        .render-ready .spec-line:last-child{border:0}
+        .render-ready .spec-line span:first-child{color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+        .render-ready .spec-line span:last-child{color:var(--ink);text-align:right}
+        @media(max-width:650px){.render-ready{grid-template-columns:1fr}.render-ready .render-spec{border-left:0;border-top:1px solid var(--line)}}
+
 </style>
 </head>
 <body>
@@ -127,6 +140,21 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     <article class="note"><h2>01 / Vector lock</h2><p>Six independent components travel on opposing vectors, then <strong>snap to the original registration</strong>. The final mark is stable, not elastic.</p></article>
     <article class="note"><h2>02 / Trace / reveal</h2><p>The contours are drawn first. A narrow calibration pass hands over to the filled mark.</p></article>
     <article class="note"><h2>03 / Phase shift</h2><p>Two delayed chromatic registrations briefly separate, then collapse into one signal.</p></article>
+  </section>
+  
+  <section class="render-ready" aria-label="Production render specifications">
+    <div class="render-copy">
+      <h2>04 / Production render</h2>
+      <p>The four motion directions have a deterministic export path. The renderer validates all six SVG parts against the supplied combined mark, then generates frame-controlled video and encodes it to H.264.</p>
+      <code>python render/render.py --mode all</code>
+    </div>
+    <div class="render-spec">
+      <div class="spec-line"><span>Master frame</span><span>1920 × 1080</span></div>
+      <div class="spec-line"><span>Frame rate</span><span>30 fps / 180 frames</span></div>
+      <div class="spec-line"><span>Duration</span><span>00:06:00 per direction</span></div>
+      <div class="spec-line"><span>Codec</span><span>H.264 / yuv420p / MP4</span></div>
+      <div class="spec-line"><span>Audio</span><span>None / clean visual master</span></div>
+    </div>
   </section>
   <footer class="bottom"><span>ELI_LAB / EXPERIMENTAL PRODUCTION</span><span class="right">IDENTITY MOTION STUDY — 002 / VECTOR FIRST</span></footer>
 </main>
