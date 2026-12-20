@@ -1,57 +1,683 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#101110" />
-<title>eli_lab — Motion identity study</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-:root{color-scheme:dark;--bg:#101110;--panel:#171917;--line:#303530;--muted:#858b83;--ink:#e9ece4;--acid:#d7f36a;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 44%,#1c211a 0%,#101110 58%);color:var(--ink);font-family:var(--mono);font-size:12px;letter-spacing:.015em}
-.shell{width:min(1160px,calc(100% - 48px));margin:0 auto;padding:30px 0 28px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px}.eyebrow{color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.brand{font-size:13px;letter-spacing:.08em}.brand b{color:var(--acid);font-weight:500}.status{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:10px}.dot{width:6px;height:6px;background:var(--acid);border-radius:50%;box-shadow:0 0 12px #d7f36a88}
-.intro{display:flex;justify-content:space-between;gap:40px;align-items:end;padding:35px 0 25px}.intro h1{font-size:clamp(26px,4vw,42px);font-weight:400;letter-spacing:-.075em;margin:8px 0 0;line-height:1.05}.intro p{max-width:380px;color:var(--muted);line-height:1.7;margin:0;font-size:11px}
-.stage{position:relative;height:clamp(300px,42vw,490px);border:1px solid var(--line);background:linear-gradient(135deg,#171a16 0%,#121412 52%,#191c17 100%);overflow:hidden;display:grid;place-items:center}
-.stage:before,.stage:after{content:"";position:absolute;pointer-events:none;opacity:.35}.stage:before{inset:0;background-image:linear-gradient(#343a3328 1px,transparent 1px),linear-gradient(90deg,#343a3328 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(transparent,black 15%,black 85%,transparent)}.stage:after{width:70%;height:1px;background:var(--acid);opacity:.09;top:50%;left:15%;box-shadow:0 0 80px 30px #d7f36a0b}
-.corner{position:absolute;color:#626a60;font-size:9px;letter-spacing:.1em;text-transform:uppercase}.tl{top:18px;left:20px}.tr{top:18px;right:20px}.bl{bottom:18px;left:20px}.br{bottom:18px;right:20px}
-.logo-wrap{position:relative;width:min(74%,780px);z-index:1;filter:drop-shadow(0 12px 28px #0008)}svg.logo{width:100%;height:auto;overflow:visible}.logo path{fill:var(--acid);transform-box:fill-box;transform-origin:center}
-.stage[data-mode="assemble"] .p0{animation:a0 1.25s cubic-bezier(.2,.75,.2,1) both}.stage[data-mode="assemble"] .p1{animation:a1 1.1s .12s cubic-bezier(.2,.75,.2,1) both}.stage[data-mode="assemble"] .p2{animation:a2 1.1s .25s cubic-bezier(.2,.75,.2,1) both}.stage[data-mode="assemble"] .p3{animation:a3 1.2s .38s cubic-bezier(.2,.75,.2,1) both}.stage[data-mode="assemble"] .p4{animation:a4 .75s .62s cubic-bezier(.2,.75,.2,1) both}.stage[data-mode="assemble"] .p5{animation:a5 .65s .85s cubic-bezier(.2,.75,.2,1) both}
-@keyframes a0{0%{opacity:0;transform:translate(-25px,25px) rotate(-4deg)}70%{opacity:1;transform:translate(2px,-2px)}100%{opacity:1;transform:none}}@keyframes a1{0%{opacity:0;transform:translate(26px,-22px)}75%{opacity:1;transform:translate(-2px,1px)}100%{opacity:1;transform:none}}@keyframes a2{0%{opacity:0;transform:translate(-38px,-12px)}75%{opacity:1;transform:translate(2px,0)}100%{opacity:1;transform:none}}@keyframes a3{0%{opacity:0;transform:translate(24px,22px) scale(.96)}75%{opacity:1;transform:translate(-1px,-1px)}100%{opacity:1;transform:none}}@keyframes a4{0%{opacity:0;transform:translateY(18px) scale(.9)}100%{opacity:1;transform:none}}@keyframes a5{0%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
-.stage[data-mode="scan"] .logo-wrap{animation:scanSettle 1.45s cubic-bezier(.2,.7,.2,1) both}.stage[data-mode="scan"] .logo path{animation:scanReveal .85s cubic-bezier(.5,0,.2,1) both;animation-delay:calc(var(--i)*.12s)}
-@keyframes scanReveal{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}@keyframes scanSettle{0%{transform:translateY(8px);filter:blur(2px)}100%{transform:none;filter:blur(0)}}
-.stage[data-mode="loop"] .p0{animation:loopA 3.8s ease-in-out infinite}.stage[data-mode="loop"] .p1{animation:loopB 3.8s ease-in-out infinite}.stage[data-mode="loop"] .p3{animation:loopC 3.8s ease-in-out infinite}.stage[data-mode="loop"] .p4{animation:loopD 3.8s ease-in-out infinite}
-@keyframes loopA{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.72;transform:translateY(-3px)}}@keyframes loopB{0%,100%{opacity:1}50%{opacity:.78}}@keyframes loopC{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-2px)}}@keyframes loopD{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.62;transform:scale(.98)}}
-.scanline{position:absolute;z-index:2;left:0;right:0;top:-3px;height:1px;background:linear-gradient(90deg,transparent,var(--acid),transparent);opacity:0;box-shadow:0 0 18px var(--acid)}.stage[data-mode="scan"] .scanline{animation:beam 1.15s .15s ease-out both}@keyframes beam{0%{top:12%;opacity:0}15%{opacity:.7}100%{top:88%;opacity:0}}
-.controls{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;border:1px solid var(--line);border-top:0;padding:15px 18px;background:#141613}.mode-list{display:flex;gap:7px;flex-wrap:wrap}.mode,.action{border:1px solid #343b32;color:#9ba194;background:transparent;padding:9px 12px;font:inherit;font-size:10px;letter-spacing:.04em;cursor:pointer;transition:.2s}.mode:hover,.action:hover{border-color:#7f8d58;color:var(--ink)}.mode[aria-pressed="true"]{background:var(--acid);color:#15180f;border-color:var(--acid)}.actions{display:flex;gap:8px}.action{color:var(--ink)}.action.primary{border-color:var(--acid);color:var(--acid)}
-.info{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}.info article{background:#141613;padding:17px 18px;min-height:98px}.info h2{font-weight:500;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--acid);margin:0 0 9px}.info p{color:var(--muted);font-size:10px;line-height:1.65;margin:0}.footer{display:flex;justify-content:space-between;gap:20px;color:#60675d;font-size:9px;padding-top:23px;letter-spacing:.08em;text-transform:uppercase}.footer span:last-child{text-align:right}
-@media(max-width:650px){.shell{width:calc(100% - 28px);padding-top:18px}.intro{display:block;padding:25px 0 18px}.intro p{margin-top:15px}.stage{height:310px}.logo-wrap{width:88%}.controls{grid-template-columns:1fr}.actions{justify-content:space-between}.info{grid-template-columns:1fr}.info article{min-height:0}.footer{font-size:8px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
-</style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101110" />
+    <title>eli_lab — Motion identity study</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+        :root {
+            color-scheme: dark;
+            --bg: #101110;
+            --panel: #171917;
+            --line: #303530;
+            --muted: #858b83;
+            --ink: #e9ece4;
+            --acid: #ffffff;
+            --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            background: var(--bg)
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 44%, #1c211a 0%, #101110 58%);
+            color: var(--ink);
+            font-family: var(--mono);
+            font-size: 12px;
+            letter-spacing: .015em
+        }
+
+        .shell {
+            width: min(1160px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 30px 0 28px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 17px
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: .16em;
+            text-transform: uppercase
+        }
+
+        .brand {
+            font-size: 13px;
+            letter-spacing: .08em
+        }
+
+        .brand b {
+            color: var(--acid);
+            font-weight: 500
+        }
+
+        .status {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--acid);
+            border-radius: 50%;
+            box-shadow: 0 0 12px #d7f36a88
+        }
+
+        .intro {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            align-items: end;
+            padding: 35px 0 25px
+        }
+
+        .intro h1 {
+            font-size: clamp(26px, 4vw, 42px);
+            font-weight: 400;
+            letter-spacing: -.075em;
+            margin: 8px 0 0;
+            line-height: 1.05
+        }
+
+        .intro p {
+            max-width: 380px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin: 0;
+            font-size: 11px
+        }
+
+        .stage {
+            position: relative;
+            height: clamp(300px, 42vw, 490px);
+            border: 1px solid var(--line);
+            background: linear-gradient(135deg, #171a16 0%, #121412 52%, #191c17 100%);
+            overflow: hidden;
+            display: grid;
+            place-items: center
+        }
+
+        .stage:before,
+        .stage:after {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            opacity: .35
+        }
+
+        .stage:before {
+            inset: 0;
+            background-image: linear-gradient(#343a3328 1px, transparent 1px), linear-gradient(90deg, #343a3328 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(transparent, black 15%, black 85%, transparent)
+        }
+
+        .stage:after {
+            width: 70%;
+            height: 1px;
+            background: var(--acid);
+            opacity: .09;
+            top: 50%;
+            left: 15%;
+            box-shadow: 0 0 80px 30px #d7f36a0b
+        }
+
+        .corner {
+            position: absolute;
+            color: #626a60;
+            font-size: 9px;
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        .tl {
+            top: 18px;
+            left: 20px
+        }
+
+        .tr {
+            top: 18px;
+            right: 20px
+        }
+
+        .bl {
+            bottom: 18px;
+            left: 20px
+        }
+
+        .br {
+            bottom: 18px;
+            right: 20px
+        }
+
+        .logo-wrap {
+            position: relative;
+            width: min(74%, 780px);
+            z-index: 1;
+            filter: drop-shadow(0 12px 28px #0008)
+        }
+
+        svg.logo {
+            width: 100%;
+            height: auto;
+            overflow: visible
+        }
+
+        .logo path {
+            fill: var(--acid);
+            transform-box: fill-box;
+            transform-origin: center
+        }
+
+        .stage[data-mode="assemble"] .p0 {
+            animation: a0 1.25s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        .stage[data-mode="assemble"] .p1 {
+            animation: a1 1.1s .12s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        .stage[data-mode="assemble"] .p2 {
+            animation: a2 1.1s .25s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        .stage[data-mode="assemble"] .p3 {
+            animation: a3 1.2s .38s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        .stage[data-mode="assemble"] .p4 {
+            animation: a4 .75s .62s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        .stage[data-mode="assemble"] .p5 {
+            animation: a5 .65s .85s cubic-bezier(.2, .75, .2, 1) both
+        }
+
+        @keyframes a0 {
+            0% {
+                opacity: 0;
+                transform: translate(-25px, 25px) rotate(-4deg)
+            }
+
+            70% {
+                opacity: 1;
+                transform: translate(2px, -2px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes a1 {
+            0% {
+                opacity: 0;
+                transform: translate(26px, -22px)
+            }
+
+            75% {
+                opacity: 1;
+                transform: translate(-2px, 1px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes a2 {
+            0% {
+                opacity: 0;
+                transform: translate(-38px, -12px)
+            }
+
+            75% {
+                opacity: 1;
+                transform: translate(2px, 0)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes a3 {
+            0% {
+                opacity: 0;
+                transform: translate(24px, 22px) scale(.96)
+            }
+
+            75% {
+                opacity: 1;
+                transform: translate(-1px, -1px)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes a4 {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(.9)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes a5 {
+            0% {
+                opacity: 0;
+                transform: scale(.4)
+            }
+
+            75% {
+                opacity: 1;
+                transform: scale(1.12)
+            }
+
+            100% {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .stage[data-mode="scan"] .logo-wrap {
+            animation: scanSettle 1.45s cubic-bezier(.2, .7, .2, 1) both
+        }
+
+        .stage[data-mode="scan"] .logo path {
+            animation: scanReveal .85s cubic-bezier(.5, 0, .2, 1) both;
+            animation-delay: calc(var(--i)*.12s)
+        }
+
+        @keyframes scanReveal {
+            0% {
+                opacity: 0;
+                clip-path: inset(0 100% 0 0)
+            }
+
+            100% {
+                opacity: 1;
+                clip-path: inset(0 0 0 0)
+            }
+        }
+
+        @keyframes scanSettle {
+            0% {
+                transform: translateY(8px);
+                filter: blur(2px)
+            }
+
+            100% {
+                transform: none;
+                filter: blur(0)
+            }
+        }
+
+        .stage[data-mode="loop"] .p0 {
+            animation: loopA 3.8s ease-in-out infinite
+        }
+
+        .stage[data-mode="loop"] .p1 {
+            animation: loopB 3.8s ease-in-out infinite
+        }
+
+        .stage[data-mode="loop"] .p3 {
+            animation: loopC 3.8s ease-in-out infinite
+        }
+
+        .stage[data-mode="loop"] .p4 {
+            animation: loopD 3.8s ease-in-out infinite
+        }
+
+        @keyframes loopA {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: translateY(0)
+            }
+
+            50% {
+                opacity: .72;
+                transform: translateY(-3px)
+            }
+        }
+
+        @keyframes loopB {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .78
+            }
+        }
+
+        @keyframes loopC {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(2px, -2px)
+            }
+        }
+
+        @keyframes loopD {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .62;
+                transform: scale(.98)
+            }
+        }
+
+        .scanline {
+            position: absolute;
+            z-index: 2;
+            left: 0;
+            right: 0;
+            top: -3px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--acid), transparent);
+            opacity: 0;
+            box-shadow: 0 0 18px var(--acid)
+        }
+
+        .stage[data-mode="scan"] .scanline {
+            animation: beam 1.15s .15s ease-out both
+        }
+
+        @keyframes beam {
+            0% {
+                top: 12%;
+                opacity: 0
+            }
+
+            15% {
+                opacity: .7
+            }
+
+            100% {
+                top: 88%;
+                opacity: 0
+            }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: center;
+            border: 1px solid var(--line);
+            border-top: 0;
+            padding: 15px 18px;
+            background: #141613
+        }
+
+        .mode-list {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .mode,
+        .action {
+            border: 1px solid #343b32;
+            color: #9ba194;
+            background: transparent;
+            padding: 9px 12px;
+            font: inherit;
+            font-size: 10px;
+            letter-spacing: .04em;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .mode:hover,
+        .action:hover {
+            border-color: #7f8d58;
+            color: var(--ink)
+        }
+
+        .mode[aria-pressed="true"] {
+            background: var(--acid);
+            color: #15180f;
+            border-color: var(--acid)
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px
+        }
+
+        .action {
+            color: var(--ink)
+        }
+
+        .action.primary {
+            border-color: var(--acid);
+            color: var(--acid)
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr;
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+            margin-top: 22px
+        }
+
+        .info article {
+            background: #141613;
+            padding: 17px 18px;
+            min-height: 98px
+        }
+
+        .info h2 {
+            font-weight: 500;
+            font-size: 10px;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            color: var(--acid);
+            margin: 0 0 9px
+        }
+
+        .info p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.65;
+            margin: 0
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            color: #60675d;
+            font-size: 9px;
+            padding-top: 23px;
+            letter-spacing: .08em;
+            text-transform: uppercase
+        }
+
+        .footer span:last-child {
+            text-align: right
+        }
+
+        @media(max-width:650px) {
+            .shell {
+                width: calc(100% - 28px);
+                padding-top: 18px
+            }
+
+            .intro {
+                display: block;
+                padding: 25px 0 18px
+            }
+
+            .intro p {
+                margin-top: 15px
+            }
+
+            .stage {
+                height: 310px
+            }
+
+            .logo-wrap {
+                width: 88%
+            }
+
+            .controls {
+                grid-template-columns: 1fr
+            }
+
+            .actions {
+                justify-content: space-between
+            }
+
+            .info {
+                grid-template-columns: 1fr
+            }
+
+            .info article {
+                min-height: 0
+            }
+
+            .footer {
+                font-size: 8px
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *:before,
+            *:after {
+                animation-duration: .001ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition: none !important
+            }
+        }
+    </style>
 </head>
+
 <body>
-<main class="shell">
-<header class="top"><div class="brand">eli<b>_</b>lab <span class="eyebrow">/ identity motion study</span></div><div class="status"><i class="dot"></i> VECTOR / REALTIME</div></header>
-<section class="intro"><div><div class="eyebrow">01 — Motion system / 2026</div><h1>Form in motion.</h1></div><p>A restrained motion identity for an experimental production lab. Geometric assembly, controlled signal behaviour, and no ornamental noise.</p></section>
-<section class="stage" id="stage" data-mode="assemble" aria-label="Animated eli_lab logo preview">
-<div class="corner tl">ELI LAB / MARK 001</div><div class="corner tr">1375 × 746 / SVG</div><div class="corner bl" id="modeLabel">01 — Mechanical assembly</div><div class="corner br">MOTION TEST / 01</div><div class="scanline"></div>
-<div class="logo-wrap"><svg class="logo" viewBox="0 0 1375.25 745.83" role="img" aria-label="eli_lab geometric symbol"><g>
-<path class="p0" style="--i:0" d="M1057,627.21 716.37,286.6Q580.07,422.91 444.6,558.37l-133.4-133 30.6-30.6L445.06,498.05 716.2,226.34l371.59,371.59Z"/>
-<path class="p1" style="--i:1" d="M904.32,30.08 934.42,0q127.29,127.31 255.82,255.82c0-70.95 93.81-102.81 145-60.23 66.69 44.19 47.23 162.65-37.85 167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82 1331.69,343.61 1332.25,276.94Z"/>
-<path class="p2" style="--i:2" d="M399,600l-29.13,29.13L0,259.22l29.13-29.13Z"/>
-<path class="p3" style="--i:3" d="M1100.44,345.5l-12.66-12.89 26-26 131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37 25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89 12.5,43.71 102.24,46.13 106.22-9.47Z"/>
-<path class="p4" style="--i:4" d="M281.73,611.77l-86.49,86.46c35.17,22.68 73-11.73 82.89-45.49 9,8 17,17 25.72,25.25 2.12,2 2.55,3.85 1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35 88.35-143.49 9.41,9.34 18.65,18.84 28.59,28.89ZM168.64,670.25 225.86,613c-38.1-30.12-79.86,19.66-57.22,57.25Z"/>
-<path class="p5" style="--i:5" d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89 300.9,326.66 300.63,359.2Z"/>
-</g></svg></div></section>
-<section class="controls" aria-label="Animation controls"><div class="mode-list"><button class="mode" data-mode="assemble" aria-pressed="true">01 / ASSEMBLE</button><button class="mode" data-mode="scan" aria-pressed="false">02 / SCAN</button><button class="mode" data-mode="loop" aria-pressed="false">03 / SIGNAL LOOP</button></div><div class="actions"><button class="action" id="pause">PAUSE</button><button class="action primary" id="replay">↻ &nbsp; REPLAY</button></div></section>
-<section class="info"><article><h2>01 / Mechanical assembly</h2><p>Independent elements enter on offset vectors and lock into the master mark. A tiny overshoot gives the geometry weight without making it feel playful.</p></article><article><h2>02 / Registration scan</h2><p>A single calibration pass reveals the complete silhouette. More editorial and technical; useful for a short ident or section transition.</p></article><article><h2>03 / Signal loop</h2><p>A low-amplitude holding state. The mark stays intact and readable, with only restrained shifts in opacity and position.</p></article></section>
-<footer class="footer"><span>ELI_LAB — EXPERIMENTAL PRODUCTION</span><span>VECTOR FIRST / MOTION STUDY 001</span></footer>
-</main>
-<script>
-const stage=document.querySelector('#stage');const modes=[...document.querySelectorAll('.mode')];const labels={assemble:'01 — Mechanical assembly',scan:'02 — Registration scan',loop:'03 — Signal loop'};let paused=false;
-function setMode(mode){stage.dataset.mode=mode;document.querySelector('#modeLabel').textContent=labels[mode]||'';modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));paused=false;document.querySelector('#pause').textContent='PAUSE';stage.querySelectorAll('*').forEach(el=>el.style.animationPlayState='running');}
-function replay(){const mode=stage.dataset.mode;setMode('');requestAnimationFrame(()=>requestAnimationFrame(()=>setMode(mode)));}
-modes.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));document.querySelector('#replay').addEventListener('click',replay);
-document.querySelector('#pause').addEventListener('click',()=>{paused=!paused;stage.querySelectorAll('*').forEach(el=>el.style.animationPlayState=paused?'paused':'running');document.querySelector('#pause').textContent=paused?'RESUME':'PAUSE';});
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){stage.dataset.mode='static';document.querySelector('#modeLabel').textContent='STATIC — REDUCED MOTION';}
-</script>
-</body></html>
+    <main class="shell">
+        <header class="top">
+            <div class="brand">eli<b>_</b>lab <span class="eyebrow">/ identity motion study</span></div>
+            <div class="status"><i class="dot"></i> VECTOR / REALTIME</div>
+        </header>
+        <section class="intro">
+            <div>
+                <div class="eyebrow">01 — Motion system / 2026</div>
+                <h1>Form in motion.</h1>
+            </div>
+            <p>A restrained motion identity for an experimental production lab. Geometric assembly, controlled signal
+                behaviour, and no ornamental noise.</p>
+        </section>
+        <section class="stage" id="stage" data-mode="assemble" aria-label="Animated eli_lab logo preview">
+            <div class="corner tl">ELI LAB / MARK 001</div>
+            <div class="corner tr">1375 × 746 / SVG</div>
+            <div class="corner bl" id="modeLabel">01 — Mechanical assembly</div>
+            <div class="corner br">MOTION TEST / 01</div>
+            <div class="scanline"></div>
+            <div class="logo-wrap"><svg class="logo" viewBox="0 0 1375.25 745.83" role="img"
+                    aria-label="eli_lab geometric symbol">
+                    <g>
+                        <path class="p0" style="--i:0"
+                            d="M1057,627.21 716.37,286.6Q580.07,422.91 444.6,558.37l-133.4-133 30.6-30.6L445.06,498.05 716.2,226.34l371.59,371.59Z" />
+                        <path class="p1" style="--i:1"
+                            d="M904.32,30.08 934.42,0q127.29,127.31 255.82,255.82c0-70.95 93.81-102.81 145-60.23 66.69 44.19 47.23 162.65-37.85 167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82 1331.69,343.61 1332.25,276.94Z" />
+                        <path class="p2" style="--i:2" d="M399,600l-29.13,29.13L0,259.22l29.13-29.13Z" />
+                        <path class="p3" style="--i:3"
+                            d="M1100.44,345.5l-12.66-12.89 26-26 131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37 25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89 12.5,43.71 102.24,46.13 106.22-9.47Z" />
+                        <path class="p4" style="--i:4"
+                            d="M281.73,611.77l-86.49,86.46c35.17,22.68 73-11.73 82.89-45.49 9,8 17,17 25.72,25.25 2.12,2 2.55,3.85 1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35 88.35-143.49 9.41,9.34 18.65,18.84 28.59,28.89ZM168.64,670.25 225.86,613c-38.1-30.12-79.86,19.66-57.22,57.25Z" />
+                        <path class="p5" style="--i:5"
+                            d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89 300.9,326.66 300.63,359.2Z" />
+                    </g>
+                </svg></div>
+        </section>
+        <section class="controls" aria-label="Animation controls">
+            <div class="mode-list"><button class="mode" data-mode="assemble" aria-pressed="true">01 /
+                    ASSEMBLE</button><button class="mode" data-mode="scan" aria-pressed="false">02 /
+                    SCAN</button><button class="mode" data-mode="loop" aria-pressed="false">03 / SIGNAL LOOP</button>
+            </div>
+            <div class="actions"><button class="action" id="pause">PAUSE</button><button class="action primary"
+                    id="replay">↻ &nbsp; REPLAY</button></div>
+        </section>
+        <section class="info">
+            <article>
+                <h2>01 / Mechanical assembly</h2>
+                <p>Independent elements enter on offset vectors and lock into the master mark. A tiny overshoot gives
+                    the geometry weight without making it feel playful.</p>
+            </article>
+            <article>
+                <h2>02 / Registration scan</h2>
+                <p>A single calibration pass reveals the complete silhouette. More editorial and technical; useful for a
+                    short ident or section transition.</p>
+            </article>
+            <article>
+                <h2>03 / Signal loop</h2>
+                <p>A low-amplitude holding state. The mark stays intact and readable, with only restrained shifts in
+                    opacity and position.</p>
+            </article>
+        </section>
+        <footer class="footer"><span>ELI_LAB — EXPERIMENTAL PRODUCTION</span><span>VECTOR FIRST / MOTION STUDY
+                001</span></footer>
+    </main>
+    <script>
+        const stage = document.querySelector('#stage'); const modes = [...document.querySelectorAll('.mode')]; const labels = { assemble: '01 — Mechanical assembly', scan: '02 — Registration scan', loop: '03 — Signal loop' }; let paused = false;
+        function setMode(mode) { stage.dataset.mode = mode; document.querySelector('#modeLabel').textContent = labels[mode] || ''; modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode))); paused = false; document.querySelector('#pause').textContent = 'PAUSE'; stage.querySelectorAll('*').forEach(el => el.style.animationPlayState = 'running'); }
+        function replay() { const mode = stage.dataset.mode; setMode(''); requestAnimationFrame(() => requestAnimationFrame(() => setMode(mode))); }
+        modes.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode))); document.querySelector('#replay').addEventListener('click', replay);
+        document.querySelector('#pause').addEventListener('click', () => { paused = !paused; stage.querySelectorAll('*').forEach(el => el.style.animationPlayState = paused ? 'paused' : 'running'); document.querySelector('#pause').textContent = paused ? 'RESUME' : 'PAUSE'; });
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.dataset.mode = 'static'; document.querySelector('#modeLabel').textContent = 'STATIC — REDUCED MOTION'; }
+    </script>
+</body>
+
+</html>
