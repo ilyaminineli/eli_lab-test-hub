@@ -45,15 +45,19 @@ jobs:
                   "-show_entries", "format=duration", "-of", "json", str(path)
               ]))
               stream = data["streams"][0]
-              assert stream["codec_name"] == "h264"
-              assert stream["width"] == 640 and stream["height"] == 360
-              assert stream["r_frame_rate"] == "30/1"
-              assert stream["pix_fmt"] == "yuv420p"
-              assert int(stream["nb_frames"]) == 90
-              assert abs(float(data["format"]["duration"]) - 3.0) < 0.01
+              expected = {
+                  "codec_name": "h264", "width": 640, "height": 360,
+                  "r_frame_rate": "30/1", "pix_fmt": "yuv420p", "nb_frames": "90"
+              }
+              observed = {key: stream.get(key) for key in expected}
+              valid = observed == expected and abs(float(data["format"]["duration"]) - 3.0) < 0.01
+              print("delivery probe", name, json.dumps(data, sort_keys=True))
+              if not valid:
+                  raise SystemExit("Delivery mismatch for " + name + ": " + json.dumps(data, sort_keys=True))
               print("verified", name)
           PY
       - name: Upload smoke renders
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eli-lab-motion-smoke-renders
