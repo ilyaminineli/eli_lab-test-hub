@@ -1,37 +1,34 @@
-# ELI_LAB — Motion Identity Study 002
+# ELI_LAB — Motion identity study
 
-A standalone, vector-first logo animation playground built from the original ELI_LAB SVG mark.
+A vector-first motion playground and production renderer built around the supplied ELI_LAB mark.
 
 ## Preview
 
-Once GitHub Pages has been enabled for this repository, the preview is published at:
+Once GitHub Pages is enabled for this repository, the interactive preview is published at:
 
 **https://ilyaminineli.github.io/eli_lab-test-hub/**
 
-## One-time GitHub Pages setup
+The preview provides four motion directions: Vector Lock, Trace / Reveal, Phase Shift and Signal Drift. The controls let you compare behaviour and adjust tempo, displacement and mark colour.
 
-The repository's connected GitHub automation can push source files and workflows, but it cannot create the Pages site through the API. Enable it once in the repository settings:
+## Production render
 
-1. Open **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Save the setting.
-4. Open **Actions → Deploy motion preview** and rerun the latest workflow if it has not started automatically.
+The repository includes a deterministic video renderer in `render/`.
 
-After that, pushes to `main` deploy the static site automatically.
+Master delivery preset: **1920×1080 · 30 fps · 6 seconds · 180 frames · H.264 MP4 · no audio**.
 
-## Motion playground
+Install the renderer and export all four directions:
 
-- **Vector lock** — six mark components converge and register.
-- **Trace / reveal** — vector contours draw before the solid mark appears.
-- **Phase shift** — offset registrations collapse into the original.
-- **Signal drift** — a restrained continuous holding state.
+```bash
+python -m pip install -r render/requirements.txt
+python -m playwright install chromium
+python render/render.py --mode all
+```
 
-Tempo, displacement and mark colour are adjustable. The page respects `prefers-reduced-motion`.
+See [render/README.md](render/README.md) for individual modes and 4K / alternate-duration presets.
 
-## Source assets
+## Original assets
 
-- `assets/logo/source/eli_lab-logo.svg` — supplied original combined mark.
-- `assets/logo/parts/0.svg` through `5.svg` — supplied separate vector elements.
-- `index.html` — self-contained preview; the animation uses inline SVG paths to avoid runtime asset loading.
-
-The combined source SVG is retained as supplied. The six component files keep the original viewBox and exact path data; redundant nested namespace declarations in the standalone component wrappers are normalized away. The preview's animated paths are exact copies of those six path data strings.
+- `assets/logo/source/eli_lab-logo.svg` — supplied combined logo.
+- `assets/logo/parts/0.svg` through `5.svg` — six supplied component exports.
+- The renderer checks every component path against the combined source logo before it renders.
+- The preview embeds the same vector paths for crisp responsive display.
