@@ -117,9 +117,9 @@ def render_one(page, mode, output, width, height, fps, duration):
     target = output / NAMES[mode]
     subprocess.run([
         "ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(temp),
-        "-an","-vf",f"tpad=stop_mode=clone:stop_duration=0.25,fps={fps}",
+        "-an","-vf",f"scale=iw:ih:in_range=pc:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.25,fps={fps}",
         "-frames:v",str(int(round(fps*duration))),"-c:v","libx264","-preset","slow","-crf","17",
-        "-pix_fmt","yuv420p","-profile:v","high","-r",str(fps),"-movflags","+faststart",str(target)
+        "-pix_fmt","yuv420p","-color_range","tv","-profile:v","high","-r",str(fps),"-movflags","+faststart",str(target)
     ],check=True)
     temp.unlink(missing_ok=True)
     print(f"  wrote {target} ({target.stat().st_size/1048576:.2f} MiB)",flush=True)
