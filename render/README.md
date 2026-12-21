@@ -1,6 +1,6 @@
 # ELI_LAB motion renderer
 
-Deterministic export tooling for the four motion directions in Motion Study 002.
+Deterministic export tooling for the nine motion directions in Motion Study 003.
 
 ## Master delivery preset
 
@@ -22,6 +22,8 @@ Install and render:
 ```bash
 python -m pip install -r render/requirements.txt
 python -m playwright install chromium
+python render/render.py --mode new
+# or regenerate the original four and all five new directions
 python render/render.py --mode all
 ```
 
@@ -31,6 +33,11 @@ The script writes these files into `renders/`:
 - `02-trace-reveal.mp4`
 - `03-phase-shift.mp4`
 - `04-signal-drift.mp4`
+- `05-orbit-trace.mp4`
+- `06-comet-trace.mp4`
+- `07-raster-etch.mp4`
+- `08-fragment-pulse.mp4`
+- `09-cascade-trace.mp4`
 - `render-spec.json`
 
 Render one mode or override the preset:
@@ -40,7 +47,7 @@ python render/render.py --mode phase --duration 8 --output renders/phase-8s
 python render/render.py --mode all --width 3840 --height 2160 --fps 30 --output renders/4k
 ```
 
-The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration. A GitHub Actions smoke test renders all four modes at a reduced frame size and verifies their encoded delivery properties on every relevant change.
+The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration. Use `--mode new` to render only the five trace-led variations or `--mode all` for the complete nine-preset set. A GitHub Actions smoke test renders every preset at a reduced frame size and verifies its encoded delivery properties.
 
 ## Motion directions
 
@@ -48,5 +55,10 @@ The renderer creates controlled motion frames in a browser canvas, records the s
 - **Trace / reveal:** SVG contour draw, then a fill handoff.
 - **Phase shift:** displaced cyan and oxide registrations converge into the clean mark.
 - **Signal drift:** low-amplitude seamless loop with matching start/end phase.
+- **Orbit trace:** the contours register in staggered order while calibration arcs rotate around the mark.
+- **Comet trace:** luminous heads travel along each path, leaving a soft directional tail.
+- **Raster etch:** the filled mark is exposed top-to-bottom by a scanning engraving boundary.
+- **Fragment pulse:** broken contour segments contract their gaps and resolve into continuous paths.
+- **Cascade trace:** the small dot, letters and structural strokes draw in a deliberate sequence.
 
 No logo redraw, auto-tracing or geometry simplification is performed.
