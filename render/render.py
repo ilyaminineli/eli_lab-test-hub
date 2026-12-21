@@ -13,7 +13,13 @@ NAMES = {
     "trace": "02-trace-reveal.mp4",
     "phase": "03-phase-shift.mp4",
     "drift": "04-signal-drift.mp4",
+    "orbit": "05-orbit-trace.mp4",
+    "comet": "06-comet-trace.mp4",
+    "raster": "07-raster-etch.mp4",
+    "fragment": "08-fragment-pulse.mp4",
+    "cascade": "09-cascade-trace.mp4",
 }
+NEW_MODES = ["orbit", "comet", "raster", "fragment", "cascade"]
 
 def load_parts():
     parts = []
@@ -65,6 +71,30 @@ def make_page(paths, width, height, fps):
       c.strokeStyle='rgba(160,176,161,.07)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.32,0,Math.PI*2);c.stroke();
       c.setLineDash([2,11]);c.strokeStyle='rgba(160,176,161,.05)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);c.stroke();c.restore();
     }
+    function strokePartial(i,u,color='#d6f36a',width=2.1,glow=0){
+      u=clamp(u);if(u<=0)return;
+      c.save();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.globalAlpha=Math.min(1,u*1.8);
+      if(glow){c.shadowColor=color;c.shadowBlur=glow}
+      c.setLineDash([lens[i],lens[i]]);c.lineDashOffset=lens[i]*(1-out(u));c.stroke(paths[i]);c.restore();
+    }
+    function pathHead(i,u,color='#eff9b3',radius=5){
+      if(u<=0||u>=1)return;
+      const pt=lengths[i].getPointAtLength(lens[i]*clamp(u));
+      c.save();const grad=c.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,radius*3.4);
+      grad.addColorStop(0,color);grad.addColorStop(.22,'rgba(214,243,106,.72)');grad.addColorStop(1,'rgba(214,243,106,0)');
+      c.fillStyle=grad;c.beginPath();c.arc(pt.x,pt.y,radius*3.4,0,Math.PI*2);c.fill();
+      c.fillStyle='#f8ffe2';c.beginPath();c.arc(pt.x,pt.y,radius*.48,0,Math.PI*2);c.fill();c.restore();
+    }
+    function drawOrbits(t){
+      c.save();c.translate(687.6,372.9);c.strokeStyle='rgba(214,243,106,.19)';c.lineWidth=1.2;
+      for(let j=0;j<3;j++){
+        const r=[310,365,420][j],start=t*(j%2?-.8:.65)+j*1.6;
+        c.beginPath();c.arc(0,0,r,start,start+Math.PI*(1.05+j*.12));c.stroke();
+        for(let k=0;k<12;k++){const a=start+k*Math.PI/6,inner=r-((k%3===0)?12:5);c.beginPath();c.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.stroke()}
+        const a=start+Math.PI*(1.05+j*.12);c.fillStyle=j===1?'#d6f36a':'#a3c7bb';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,4+j,0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }
     function draw(mode,t){
       background();const scale=W*.705/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
       c.save();c.translate(x0,y0);c.scale(scale,scale);
@@ -84,11 +114,55 @@ def make_page(paths, width, height, fps):
         c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';
         states.forEach((s,i)=>{c.globalAlpha=s.tr;c.setLineDash([lens[i]]);c.lineDashOffset=s.dash;c.stroke(paths[i])});c.restore();
       }
-      c.fillStyle='#edf1eb';states.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.globalAlpha=s.a;c.fill(paths[i]);c.restore()});
+      if(mode==='orbit'){
+        drawOrbits(t);
+        paths.forEach((p,i)=>{
+          const u=clamp((t-(.025+i*.04))/.38);
+          strokePartial(i,u,'#d6f36a',2.15,8);pathHead(i,u,'#eff9b3',3.5);
+          const f=smooth((t-(.53+i*.025))/.13);if(f){c.save();c.globalAlpha=f;c.fillStyle='#edf1eb';c.fill(p);c.restore()}
+        });
+      }
+      else if(mode==='comet'){
+        paths.forEach((p,i)=>{
+          const u=clamp((t-(.02+i*.035))/.45);
+          strokePartial(i,u,'rgba(214,243,106,.25)',10,16);
+          strokePartial(i,u,'#d6f36a',2.4,9);pathHead(i,u,'#efffbd',7.5);
+          const f=smooth((t-.68)/.13);if(f){c.save();c.globalAlpha=f;c.fillStyle='#edf1eb';c.fill(p);c.restore()}
+        });
+      }
+      else if(mode==='raster'){
+        const progress=smooth((t-.03)/.74),scanY=745.83*progress;
+        c.save();c.strokeStyle='rgba(214,243,106,.34)';c.lineWidth=1;
+        for(let y=0;y<scanY;y+=5){c.globalAlpha=.12;c.beginPath();c.moveTo(-40,y);c.lineTo(1420,y);c.stroke()}c.restore();
+        paths.forEach((p,i)=>{const u=clamp((t-(.02+i*.015))/.7);strokePartial(i,u,'rgba(214,243,106,.75)',1.5,0)});
+        c.save();c.beginPath();c.rect(-10,0,1395,scanY);c.clip();c.fillStyle='#edf1eb';paths.forEach(p=>c.fill(p));c.restore();
+        if(progress<1){const g=c.createLinearGradient(0,scanY-18,0,scanY+18);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,.9)');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(-30,scanY-18,1435,36)}
+      }
+      else if(mode==='fragment'){
+        paths.forEach((p,i)=>{
+          const u=clamp((t-(.02+i*.028))/.48),compress=smooth(u/.82);
+          if(u<.86){c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';c.globalAlpha=.9;
+            const dash=14+compress*35,gap=Math.max(.4,17*(1-compress));c.setLineDash([dash,gap]);c.lineDashOffset=-t*(110+i*15);c.stroke(p);c.restore();}
+          else{c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.setLineDash([lens[i],lens[i]]);c.lineDashOffset=lens[i]*(1-out((u-.86)/.14));c.stroke(p);c.restore()}
+          if(u>.88){c.save();c.globalAlpha=smooth((u-.88)/.12);c.fillStyle='#edf1eb';c.fill(p);c.restore()}
+        });
+      }
+      else if(mode==='cascade'){
+        const order=[5,2,4,0,1,3];
+        order.forEach((idx,slot)=>{
+          const delay=.02+slot*.09,u=clamp((t-delay)/.23);
+          strokePartial(idx,u,'#d6f36a',2.3,5);
+          if(u>.78){c.save();c.globalAlpha=smooth((u-.78)/.22);c.fillStyle='#edf1eb';c.fill(paths[idx]);c.restore()}
+          if(u>0&&u<.96)pathHead(idx,u,'#f5ffcf',3.2);
+        });
+      }
+      if(!['orbit','comet','raster','fragment','cascade'].includes(mode))       c.fillStyle='#edf1eb';states.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.globalAlpha=s.a;c.fill(paths[i]);c.restore()});
       c.restore();
       let ba=0,by=0;
       if(mode==='trace'){ba=.8*(1-smooth((t-.84)/.08));by=H*(.11+.76*clamp((t-.1)/.82))}
       if(mode==='phase'){ba=.45*(1-smooth((t-.52)/.11));by=H*(.22+.55*clamp(t/.75))}
+      if(mode==='raster'){ba=.8*(1-smooth((t-.72)/.1));by=H*(.13+.74*smooth((t-.03)/.74))}
+      if(mode==='comet'){const p=c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.min(W,H)*.32);p.addColorStop(0,'rgba(214,243,106,.06)');p.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=p;c.fillRect(0,0,W,H)}
       if(ba>0){const g=c.createLinearGradient(W*.08,0,W*.92,0);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,'+(ba*.9)+')');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(W*.08,by,W*.84,2)}
     }
     window.recordClip=async function(mode,duration){
@@ -126,7 +200,7 @@ def render_one(page, mode, output, width, height, fps, duration):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode",choices=["all",*NAMES],default="all")
+    p.add_argument("--mode",choices=["all","new",*NAMES],default="new")
     p.add_argument("--output",type=Path,default=ROOT/"renders")
     p.add_argument("--width",type=int,default=1920);p.add_argument("--height",type=int,default=1080)
     p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=6.0)
@@ -135,7 +209,7 @@ def main():
     if a.width<640 or a.height<360 or a.width%2 or a.height%2:raise ValueError("Use even dimensions of at least 640x360.")
     if not 1<=a.fps<=60:raise ValueError("FPS must be between 1 and 60.")
     if not 3<=a.duration<=30:raise ValueError("Duration must be between 3 and 30 seconds.")
-    paths=load_parts();modes=list(NAMES) if a.mode=="all" else [a.mode];a.output.mkdir(parents=True,exist_ok=True)
+    paths=load_parts();modes=list(NAMES) if a.mode=="all" else NEW_MODES if a.mode=="new" else [a.mode];a.output.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         exe=shutil.which("chromium") or shutil.which("chromium-browser")
         browser=pw.chromium.launch(headless=True,executable_path=exe,args=["--no-sandbox","--disable-dev-shm-usage"])
@@ -143,7 +217,7 @@ def main():
         page.set_content(make_page(paths,a.width,a.height,a.fps),wait_until="load")
         for mode in modes:render_one(page,mode,a.output,a.width,a.height,a.fps,a.duration)
         browser.close()
-    spec={"project":"ELI_LAB Motion Identity Study 002","format":"MP4 / H.264 / yuv420p",
+    spec={"project":"ELI_LAB Motion Identity Study 003 — Trace Variations","format":"MP4 / H.264 / yuv420p",
           "width":a.width,"height":a.height,"fps":a.fps,"duration_seconds":a.duration,
           "frame_count":int(round(a.fps*a.duration)),"audio":"none","background":"#0B0D0C",
           "source":"six source SVG parts verified against combined original logo",
