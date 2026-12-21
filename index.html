@@ -98,12 +98,12 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
 @keyframes fragmentFill{0%{opacity:0}35%{opacity:.55}100%{opacity:1}}
 @keyframes fragmentColumns{0%,100%{opacity:0;transform:translateX(-12%)}18%,72%{opacity:.32}88%{opacity:.06;transform:translateX(12%)}}
 .stage[data-mode="cascade"] .trace-layer path{animation:cascadeDraw calc(1.55s / var(--tempo)) cubic-bezier(.4,0,.2,1) both}
-.stage[data-mode="cascade"] .trace-layer .p5{animation-delay:0s}
-.stage[data-mode="cascade"] .trace-layer .p2{animation-delay:calc(.16s / var(--tempo))}
-.stage[data-mode="cascade"] .trace-layer .p4{animation-delay:calc(.32s / var(--tempo))}
-.stage[data-mode="cascade"] .trace-layer .p0{animation-delay:calc(.48s / var(--tempo))}
-.stage[data-mode="cascade"] .trace-layer .p1{animation-delay:calc(.64s / var(--tempo))}
-.stage[data-mode="cascade"] .trace-layer .p3{animation-delay:calc(.8s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(6){animation-delay:0s}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(3){animation-delay:calc(.16s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(5){animation-delay:calc(.32s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(1){animation-delay:calc(.48s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(2){animation-delay:calc(.64s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer path:nth-child(4){animation-delay:calc(.8s / var(--tempo))}
 .stage[data-mode="cascade"] .mark-path{animation:traceFill .34s ease-out both}
 .stage[data-mode="cascade"] .p5{animation-delay:calc(.15s / var(--tempo))}
 .stage[data-mode="cascade"] .p2{animation-delay:calc(.31s / var(--tempo))}
