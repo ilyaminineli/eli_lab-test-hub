@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0d0c">
 <meta name="description" content="ELI_LAB motion identity — experimental logo animation study.">
-<title>ELI_LAB — Motion identity / 002</title>
+<title>ELI_LAB — Motion identity / 003</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap');
 :root{
@@ -69,17 +69,63 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
         .render-ready .spec-line span:last-child{color:var(--ink);text-align:right}
         @media(max-width:650px){.render-ready{grid-template-columns:1fr}.render-ready .render-spec{border-left:0;border-top:1px solid var(--line)}}
 
+
+/* 003 — five trace-led motion variations */
+.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode-btn[data-mode="orbit"] .mode-num,.mode-btn[data-mode="comet"] .mode-num,.mode-btn[data-mode="raster"] .mode-num,.mode-btn[data-mode="fragment"] .mode-num,.mode-btn[data-mode="cascade"] .mode-num{color:#8d9d7d}
+.stage[data-mode="orbit"] .trace-layer path{animation:orbitDraw calc(1.65s / var(--tempo)) cubic-bezier(.42,0,.2,1) both;animation-delay:calc(var(--i)*.105s / var(--tempo));filter:drop-shadow(0 0 3px #d6f36a88)}
+.stage[data-mode="orbit"] .mark-path{animation:traceFill .5s ease-out both;animation-delay:calc(.86s / var(--tempo) + var(--i)*.025s / var(--tempo))}
+.stage[data-mode="orbit"] .orbit{animation:orbitRotate 4.5s cubic-bezier(.2,.65,.3,1) both}
+.stage[data-mode="orbit"] .scan-beam{animation:sweep 1.4s .4s ease-in-out both}
+@keyframes orbitDraw{0%{opacity:0;stroke-dashoffset:var(--path-length)}12%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes orbitRotate{0%{opacity:0;transform:scale(.72) rotate(-30deg)}25%{opacity:.8}100%{opacity:.55;transform:scale(1.06) rotate(110deg)}}
+.stage[data-mode="comet"] .trace-layer{filter:drop-shadow(0 0 5px #d6f36a)}
+.stage[data-mode="comet"] .trace-layer path{stroke-width:3.2;stroke-linecap:round;animation:cometDraw calc(1.6s / var(--tempo)) cubic-bezier(.35,0,.15,1) both;animation-delay:calc(var(--i)*.075s / var(--tempo))}
+.stage[data-mode="comet"] .mark-path{animation:traceFill .5s ease-out both;animation-delay:calc(1.05s / var(--tempo) + var(--i)*.025s / var(--tempo))}
+.stage[data-mode="comet"] .orbit{animation:orbitRotate 2.4s ease-out both}
+@keyframes cometDraw{0%{opacity:0;stroke-dashoffset:var(--path-length)}10%{opacity:1}85%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+.stage[data-mode="raster"] .solid-layer{clip-path:inset(0 0 100% 0);animation:rasterReveal calc(1.9s / var(--tempo)) cubic-bezier(.45,0,.15,1) .08s both}
+.stage[data-mode="raster"] .trace-layer path{animation:rasterTrace calc(1.2s / var(--tempo)) linear both;animation-delay:calc(var(--i)*.025s / var(--tempo)}
+.stage[data-mode="raster"] .scan-beam{animation:rasterBeam calc(1.9s / var(--tempo)) ease-in-out both}
+.stage[data-mode="raster"] .scan-columns{animation:columns-in 1.8s ease-out both}
+@keyframes rasterReveal{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes rasterTrace{0%{opacity:.8;stroke-dashoffset:var(--path-length)}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes rasterBeam{0%{top:6%;opacity:0}12%{opacity:.9}90%{opacity:.7}100%{top:94%;opacity:0}}
+.stage[data-mode="fragment"] .trace-layer path{stroke-dasharray:12 10!important;animation:fragmentLock calc(1.7s / var(--tempo)) steps(18,end) both;animation-delay:calc(var(--i)*.055s / var(--tempo));filter:drop-shadow(0 0 2px #d6f36a66)}
+.stage[data-mode="fragment"] .mark-path{animation:fragmentFill .45s ease-out both;animation-delay:calc(1.15s / var(--tempo) + var(--i)*.035s / var(--tempo))}
+.stage[data-mode="fragment"] .scan-columns{animation:fragmentColumns 1.4s steps(12,end) both}
+@keyframes fragmentLock{0%{opacity:.9;stroke-dashoffset:170}70%{opacity:1;stroke-dasharray:30 5}100%{opacity:0;stroke-dasharray:800 800;stroke-dashoffset:0}}
+@keyframes fragmentFill{0%{opacity:0}35%{opacity:.55}100%{opacity:1}}
+@keyframes fragmentColumns{0%,100%{opacity:0;transform:translateX(-12%)}18%,72%{opacity:.32}88%{opacity:.06;transform:translateX(12%)}}
+.stage[data-mode="cascade"] .trace-layer path{animation:cascadeDraw calc(1.55s / var(--tempo)) cubic-bezier(.4,0,.2,1) both}
+.stage[data-mode="cascade"] .trace-layer .p5{animation-delay:0s}
+.stage[data-mode="cascade"] .trace-layer .p2{animation-delay:calc(.16s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer .p4{animation-delay:calc(.32s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer .p0{animation-delay:calc(.48s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer .p1{animation-delay:calc(.64s / var(--tempo))}
+.stage[data-mode="cascade"] .trace-layer .p3{animation-delay:calc(.8s / var(--tempo))}
+.stage[data-mode="cascade"] .mark-path{animation:traceFill .34s ease-out both}
+.stage[data-mode="cascade"] .p5{animation-delay:calc(.15s / var(--tempo))}
+.stage[data-mode="cascade"] .p2{animation-delay:calc(.31s / var(--tempo))}
+.stage[data-mode="cascade"] .p4{animation-delay:calc(.47s / var(--tempo))}
+.stage[data-mode="cascade"] .p0{animation-delay:calc(.63s / var(--tempo))}
+.stage[data-mode="cascade"] .p1{animation-delay:calc(.79s / var(--tempo))}
+.stage[data-mode="cascade"] .p3{animation-delay:calc(.95s / var(--tempo))}
+@keyframes cascadeDraw{0%{opacity:0;stroke-dashoffset:var(--path-length)}12%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes traceFill{0%{opacity:0}100%{opacity:1}}
+@media(max-width:560px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="topbar">
     <div class="brand">eli<b>_</b>lab</div>
-    <div class="top-meta"><span class="meta-extra">IDENTITY SYSTEM / 002</span><span class="live"><i class="led"></i> LIVE PREVIEW</span><span>SVG / 24 FPS FEEL</span></div>
+    <div class="top-meta"><span class="meta-extra">IDENTITY SYSTEM / 003</span><span class="live"><i class="led"></i> LIVE PREVIEW</span><span>SVG / 24 FPS FEEL</span></div>
   </header>
   <section class="intro">
     <div><div class="kicker">ELI_LAB / EXPERIMENTAL PRODUCTION</div><h1>Motion as <span>material.</span></h1></div>
-    <p class="intro-copy">A motion identity study built from the original six-part mark. Explore <em>assembly, vector tracing, phase displacement</em> and a continuous signal state — designed to feel closer to a studio instrument than a corporate ident.</p>
+    <p class="intro-copy">A motion identity system built from the original six-part mark. The trace language now branches into <em>orbital etching, comet drawing, raster engraving, fragmented pulses</em> and sequential component choreography.</p>
   </section>
   <section class="studio" aria-label="Logo animation studio">
     <div class="stage-head"><span>01 / Output monitor</span><span class="right"><span id="monitorMode">VECTOR LOCK</span><span>16:9 / PREVIEW</span><span>00:00:00:00</span></span></div>
@@ -87,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
       <div class="ambient"></div><div class="orbit"></div><div class="axis"></div>
       <div class="crosshair a"></div><div class="crosshair b"></div><div class="crosshair c"></div><div class="crosshair d"></div>
       <div class="grid-label g-tl">SIGNAL / FORM</div><div class="grid-label g-tr">1375.25 × 745.83</div>
-      <div class="grid-label g-bl">ELI_LAB — MARK 001</div><div class="grid-label g-br">MOTION STUDY / 002</div>
+      <div class="grid-label g-bl">ELI_LAB — MARK 001</div><div class="grid-label g-br">MOTION STUDY / 003</div>
       <div class="scan-columns"></div><div class="scan-beam"></div>
       <div class="logo-wrap">
         <svg class="logo" viewBox="0 0 1375.25 745.83" role="img" aria-label="Original ELI LAB geometric mark">
@@ -118,12 +164,17 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
       <div class="mode-readout"><span class="read-dot"></span><span id="readout">01 / VECTOR LOCK — COMPONENT ASSEMBLY</span></div>
     </div>
     <div class="control-deck">
-      <div class="mode-panel"><div class="panel-label">02 / Motion language — select a behaviour</div>
+      <div class="mode-panel"><div class="panel-label">02 / Motion language — nine behaviours</div>
         <div class="mode-grid">
           <button class="mode-btn" data-mode="lock" aria-pressed="true"><span class="mode-num">01</span><span class="mode-name">Vector lock</span></button>
           <button class="mode-btn" data-mode="trace" aria-pressed="false"><span class="mode-num">02</span><span class="mode-name">Trace / reveal</span></button>
           <button class="mode-btn" data-mode="phase" aria-pressed="false"><span class="mode-num">03</span><span class="mode-name">Phase shift</span></button>
           <button class="mode-btn" data-mode="drift" aria-pressed="false"><span class="mode-num">04</span><span class="mode-name">Signal drift</span></button>
+          <button class="mode-btn" data-mode="orbit" aria-pressed="false"><span class="mode-num">05</span><span class="mode-name">Orbit trace</span></button>
+          <button class="mode-btn" data-mode="comet" aria-pressed="false"><span class="mode-num">06</span><span class="mode-name">Comet trace</span></button>
+          <button class="mode-btn" data-mode="raster" aria-pressed="false"><span class="mode-num">07</span><span class="mode-name">Raster etch</span></button>
+          <button class="mode-btn" data-mode="fragment" aria-pressed="false"><span class="mode-num">08</span><span class="mode-name">Fragment pulse</span></button>
+          <button class="mode-btn" data-mode="cascade" aria-pressed="false"><span class="mode-num">09</span><span class="mode-name">Cascade trace</span></button>
         </div>
       </div>
       <div class="param-panel">
@@ -141,12 +192,19 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     <article class="note"><h2>02 / Trace / reveal</h2><p>The contours are drawn first. A narrow calibration pass hands over to the filled mark.</p></article>
     <article class="note"><h2>03 / Phase shift</h2><p>Two delayed chromatic registrations briefly separate, then collapse into one signal.</p></article>
   </section>
+  <section class="notes">
+    <article class="note"><h2>05 / Orbit trace</h2><p>Contours draw in sequence while fine orbital registration marks rotate around the symbol. The mark feels like a calibrated instrument.</p></article>
+    <article class="note"><h2>06 / Comet trace</h2><p>A bright travelling head moves along each contour with a soft luminous tail before the solid geometry resolves.</p></article>
+    <article class="note"><h2>07 / Raster etch</h2><p>A top-to-bottom engraving pass reveals the form through a narrow scan boundary, like a physical display being exposed.</p></article>
+    <article class="note"><h2>08 / Fragment pulse</h2><p>The contour begins as moving broken segments. The gaps compress and the vector closes into a continuous surface.</p></article>
+    <article class="note"><h2>09 / Cascade trace</h2><p>The small dot and separate structural strokes arrive in a deliberate sequence, then register as one mark.</p></article>
+  </section>
   
   <section class="render-ready" aria-label="Production render specifications">
     <div class="render-copy">
       <h2>04 / Production render</h2>
-      <p>The four motion directions have a deterministic export path. The renderer validates all six SVG parts against the supplied combined mark, then generates frame-controlled video and encodes it to H.264.</p>
-      <code>python render/render.py --mode all</code>
+      <p>The nine motion directions have a deterministic export path. The renderer validates all six SVG parts against the supplied combined mark, then generates frame-controlled video and encodes it to H.264.</p>
+      <code>python render/render.py --mode new</code>
     </div>
     <div class="render-spec">
       <div class="spec-line"><span>Master frame</span><span>1920 × 1080</span></div>
@@ -169,7 +227,12 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     lock: ['01 / VECTOR LOCK — COMPONENT ASSEMBLY', 'VECTOR LOCK'],
     trace: ['02 / TRACE — CONTOUR TO SOLID', 'TRACE / REVEAL'],
     phase: ['03 / PHASE SHIFT — REGISTRATION ERROR', 'PHASE SHIFT'],
-    drift: ['04 / SIGNAL DRIFT — AMBIENT STATE', 'SIGNAL DRIFT']
+    drift: ['04 / SIGNAL DRIFT — AMBIENT STATE', 'SIGNAL DRIFT'],
+    orbit: ['05 / ORBIT TRACE — ORBITAL REGISTRATION', 'ORBIT TRACE'],
+    comet: ['06 / COMET TRACE — LUMINOUS PATH HEADS', 'COMET TRACE'],
+    raster: ['07 / RASTER ETCH — SCANLINE REVEAL', 'RASTER ETCH'],
+    fragment: ['08 / FRAGMENT PULSE — DASH TO SOLID', 'FRAGMENT PULSE'],
+    cascade: ['09 / CASCADE TRACE — COMPONENT SEQUENCE', 'CASCADE TRACE']
   };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = reduced;
