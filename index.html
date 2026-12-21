@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
 .stage[data-mode="comet"] .orbit{animation:orbitRotate 2.4s ease-out both}
 @keyframes cometDraw{0%{opacity:0;stroke-dashoffset:var(--path-length)}10%{opacity:1}85%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
 .stage[data-mode="raster"] .solid-layer{clip-path:inset(0 0 100% 0);animation:rasterReveal calc(1.9s / var(--tempo)) cubic-bezier(.45,0,.15,1) .08s both}
-.stage[data-mode="raster"] .trace-layer path{animation:rasterTrace calc(1.2s / var(--tempo)) linear both;animation-delay:calc(var(--i)*.025s / var(--tempo)}
+.stage[data-mode="raster"] .trace-layer path{animation:rasterTrace calc(1.2s / var(--tempo)) linear both;animation-delay:calc(var(--i)*.025s / var(--tempo))}
 .stage[data-mode="raster"] .scan-beam{animation:rasterBeam calc(1.9s / var(--tempo)) ease-in-out both}
 .stage[data-mode="raster"] .scan-columns{animation:columns-in 1.8s ease-out both}
 @keyframes rasterReveal{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 0 0)}}
