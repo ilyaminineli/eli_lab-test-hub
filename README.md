@@ -8,11 +8,11 @@ Once GitHub Pages is enabled for this repository, the interactive preview is pub
 
 **https://ilyaminineli.github.io/eli_lab-test-hub/**
 
-The preview provides four motion directions: Vector Lock, Trace / Reveal, Phase Shift and Signal Drift. The controls let you compare behaviour and adjust tempo, displacement and mark colour.
+The preview provides nine motion directions: Vector Lock, Trace / Reveal, Phase Shift, Signal Drift, Orbit Trace, Comet Trace, Raster Etch, Fragment Pulse and Cascade Trace. The five new presets extend the trace-led drawing style with orbital registration, moving light heads, scan engraving, segmented pulses and sequential component assembly. The controls let you compare behaviour and adjust tempo, displacement and mark colour.
 
 ## Production render
 
-The repository includes a deterministic video renderer in `render/`.
+The repository includes a deterministic video renderer in `render/`. Use `--mode new` for the five new trace variations, or `--mode all` for all nine presets.
 
 Master delivery preset: **1920×1080 · 30 fps · 6 seconds · 180 frames · H.264 MP4 · no audio**.
 
