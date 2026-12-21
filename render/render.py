@@ -55,22 +55,26 @@ def make_page(paths, width, height, fps):
     const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
     const out=x=>1-Math.pow(1-clamp(x),3);
     const back=x=>{x=clamp(x);const k=1.35;return 1+(k+1)*Math.pow(x-1,3)+k*Math.pow(x-1,2)};
-    function background(){
-      const g=c.createRadialGradient(W*.5,H*.48,H*.04,W*.5,H*.48,W*.62);
+    const bgCanvas=document.createElement('canvas');bgCanvas.width=W;bgCanvas.height=H;
+    const b=bgCanvas.getContext('2d',{alpha:false});
+    function buildBackground(){
+      const g=b.createRadialGradient(W*.5,H*.48,H*.04,W*.5,H*.48,W*.62);
       g.addColorStop(0,'#17201a');g.addColorStop(.53,'#101511');g.addColorStop(1,'#090b0a');
-      c.fillStyle=g;c.fillRect(0,0,W,H);
-      c.save();c.strokeStyle='rgba(145,163,147,.07)';c.lineWidth=1;
-      for(let x=0;x<=W;x+=48){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke()}
-      for(let y=0;y<=H;y+=48){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke()}
-      c.restore();
-      const glow=c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.32);
+      b.fillStyle=g;b.fillRect(0,0,W,H);
+      b.save();b.strokeStyle='rgba(145,163,147,.07)';b.lineWidth=1;
+      for(let x=0;x<=W;x+=48){b.beginPath();b.moveTo(x+.5,0);b.lineTo(x+.5,H);b.stroke()}
+      for(let y=0;y<=H;y+=48){b.beginPath();b.moveTo(0,y+.5);b.lineTo(W,y+.5);b.stroke()}
+      b.restore();
+      const glow=b.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.32);
       glow.addColorStop(0,'rgba(214,243,106,.045)');glow.addColorStop(1,'rgba(214,243,106,0)');
-      c.fillStyle=glow;c.fillRect(0,0,W,H);
-      c.save();c.strokeStyle='rgba(156,175,159,.085)';c.lineWidth=1;c.beginPath();
-      c.moveTo(W*.14,H*.5);c.lineTo(W*.86,H*.5);c.moveTo(W*.5,H*.13);c.lineTo(W*.5,H*.87);c.stroke();
-      c.strokeStyle='rgba(160,176,161,.07)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.32,0,Math.PI*2);c.stroke();
-      c.setLineDash([2,11]);c.strokeStyle='rgba(160,176,161,.05)';c.beginPath();c.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);c.stroke();c.restore();
+      b.fillStyle=glow;b.fillRect(0,0,W,H);
+      b.save();b.strokeStyle='rgba(156,175,159,.085)';b.lineWidth=1;b.beginPath();
+      b.moveTo(W*.14,H*.5);b.lineTo(W*.86,H*.5);b.moveTo(W*.5,H*.13);b.lineTo(W*.5,H*.87);b.stroke();
+      b.strokeStyle='rgba(160,176,161,.07)';b.beginPath();b.arc(W*.5,H*.5,Math.min(W,H)*.32,0,Math.PI*2);b.stroke();
+      b.setLineDash([2,11]);b.strokeStyle='rgba(160,176,161,.05)';b.beginPath();b.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);b.stroke();b.restore();
     }
+    buildBackground();
+    function background(){c.drawImage(bgCanvas,0,0)}
     function strokePartial(i,u,color='#d6f36a',width=2.1,glow=0){
       u=clamp(u);if(u<=0)return;
       c.save();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.globalAlpha=Math.min(1,u*1.8);
@@ -192,7 +196,7 @@ def render_one(page, mode, output, width, height, fps, duration):
     subprocess.run([
         "ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(temp),
         "-an","-vf",f"scale=iw:ih:in_range=pc:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.25,fps={fps}",
-        "-frames:v",str(int(round(fps*duration))),"-c:v","libx264","-preset","slow","-crf","17",
+        "-frames:v",str(int(round(fps*duration))),"-c:v","libx264","-preset","medium","-crf","17",
         "-pix_fmt","yuv420p","-color_range","tv","-profile:v","high","-r",str(fps),"-movflags","+faststart",str(target)
     ],check=True)
     temp.unlink(missing_ok=True)
