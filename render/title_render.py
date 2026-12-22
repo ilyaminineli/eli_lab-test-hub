@@ -6,6 +6,7 @@ import argparse
 import base64
 import json
 import re
+from datetime import date as Date
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,8 @@ from svg_presets import SVG_MOTION_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILTIN_SVG = ROOT / "assets" / "logo" / "source" / "eli_lab-logo.svg"
+PRESET_FILE = ROOT / "render" / "title_presets.json"
+TITLE_PRESETS = json.loads(PRESET_FILE.read_text(encoding="utf-8"))["presets"]
 
 PALETTES = {
     "signal": {
@@ -56,6 +59,12 @@ PALETTES = {
         "accent": "#e6b66d", "paper": "#f2eddf", "secondary": "#d5c6a5",
         "grid": "rgba(230,182,109,.065)", "register": "rgba(230,182,109,.22)",
         "orbit": "rgba(230,182,109,.18)"
+    },
+    "nonbinary": {
+        "background": "#100e17", "glow": "#292038", "shade": "#1a1523",
+        "accent": "#f0df55", "paper": "#f2eff7", "secondary": "#bba8d4",
+        "grid": "rgba(187,168,212,.075)", "register": "rgba(187,168,212,.25)",
+        "orbit": "rgba(240,223,85,.20)"
     }
 }
 
@@ -64,13 +73,25 @@ SCENES = {
         "title_ru": "Новогоднее Обращение",
         "title_en": "New Year Address",
         "year": "2027",
-        "date": "令和8年12月31日",
+        "date_iso": "2026-12-31",
+        "preset": "broadcast-slate",
         "aspect": "16:9",
         "palette": "signal",
         "duration": 8.0,
         "fps": 30
     }
 }
+
+def format_reiwa_date(value: str) -> str:
+    """Format an ISO calendar date as Japanese Reiwa-era notation."""
+    try:
+        selected = Date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("Date must be a valid ISO date (YYYY-MM-DD).") from exc
+    if selected < Date(2019, 5, 1):
+        raise ValueError("The date picker supports Reiwa-era dates from 2019-05-01 onward.")
+    return f"令和{selected.year - 2018}年{selected.month}月{selected.day}日"
+
 
 BLOCKED_TAGS = {
     "script", "foreignobject", "iframe", "object", "embed",
@@ -132,7 +153,7 @@ def sanitize_svg(source: str, accent: str) -> str:
 
 
 def load_svg_argument(value: str | None, accent: str) -> tuple[str, str]:
-    if not value:
+    if not value or value.lower() in {"none", "off"}:
         return "", "none"
     if value.lower() in {"eli_lab", "eli-lab", "logo"}:
         path = BUILTIN_SVG
@@ -163,7 +184,7 @@ canvas{display:block;width:100vw;height:100vh}
 <canvas id="frame" width="__W__" height="__H__"></canvas>
 <script>
 const S=__SCENE__, SVG_MARKUP=__SVG__, W=__W__, H=__H__, FPS=__FPS__;
-const P=S.palette_values, canvas=document.getElementById('frame');
+const P=S.palette_values, L=S.title_layout||'center', canvas=document.getElementById('frame');
 const c=canvas.getContext('2d',{alpha:false});
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
@@ -207,10 +228,10 @@ function drawArtwork(sec){
   if(!SVG_MARKUP||!window.svgReady||!svgImage.naturalWidth)return;
   const motion=S.svg_motion,scale=S.svg_scale||.78;
   const ratio=svgImage.naturalWidth/svgImage.naturalHeight;
-  const boxW=W*.34*scale,boxH=H*.19*scale;
+  const boxW=W*(L==='terminal'?.22:L==='archive'?.24:.34)*scale,boxH=H*.19*scale;
   let w=boxW,h=w/ratio;
   if(h>boxH){h=boxH;w=h*ratio}
-  const x=(W-w)/2,y=H*.205+(boxH-h)/2;
+  const x=L==='terminal'?W*.76-w/2:L==='archive'?W*.14:(W-w)/2,y=H*.205+(boxH-h)/2;
   const progress=clamp((sec-.08)/1.25);
   const settled=smooth(progress);
   const drawImage=(dx=0,dy=0,sx=1,sy=1,alpha=1)=>{
@@ -287,52 +308,92 @@ function drawArtwork(sec){
     }
   }
 }
+function drawFrame(layout){
+  if(layout==='center')return;
+  c.save();c.strokeStyle=P.register;c.lineWidth=1;
+  const x=W*.055,y=H*.06,w=W*.89,h=H*.88;
+  c.strokeRect(x,y,w,h);
+  c.beginPath();
+  if(layout==='terminal'){
+    c.moveTo(x,y+H*.105);c.lineTo(x+w,y+H*.105);
+    c.moveTo(x,y+h-H*.105);c.lineTo(x+w,y+h-H*.105);
+  }else{
+    c.moveTo(x,y+H*.15);c.lineTo(x+w,y+H*.15);
+  }
+  const k=Math.min(W,H)*.018;
+  for(const [cx,cy,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){
+    c.moveTo(cx,cy+sy*k);c.lineTo(cx,cy);c.lineTo(cx+sx*k,cy);
+  }
+  c.stroke();c.restore();
+}
+function drawScreenFinish(sec){
+  if(S.screen_profile!=='crt')return;
+  c.save();
+  c.fillStyle='rgba(0,0,0,.15)';
+  for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1);
+  const reflection=c.createLinearGradient(W*.08,0,W*.82,H);
+  reflection.addColorStop(0,'rgba(255,255,255,.035)');
+  reflection.addColorStop(.32,'rgba(255,255,255,.006)');
+  reflection.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=reflection;c.fillRect(0,0,W,H);
+  const vignette=c.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
+  vignette.addColorStop(0,'rgba(0,0,0,0)');
+  vignette.addColorStop(1,'rgba(0,0,0,.4)');
+  c.fillStyle=vignette;c.fillRect(0,0,W,H);
+  c.globalAlpha=.012+.006*(.5+.5*Math.sin(sec*38));
+  c.fillStyle='#fff';c.fillRect(0,H*.32,W,H*.12);
+  c.restore();
+}
 function draw(sec){
   background();
+  drawFrame(L);
   const enter=out((sec-.05)/.7),leave=1-smooth((sec-(S.duration-.8))/.8);
   const alpha=enter*leave,hasSvg=!!SVG_MARKUP;
-  const titleY=hasSvg?H*.555:H*.445;
-  const dateY=H*.135;
+  const centered=L==='center',titleX=centered?W*.5:W*.13;
+  const titleAlign=centered?'center':'left',titleMaxWidth=centered?W*.84:W*.68;
+  const titleLeft=centered?W*.08:W*.13;
+  const titleY=hasSvg?H*(centered?.555:.57):H*(centered?.445:.47);
+  const dateX=L==='archive'?W*.86:(centered?W*.5:W*.13);
+  const dateAlign=L==='archive'?'right':titleAlign;
+  const yearX=centered?W*.5:W*.86,yearAlign=centered?'center':'right';
   if(hasSvg)drawArtwork(sec);
-  // The upper line is deliberately date-only, in Japanese Reiwa notation.
-  c.save();c.globalAlpha=.78*alpha;c.fillStyle=P.accent;c.textAlign='center';c.textBaseline='middle';
+  c.save();c.globalAlpha=.78*alpha;c.fillStyle=P.accent;c.textAlign=dateAlign;c.textBaseline='middle';
   c.font='500 '+Math.min(W*.014,H*.024)+'px "Noto Sans JP","Yu Gothic",sans-serif';
-  c.fillText(S.date,W*.5,dateY);c.restore();
-
+  c.fillText(S.date,dateX,H*.135);c.restore();
   const ru=S.title_ru||' ';
-  const ruSize=fitText(ru,Math.min(W*.061,H*.122),W*.84,'"Space Grotesk","Noto Sans",Arial,sans-serif','600');
-  const titleMotion=S.title_motion||'signal';
-  const reveal=smooth((sec-.16)/1.15);
-  c.save();c.textAlign='center';c.textBaseline='middle';c.font='600 '+ruSize+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
+  const ruSize=fitText(ru,Math.min(W*.061,H*.122),titleMaxWidth,'"Space Grotesk","Noto Sans",Arial,sans-serif','600');
+  const titleMotion=S.title_motion||'signal',reveal=smooth((sec-.16)/1.15);
+  c.save();c.textAlign=titleAlign;c.textBaseline='middle';c.font='600 '+ruSize+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
   if(titleMotion==='trace'){
     c.save();c.globalAlpha=.8*alpha*(1-smooth((sec-1.7)/.4));c.strokeStyle=P.accent;c.lineWidth=2;
     const width=c.measureText(ru).width;c.setLineDash([width,width]);c.lineDashOffset=width*(1-out((sec-.1)/1.5));
-    c.strokeText(ru,W*.5,titleY,W*.84);c.restore();
-    c.save();c.globalAlpha=alpha*smooth((sec-1.35)/.45);c.fillStyle=P.paper;c.fillText(ru,W*.5,titleY,W*.84);c.restore();
+    c.strokeText(ru,titleX,H*(hasSvg?.57:.47),titleMaxWidth);c.restore();
+    c.save();c.globalAlpha=alpha*smooth((sec-1.35)/.45);c.fillStyle=P.paper;c.fillText(ru,titleX,H*(hasSvg?.57:.47),titleMaxWidth);c.restore();
   }else if(titleMotion==='raster'){
-    const scan=smooth((sec-.08)/1.65);
-    c.save();c.globalAlpha=alpha;c.beginPath();c.rect(0,titleY-H*.08,W,H*.16*scan);c.clip();c.fillStyle=P.paper;c.fillText(ru,W*.5,titleY,W*.84);c.restore();
-    if(scan<1){c.fillStyle=P.accent;c.globalAlpha=.8;c.fillRect(W*.08,titleY-H*.08+H*.16*scan,W*.84,2)}
+    const scan=smooth((sec-.08)/1.65),ty=H*(hasSvg? .57:.47);
+    c.save();c.globalAlpha=alpha;c.beginPath();c.rect(titleLeft,ty-H*.08,titleMaxWidth,H*.16*scan);c.clip();c.fillStyle=P.paper;c.fillText(ru,titleX,ty,titleMaxWidth);c.restore();
+    if(scan<1){c.fillStyle=P.accent;c.globalAlpha=.8;c.fillRect(titleLeft,ty-H*.08+H*.16*scan,titleMaxWidth,2)}
   }else if(titleMotion==='orbit'){
-    c.save();c.globalAlpha=alpha*reveal;c.translate(W*.5,titleY);c.rotate((1-reveal)*-.04);c.fillStyle=P.paper;c.fillText(ru,0,0,W*.84);c.restore();
+    c.save();c.globalAlpha=alpha*reveal;c.translate(titleX,H*(hasSvg?.57:.47));c.rotate((1-reveal)*-.04);c.fillStyle=P.paper;c.fillText(ru,0,0,titleMaxWidth);c.restore();
   }else{
-    c.save();c.globalAlpha=alpha;c.beginPath();c.rect(W*.08,titleY-H*.075,W*.84,H*.15*smooth((sec-.15)/.8));c.clip();
-    c.fillStyle=P.paper;c.fillText(ru,W*.5,titleY,W*.84);c.restore();
+    const ty=H*(hasSvg?.57:.47);
+    c.save();c.globalAlpha=alpha;c.beginPath();c.rect(titleLeft,ty-H*.075,titleMaxWidth,H*.15*smooth((sec-.15)/.8));c.clip();
+    c.fillStyle=P.paper;c.fillText(ru,titleX,ty,titleMaxWidth);c.restore();
   }
   c.restore();
-
+  const titleY=H*(hasSvg?(centered?.555:.57):(centered?.445:.47));
   const enIn=smooth((sec-.58)/.76);
-  c.save();c.globalAlpha=.82*enIn*leave;c.fillStyle=P.secondary;c.textAlign='center';c.textBaseline='middle';
-  const enSize=fitText(S.title_en,Math.min(W*.023,H*.046),W*.80,'"Space Grotesk",Arial,sans-serif','400');
+  c.save();c.globalAlpha=.82*enIn*leave;c.fillStyle=P.secondary;c.textAlign=titleAlign;c.textBaseline='middle';
+  const enSize=fitText(S.title_en,Math.min(W*.023,H*.046),titleMaxWidth,'"Space Grotesk",Arial,sans-serif','400');
   c.font='400 '+enSize+'px "Space Grotesk",Arial,sans-serif';
-  c.fillText(S.title_en||' ',W*.5,titleY+H*.105,W*.80);c.restore();
-
-  const line=smooth((sec-.48)/.9);
-  c.save();c.globalAlpha=alpha;c.fillStyle=P.accent;c.fillRect(W*.5-W*.28*line,titleY+H*.17,W*.56*line,2);c.restore();
+  c.fillText(S.title_en||' ',titleX,titleY+H*.105,titleMaxWidth);c.restore();
+  const line=smooth((sec-.48)/.9),lineStart=centered?W*.22:W*.13,lineWidth=W*.56;
+  c.save();c.globalAlpha=alpha;c.fillStyle=P.accent;c.fillRect(lineStart,titleY+H*.17,lineWidth*line,2);c.restore();
   const yearIn=out((sec-1.0)/.8);
-  c.save();c.globalAlpha=yearIn*leave;c.fillStyle=P.accent;c.textAlign='center';c.textBaseline='middle';
+  c.save();c.globalAlpha=yearIn*leave;c.fillStyle=P.accent;c.textAlign=yearAlign;c.textBaseline='middle';
   c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
-  c.fillText(S.year,W*.5,titleY+H*.265+(1-yearIn)*H*.025);c.restore();
+  c.fillText(S.year,yearX,titleY+H*.265+(1-yearIn)*H*.025);c.restore();
+  drawScreenFinish(sec);
 }
 window.record=async function(duration,fps){
   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';
@@ -357,16 +418,18 @@ draw(0);
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", choices=SCENES, default="new-year-address-2027")
+    parser.add_argument("--preset", choices=tuple(TITLE_PRESETS), default=None, help="Composition and display recipe.")
     parser.add_argument("--aspect", choices=("16:9", "4:3"), default=None)
     parser.add_argument("--palette", choices=tuple(PALETTES), default=None)
-    parser.add_argument("--svg", default=None, help="SVG file path, or 'eli_lab' for the built-in mark.")
-    parser.add_argument("--svg-motion", choices=SVG_MOTION_PRESETS, default="lock")
-    parser.add_argument("--svg-scale", type=float, default=0.78)
-    parser.add_argument("--title-motion", choices=("signal", "trace", "raster", "orbit"), default="signal")
+    parser.add_argument("--svg", default=None, help="SVG file path, 'eli_lab', or 'none'. Defaults to the built-in logo.")
+    parser.add_argument("--svg-motion", choices=SVG_MOTION_PRESETS, default=None)
+    parser.add_argument("--svg-scale", type=float, default=None)
+    parser.add_argument("--title-motion", choices=("signal", "trace", "raster", "orbit"), default=None)
     parser.add_argument("--title-ru", default=None, help="Russian title text.")
     parser.add_argument("--title-en", default=None, help="English title text.")
     parser.add_argument("--year", default=None, help="Prominent Gregorian title year.")
-    parser.add_argument("--date", default=None, help="Upper Japanese-era date, e.g. 令和8年12月31日.")
+    parser.add_argument("--date-iso", default=None, help="Calendar input (YYYY-MM-DD), formatted to Japanese Reiwa notation.")
+    parser.add_argument("--date", default=None, help="Legacy direct Japanese-era date override.")
     parser.add_argument("--width", type=int, default=None)
     parser.add_argument("--height", type=int, default=None)
     parser.add_argument("--fps", type=int, default=None)
@@ -376,6 +439,8 @@ def main():
     args = parser.parse_args()
 
     base = SCENES[args.scene]
+    preset_name = args.preset or base.get("preset", "broadcast-slate")
+    preset = TITLE_PRESETS[preset_name]
     aspect = args.aspect or base["aspect"]
     default_w, default_h = (1440, 1080) if aspect == "4:3" else (1920, 1080)
     width = args.width if args.width is not None else default_w
@@ -386,26 +451,36 @@ def main():
         raise ValueError("Dimensions must be even and at least 640x360.")
     if not 1 <= fps <= 60 or not 3 <= duration <= 30:
         raise ValueError("FPS must be 1–60 and duration 3–30 seconds.")
-    if not 0.1 <= args.svg_scale <= 1.5:
-        raise ValueError("SVG scale must be between 0.1 and 1.5.")
 
-    palette_name = args.palette or base["palette"]
+    svg_scale = args.svg_scale if args.svg_scale is not None else preset["svg_scale"]
+    if not 0.1 <= svg_scale <= 1.5:
+        raise ValueError("SVG scale must be between 0.1 and 1.5.")
+    palette_name = args.palette or preset["palette"]
     palette = PALETTES[palette_name]
-    svg_markup, svg_label = load_svg_argument(args.svg, palette["accent"])
+    svg_source = args.svg if args.svg is not None else preset["svg_source"]
+    svg_markup, svg_label = load_svg_argument(svg_source, palette["accent"])
+    svg_motion = args.svg_motion or preset["svg_motion"]
+    title_motion = args.title_motion or preset["title_motion"]
+    date_iso = args.date_iso or base["date_iso"]
+    date_label = args.date if args.date is not None else format_reiwa_date(date_iso)
     scene = {
         "title_ru": args.title_ru if args.title_ru is not None else base["title_ru"],
         "title_en": args.title_en if args.title_en is not None else base["title_en"],
         "year": args.year if args.year is not None else base["year"],
-        "date": args.date if args.date is not None else base["date"],
+        "date": date_label, "date_iso": date_iso,
         "duration": duration,
-        "title_motion": args.title_motion, "svg_motion": args.svg_motion,
-        "svg_scale": args.svg_scale, "palette": palette_name, "palette_values": palette
+        "title_motion": title_motion, "svg_motion": svg_motion,
+        "svg_scale": svg_scale, "palette": palette_name, "palette_values": palette,
+        "title_layout": preset["layout"], "screen_profile": preset["screen_profile"],
+        "preset": preset_name
     }
 
     # Distinguish aspect, palette and artwork variations in output filenames.
     suffix = ("-4x3" if aspect == "4:3" else "")
     if palette_name != "signal":
         suffix += "-" + palette_name
+    if preset_name != "broadcast-slate":
+        suffix += "-" + preset_name
     if svg_label != "none":
         suffix += "-" + ("eli-lab" if svg_label == "eli_lab" else "custom-svg")
     stem = args.scene + suffix
@@ -441,9 +516,11 @@ def main():
     webm.unlink(missing_ok=True)
     spec = {
         "scene": args.scene, "title_ru": scene["title_ru"], "title_en": scene["title_en"],
-        "year": scene["year"], "date": scene["date"], "aspect": aspect, "palette": palette_name,
-        "svg_source": svg_label, "svg_motion": args.svg_motion if svg_label != "none" else None,
-        "svg_scale": args.svg_scale if svg_label != "none" else None,
+        "year": scene["year"], "date": scene["date"], "date_iso": date_iso,
+        "preset": preset_name, "title_layout": preset["layout"],
+        "screen_profile": preset["screen_profile"], "aspect": aspect, "palette": palette_name,
+        "svg_source": svg_label, "svg_motion": svg_motion if svg_label != "none" else None,
+        "svg_scale": svg_scale if svg_label != "none" else None,
         "width": width, "height": height, "fps": fps, "duration_seconds": duration,
         "frames": round(fps * duration), "codec": "H.264 / yuv420p", "audio": "none", "file": target.name
     }

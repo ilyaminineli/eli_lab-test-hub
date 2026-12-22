@@ -1,61 +1,40 @@
 # ELI_LAB Title Studio renderer
 
-The title compositor combines typography, Japanese date metadata and an optional SVG artwork layer.
+The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually.
 
 ## Default title
 
 **Новогоднее Обращение / New Year Address — 2027**
 
-Upper caption: **令和8年12月31日** (date only, Reiwa 8).
+The date input is ISO `2026-12-31`, automatically formatted as **令和8年12月31日**. The date is not entered as a manually typed era string.
 
-## Install
+The default artwork is `assets/logo/source/eli_lab-logo.svg`. Pass `--svg none` to disable it or a local SVG path to replace it.
 
-```bash
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-```
+## Presets
 
-## Render
+- `broadcast-slate` — centered event slate with a clean display.
+- `jihanki-terminal` — left-aligned terminal slate with low-contrast framing, fine horizontal scanlines, a soft glass reflection and restrained vignette.
+- `archive-plate` — asymmetric archive register with CRT finish.
+- `identity-signal` — centered identity lockup using the Nonbinary palette.
 
-Title only:
+## CLI
 
 ```bash
 python render/title_render.py --scene new-year-address-2027
-```
-
-Built-in ELI_LAB logo:
-
-```bash
-python render/title_render.py --scene new-year-address-2027 --title-ru "Новогоднее Обращение" --title-en "New Year Address" --year 2027 --date "令和8年12月31日" --svg eli_lab --svg-motion trace
-```
-
-Custom SVG:
-
-```bash
+python render/title_render.py --scene new-year-address-2027 --preset jihanki-terminal
+python render/title_render.py --scene new-year-address-2027 --preset archive-plate --palette nonbinary
+python render/title_render.py --scene new-year-address-2027 --date-iso 2026-12-31 --aspect 4:3
 python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
+python render/title_render.py --scene new-year-address-2027 --svg none
 ```
 
-## Output formats
+## Delivery
 
-- 16:9 — 1920×1080
-- 4:3 — 1440×1080
-- 30 fps, 8 seconds, H.264/yuv420p, no audio by default.
+- 16:9: 1920 × 1080; 4:3: 1440 × 1080.
+- 30 fps, 8 seconds and 240 frames by default.
+- H.264 / yuv420p, no audio.
+- JSON sidecar records ISO/Reiwa date, preset, composition, display treatment, palette and SVG settings.
 
-```bash
-python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette oxide --svg eli_lab --svg-motion orbit
-```
+## Countdown boundary
 
-## Palettes
-
-signal, paper, oxide, mono, cobalt, amber.
-
-## Motion presets
-
-SVG animation shares the nine names and roles of the standalone ELI_LAB logo renderer:
-
-lock, trace, phase, drift, orbit, comet, raster, fragment, cascade.
-
-Title-text reveals remain independent: signal, trace, raster, orbit.
-
-The SVG importer removes scripts, event handlers and external resource references before rendering.
-Output MP4 names include aspect, palette and artwork variants; JSON sidecars record render settings.
+Countdown is not a title preset. It will have its own scene schema and renderer for target timestamps, local/fixed time source, pre-roll, timecode, duration, digit typography and loop policy. It can then reuse palettes, CRT display finishing and the export/encoding layer. The Countdown subsection in the UI is a scaffold only; the countdown renderer is not implemented yet.

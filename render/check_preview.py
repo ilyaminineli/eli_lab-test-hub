@@ -14,6 +14,7 @@ def main():
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(PAGE.as_uri(), wait_until="domcontentloaded")
+        page.locator('[data-tool-tab="logo"]').click()
         buttons = page.locator(".mode-btn")
         assert buttons.count() == len(EXPECTED), f"Expected {len(EXPECTED)} mode buttons, got {buttons.count()}"
         for mode in EXPECTED:

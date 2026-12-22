@@ -1788,6 +1788,22 @@
           flex-direction: column;
         }
       }
+
+      .tool-nav { display:flex; gap:6px; flex-wrap:wrap; margin:18px 0 0; border-bottom:1px solid var(--line); }
+      .tool-tab { appearance:none; border:1px solid var(--line); border-bottom:0; background:#101411; color:var(--muted); cursor:pointer; padding:12px 17px; font:9px var(--mono); letter-spacing:.14em; }
+      .tool-tab[aria-selected="true"] { background:#171d18; color:var(--acid); border-color:#65734a; }
+      .tool-panel[hidden] { display:none !important; }
+      .countdown-placeholder { margin:22px 0 54px; border:1px solid var(--line); background:#0d100e; padding:clamp(22px,4vw,44px); min-height:360px; display:flex; flex-direction:column; justify-content:space-between; gap:26px; }
+      .countdown-placeholder h2 { margin:10px 0; font:500 clamp(28px,4vw,48px)/1 var(--display); letter-spacing:-.06em; }
+      .countdown-placeholder h2 span { color:var(--acid); }
+      .countdown-placeholder p { max-width:650px; color:#a5aea7; line-height:1.8; }
+      .countdown-contract { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+      .countdown-contract div { padding:15px; background:#111613; color:var(--muted); line-height:1.6; font-size:9px; }
+      .countdown-contract strong { display:block; color:var(--ink); font-weight:400; margin-top:7px; font-size:10px; }
+      .countdown-state { color:var(--acid); letter-spacing:.14em; font-size:8px; }
+      .title-date-preview { color:var(--acid); font-size:8px; letter-spacing:.08em; }
+      .title-field input[type="date"] { color-scheme:dark; accent-color:var(--acid); }
+      @media (max-width:700px) { .tool-tab { flex:1; padding:11px 8px; } .countdown-contract { grid-template-columns:1fr; } }
     </style>
   </head>
   <body>
@@ -1805,6 +1821,12 @@
         <!-- <p class="intro-copy">A motion identity system built from the original six-part mark. The trace language now branches into <em>orbital etching, comet drawing, raster engraving, fragmented pulses</em> and sequential component choreography.</p> -->
       </section>
 
+      <nav class="tool-nav" role="tablist" aria-label="Studio sections">
+        <button class="tool-tab" type="button" role="tab" data-tool-tab="titles" aria-controls="panel-titles" aria-selected="true">01 / TITLES</button>
+        <button class="tool-tab" type="button" role="tab" data-tool-tab="logo" aria-controls="panel-logo" aria-selected="false">02 / LOGO</button>
+        <button class="tool-tab" type="button" role="tab" data-tool-tab="countdown" aria-controls="panel-countdown" aria-selected="false">03 / COUNTDOWN</button>
+      </nav>
+      <section class="tool-panel" id="panel-titles" data-tool-panel="titles" role="tabpanel">
       <section
         class="title-studio"
         id="title-studio"
@@ -1840,6 +1862,13 @@
             >
           </div>
           <div class="title-toolbar-right">
+            <label class="title-status" for="titlePreset">PRESET</label>
+            <select id="titlePreset" aria-label="Title composition preset" class="title-select">
+              <option value="broadcast-slate" selected>Broadcast / Center</option>
+              <option value="jihanki-terminal">JIHANKI CRT / Terminal</option>
+              <option value="archive-plate">Archive Plate</option>
+              <option value="identity-signal">Identity Signal</option>
+            </select>
             <label class="title-status" for="titleMotion">TITLE MOTION</label>
             <select
               id="titleMotion"
@@ -1872,6 +1901,7 @@
               <option value="mono">Monochrome</option>
               <option value="cobalt">Cobalt</option>
               <option value="amber">Amber</option>
+              <option value="nonbinary">Nonbinary</option>
             </select>
           </div>
         </div>
@@ -1905,13 +1935,9 @@
             />
           </div>
           <div class="title-field">
-            <label for="titleEyebrow">Date / Reiwa</label
-            ><input
-              id="titleEyebrow"
-              type="text"
-              value="令和8年12月31日"
-              maxlength="20"
-            />
+            <label for="titleEyebrow">Date / calendar</label
+            ><input id="titleEyebrow" type="date" value="2026-12-31" min="2019-05-01" required />
+            <span class="title-date-preview" id="titleDatePreview">令和8年12月31日</span>
           </div>
         </div>
         <div class="title-svg-tools">
@@ -1922,8 +1948,8 @@
               class="title-select"
               aria-label="SVG artwork source"
             >
+              <option value="eli_lab" selected>ELI_LAB LOGO</option>
               <option value="none">NO SVG LAYER</option>
-              <option value="eli_lab">ELI_LAB LOGO</option>
               <option value="custom">CUSTOM SVG</option>
             </select>
             <button class="title-btn" id="titleSvgUploadButton" type="button">
@@ -1983,7 +2009,9 @@
           </div>
         </div>
       </section>
+      </section>
 
+      <section class="tool-panel" id="panel-logo" data-tool-panel="logo" role="tabpanel" hidden>
       <section class="studio" aria-label="Logo animation studio">
         <div class="stage-head">
           <span>01 / Output monitor</span
@@ -2335,6 +2363,27 @@
           </div>
         </div>
       </section>
+      </section>
+      <section class="tool-panel" id="panel-countdown" data-tool-panel="countdown" role="tabpanel" hidden>
+        <div class="countdown-placeholder">
+          <div>
+            <div class="kicker">03 / TEMPORAL GRAPHICS</div>
+            <h2>Countdown <span>Studio</span></h2>
+            <p>
+              A dedicated renderer for New Year countdowns and custom YouTube countdowns.
+              It will own its target timestamp, time source, pre-roll, timecode, typography,
+              lead-in and loop behaviour, while reusing the shared palette, CRT screen
+              treatments and encoding pipeline.
+            </p>
+          </div>
+          <div class="countdown-contract">
+            <div>01 / TIME SOURCE<strong>Local clock or fixed target timestamp</strong></div>
+            <div>02 / OUTPUT MODEL<strong>Independent countdown scene and renderer</strong></div>
+            <div>03 / DISPLAY<strong>CRT, clean and archive treatments</strong></div>
+          </div>
+          <div class="countdown-state">MODULE SCAFFOLD / RENDERER NOT IMPLEMENTED</div>
+        </div>
+      </section>
       <footer class="bottom">
         <span>ELI_LAB / EXPERIMENTAL PRODUCTION</span
         ><span class="right">IDENTITY MOTION STUDY — 002 / VECTOR FIRST</span>
@@ -2483,6 +2532,8 @@
           play = document.getElementById("titlePlay");
         const aspect = document.getElementById("titleAspect"),
           palette = document.getElementById("titlePalette");
+        const titlePreset = document.getElementById("titlePreset");
+        const datePreview = document.getElementById("titleDatePreview");
         const svgSource = document.getElementById("titleSvgSource"),
           svgMotion = document.getElementById("titleSvgMotion");
         const svgFile = document.getElementById("titleSvgFile"),
@@ -2492,6 +2543,13 @@
         const status = document.getElementById("titleStatus"),
           exportCommand = document.getElementById("titleExportCommand");
         const outputSpec = document.getElementById("titleOutputSpec");
+        let TITLE_PRESETS = {};
+        function formatReiwaDate(iso) {
+          if (!iso) return "";
+          const parts = iso.split("-").map(Number);
+          if (!parts[0] || !parts[1] || !parts[2]) return "";
+          return "令和" + (parts[0] - 2018) + "年" + parts[1] + "月" + parts[2] + "日";
+        }
         const PALETTES = {
           signal: {
             background: "#090b0a",
@@ -2558,6 +2616,17 @@
             grid: "rgba(230,182,109,.065)",
             register: "rgba(230,182,109,.22)",
             orbit: "rgba(230,182,109,.18)",
+          },
+          nonbinary: {
+            background: "#100e17",
+            glow: "#292038",
+            shade: "#1a1523",
+            accent: "#f0df55",
+            paper: "#f2eff7",
+            secondary: "#bba8d4",
+            grid: "rgba(187,168,212,.075)",
+            register: "rgba(187,168,212,.25)",
+            orbit: "rgba(240,223,85,.20)",
           },
         };
         const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -2684,38 +2753,18 @@
           loadSvg(await response.text(), "ELI_LAB LOGO");
         }
         function syncExport() {
-          const ratio = aspect.value,
-            pal = palette.value,
-            dims = ratio === "4:3" ? [1440, 1080] : [1920, 1080];
-          outputSpec.textContent =
-            dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · H.264 MP4";
-          const quoted = (value) =>
-            '"' + String(value).replace(/"/g, '\\"') + '"';
-          let command =
-            "python render/title_render.py --scene new-year-address-2027 --title-ru " +
-            quoted(ru.value) +
-            " --title-en " +
-            quoted(en.value) +
-            " --year " +
-            quoted(year.value) +
-            " --date " +
-            quoted(date.value) +
-            " --aspect " +
-            ratio +
-            " --palette " +
-            pal +
-            " --title-motion " +
-            titleMotion.value;
+          const ratio = aspect.value, pal = palette.value;
+          const dims = ratio === "4:3" ? [1440, 1080] : [1920, 1080];
+          outputSpec.textContent = dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · H.264 MP4";
+          const quoted = (value) => '"' + String(value).replace(/"/g, '\\"') + '"';
+          let command = "python render/title_render.py --scene new-year-address-2027 --preset " +
+            titlePreset.value + " --title-ru " + quoted(ru.value) + " --title-en " + quoted(en.value) +
+            " --year " + quoted(year.value) + " --date-iso " + quoted(date.value) +
+            " --aspect " + ratio + " --palette " + pal + " --title-motion " + titleMotion.value;
           if (svgSource.value === "eli_lab") command += " --svg eli_lab";
-          if (svgSource.value === "custom")
-            command +=
-              " --svg " + quoted("./" + (customSvgName || "your-artwork.svg"));
-          if (svgSource.value !== "none")
-            command +=
-              " --svg-motion " +
-              svgMotion.value +
-              " --svg-scale " +
-              Number(svgScale.value).toFixed(2);
+          else if (svgSource.value === "none") command += " --svg none";
+          if (svgSource.value === "custom") command += " --svg " + quoted("./" + (customSvgName || "your-artwork.svg"));
+          if (svgSource.value !== "none") command += " --svg-motion " + svgMotion.value + " --svg-scale " + Number(svgScale.value).toFixed(2);
           exportCommand.textContent = command;
         }
         function setAspect() {
@@ -2785,9 +2834,10 @@
         }
         function drawSvg(sec, theme) {
           if (!svgImage || !svgImage.complete || !svgImage.naturalWidth) return;
-          const ratio = svgImage.naturalWidth / svgImage.naturalHeight,
+          const layout = (TITLE_PRESETS[titlePreset.value] || {}).layout || "center",
+            ratio = svgImage.naturalWidth / svgImage.naturalHeight,
             scale = Number(svgScale.value),
-            boxW = W * 0.34 * scale,
+            boxW = W * (layout === "terminal" ? 0.22 : layout === "archive" ? 0.24 : 0.34) * scale,
             boxH = H * 0.19 * scale;
           let w = boxW,
             h = w / ratio;
@@ -2795,7 +2845,7 @@
             h = boxH;
             w = h * ratio;
           }
-          const x = (W - w) / 2,
+          const x = layout === "terminal" ? W * 0.76 - w / 2 : layout === "archive" ? W * 0.14 : (W - w) / 2,
             y = H * 0.205 + (boxH - h) / 2,
             p = clamp((sec - 0.08) / 1.25),
             settled = smooth(p),
@@ -2952,146 +3002,88 @@
             }
           }
         }
+        function drawLayoutFrame(layout, theme) {
+          if (layout === "center") return;
+          c.save(); c.strokeStyle = theme.register; c.lineWidth = 1;
+          const x = W * 0.055, y = H * 0.06, w = W * 0.89, h = H * 0.88;
+          c.strokeRect(x, y, w, h); c.beginPath();
+          if (layout === "terminal") {
+            c.moveTo(x, y + H * 0.105); c.lineTo(x + w, y + H * 0.105);
+            c.moveTo(x, y + h - H * 0.105); c.lineTo(x + w, y + h - H * 0.105);
+          } else { c.moveTo(x, y + H * 0.15); c.lineTo(x + w, y + H * 0.15); }
+          const k = Math.min(W, H) * 0.018;
+          for (const [cx,cy,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]) {
+            c.moveTo(cx,cy+sy*k); c.lineTo(cx,cy); c.lineTo(cx+sx*k,cy);
+          }
+          c.stroke(); c.restore();
+        }
+        function drawScreenFinish(sec, preset) {
+          if (!preset || preset.screen_profile !== "crt") return;
+          c.save(); c.fillStyle = "rgba(0,0,0,.15)";
+          for (let y = 0; y < H; y += 4) c.fillRect(0, y, W, 1);
+          const reflection = c.createLinearGradient(W*.08,0,W*.82,H);
+          reflection.addColorStop(0,"rgba(255,255,255,.035)");
+          reflection.addColorStop(.32,"rgba(255,255,255,.006)");
+          reflection.addColorStop(1,"rgba(255,255,255,0)");
+          c.fillStyle = reflection; c.fillRect(0,0,W,H);
+          const vignette = c.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
+          vignette.addColorStop(0,"rgba(0,0,0,0)");
+          vignette.addColorStop(1,"rgba(0,0,0,.4)");
+          c.fillStyle = vignette; c.fillRect(0,0,W,H);
+          c.globalAlpha = .012 + .006 * (.5 + .5 * Math.sin(sec * 38));
+          c.fillStyle = "#fff"; c.fillRect(0,H*.32,W,H*.12); c.restore();
+        }
         function draw(sec) {
           const theme = PALETTES[palette.value] || PALETTES.signal;
-          drawBackground(theme);
-          const enter = out((sec - 0.05) / 0.7),
-            leave = 1 - smooth((sec - (DURATION - 0.8)) / 0.8),
-            alpha = enter * leave;
-          const hasSvg = !!(
-              svgImage &&
-              svgImage.complete &&
-              svgImage.naturalWidth
-            ),
-            titleY = hasSvg ? H * 0.555 : H * 0.445;
-          if (hasSvg) drawSvg(sec, theme);
-          c.save();
-          c.globalAlpha = 0.78 * alpha;
-          c.fillStyle = theme.accent;
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.font =
-            "500 " +
-            Math.min(W * 0.014, H * 0.024) +
-            'px "Noto Sans JP","Yu Gothic",sans-serif';
-          c.fillText(date.value.trim(), W * 0.5, H * 0.135);
-          c.restore();
-          const russian = ru.value || " ",
-            ruSize = fit(
-              russian,
-              Math.min(W * 0.061, H * 0.122),
-              W * 0.84,
-              '"Space Grotesk","Noto Sans",Arial,sans-serif',
-              "600",
-            ),
-            mode = titleMotion.value;
-          c.save();
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.font =
-            "600 " + ruSize + 'px "Space Grotesk","Noto Sans",Arial,sans-serif';
-          if (mode === "trace") {
-            c.save();
-            c.globalAlpha = 0.8 * alpha * (1 - smooth((sec - 1.7) / 0.4));
-            c.strokeStyle = theme.accent;
-            c.lineWidth = 2;
-            const width = c.measureText(russian).width;
-            c.setLineDash([width, width]);
-            c.lineDashOffset = width * (1 - out((sec - 0.1) / 1.5));
-            c.strokeText(russian, W * 0.5, titleY, W * 0.84);
-            c.restore();
-            c.save();
-            c.globalAlpha = alpha * smooth((sec - 1.35) / 0.45);
-            c.fillStyle = theme.paper;
-            c.fillText(russian, W * 0.5, titleY, W * 0.84);
-            c.restore();
-          } else if (mode === "raster") {
-            const scan = smooth((sec - 0.08) / 1.65);
-            c.save();
-            c.globalAlpha = alpha;
-            c.beginPath();
-            c.rect(0, titleY - H * 0.08, W, H * 0.16 * scan);
-            c.clip();
-            c.fillStyle = theme.paper;
-            c.fillText(russian, W * 0.5, titleY, W * 0.84);
-            c.restore();
-            if (scan < 1) {
-              c.fillStyle = theme.accent;
-              c.globalAlpha = 0.8;
-              c.fillRect(
-                W * 0.08,
-                titleY - H * 0.08 + H * 0.16 * scan,
-                W * 0.84,
-                2,
-              );
-            }
-          } else if (mode === "orbit") {
-            const reveal = smooth((sec - 0.16) / 1.15);
-            c.save();
-            c.globalAlpha = alpha * reveal;
-            c.translate(W * 0.5, titleY);
-            c.rotate((1 - reveal) * -0.04);
-            c.fillStyle = theme.paper;
-            c.fillText(russian, 0, 0, W * 0.84);
-            c.restore();
-          } else {
-            c.save();
-            c.globalAlpha = alpha;
-            c.beginPath();
-            c.rect(
-              W * 0.08,
-              titleY - H * 0.075,
-              W * 0.84,
-              H * 0.15 * smooth((sec - 0.15) / 0.8),
-            );
-            c.clip();
-            c.fillStyle = theme.paper;
-            c.fillText(russian, W * 0.5, titleY, W * 0.84);
-            c.restore();
+          const preset = TITLE_PRESETS[titlePreset.value] || {};
+          const layout = preset.layout || "center", centered = layout === "center";
+          drawBackground(theme); drawLayoutFrame(layout, theme);
+          const enter = out((sec-.05)/.7), leave = 1-smooth((sec-(DURATION-.8))/.8), alpha = enter*leave;
+          const hasSvg = !!(svgImage && svgImage.complete && svgImage.naturalWidth);
+          const titleX = centered ? W*.5 : W*.13, align = centered ? "center" : "left";
+          const maxWidth = centered ? W*.84 : W*.68, left = centered ? W*.08 : W*.13;
+          const titleY = hasSvg ? H*(centered?.555:.57) : H*(centered?.445:.47);
+          const dateX = layout === "archive" ? W*.86 : (centered ? W*.5 : W*.13);
+          const dateAlign = layout === "archive" ? "right" : align;
+          const yearX = centered ? W*.5 : W*.86, yearAlign = centered ? "center" : "right";
+          if (hasSvg) drawSvg(sec,theme);
+          c.save(); c.globalAlpha=.78*alpha; c.fillStyle=theme.accent; c.textAlign=dateAlign; c.textBaseline="middle";
+          c.font='500 '+Math.min(W*.014,H*.024)+'px "Noto Sans JP","Yu Gothic",sans-serif';
+          c.fillText(formatReiwaDate(date.value),dateX,H*.135); c.restore();
+          const russian=ru.value||" ", ruSize=fit(russian,Math.min(W*.061,H*.122),maxWidth,'"Space Grotesk","Noto Sans",Arial,sans-serif',"600");
+          const mode=titleMotion.value;
+          c.save(); c.textAlign=align; c.textBaseline="middle"; c.font="600 "+ruSize+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
+          if(mode==="trace"){
+            c.save(); c.globalAlpha=.8*alpha*(1-smooth((sec-1.7)/.4)); c.strokeStyle=theme.accent; c.lineWidth=2;
+            const width=c.measureText(russian).width; c.setLineDash([width,width]); c.lineDashOffset=width*(1-out((sec-.1)/1.5));
+            c.strokeText(russian,titleX,titleY,maxWidth); c.restore();
+            c.save(); c.globalAlpha=alpha*smooth((sec-1.35)/.45); c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
+          }else if(mode==="raster"){
+            const scan=smooth((sec-.08)/1.65);
+            c.save(); c.globalAlpha=alpha; c.beginPath(); c.rect(left,titleY-H*.08,maxWidth,H*.16*scan); c.clip();
+            c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
+            if(scan<1){c.fillStyle=theme.accent;c.globalAlpha=.8;c.fillRect(left,titleY-H*.08+H*.16*scan,maxWidth,2)}
+          }else if(mode==="orbit"){
+            const reveal=smooth((sec-.16)/1.15);
+            c.save(); c.globalAlpha=alpha*reveal; c.translate(titleX,titleY); c.rotate((1-reveal)*-.04);
+            c.fillStyle=theme.paper; c.fillText(russian,0,0,maxWidth); c.restore();
+          }else{
+            c.save(); c.globalAlpha=alpha; c.beginPath(); c.rect(left,titleY-H*.075,maxWidth,H*.15*smooth((sec-.15)/.8)); c.clip();
+            c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
           }
           c.restore();
-          const enIn = smooth((sec - 0.58) / 0.76),
-            english = en.value || " ";
-          c.save();
-          c.globalAlpha = 0.82 * enIn * leave;
-          c.fillStyle = theme.secondary;
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          const enSize = fit(
-            english,
-            Math.min(W * 0.023, H * 0.046),
-            W * 0.8,
-            '"Space Grotesk",Arial,sans-serif',
-            "400",
-          );
-          c.font = "400 " + enSize + 'px "Space Grotesk",Arial,sans-serif';
-          c.fillText(english, W * 0.5, titleY + H * 0.105, W * 0.8);
-          c.restore();
-          const line = smooth((sec - 0.48) / 0.9);
-          c.save();
-          c.globalAlpha = alpha;
-          c.fillStyle = theme.accent;
-          c.fillRect(
-            W * 0.5 - W * 0.28 * line,
-            titleY + H * 0.17,
-            W * 0.56 * line,
-            2,
-          );
-          c.restore();
-          const yearIn = out((sec - 1.0) / 0.8);
-          c.save();
-          c.globalAlpha = yearIn * leave;
-          c.fillStyle = theme.accent;
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.font =
-            "500 " + Math.min(W * 0.054, H * 0.098) + 'px "DM Mono",monospace';
-          c.fillText(
-            year.value || "2027",
-            W * 0.5,
-            titleY + H * 0.265 + (1 - yearIn) * H * 0.025,
-          );
-          c.restore();
+          const enIn=smooth((sec-.58)/.76), english=en.value||" ";
+          c.save(); c.globalAlpha=.82*enIn*leave; c.fillStyle=theme.secondary; c.textAlign=align; c.textBaseline="middle";
+          const enSize=fit(english,Math.min(W*.023,H*.046),maxWidth,'"Space Grotesk",Arial,sans-serif',"400");
+          c.font='400 '+enSize+'px "Space Grotesk",Arial,sans-serif';
+          c.fillText(english,titleX,titleY+H*.105,maxWidth); c.restore();
+          const line=smooth((sec-.48)/.9), lineStart=centered?W*.22:W*.13;
+          c.save(); c.globalAlpha=alpha; c.fillStyle=theme.accent; c.fillRect(lineStart,titleY+H*.17,W*.56*line,2); c.restore();
+          const yearIn=out((sec-1)/.8);
+          c.save(); c.globalAlpha=yearIn*leave; c.fillStyle=theme.accent; c.textAlign=yearAlign; c.textBaseline="middle";
+          c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
+          c.fillText(year.value||"2027",yearX,titleY+H*.265+(1-yearIn)*H*.025); c.restore();
+          drawScreenFinish(sec,preset);
         }
         function tick(now) {
           if (!paused) elapsed = (now - started) / 1000;
@@ -3123,9 +3115,12 @@
           }
           svgUploadButton.click();
         }
-        [ru, en, year, date].forEach((input) =>
-          input.addEventListener("input", () => draw(elapsed % DURATION)),
-        );
+        [ru, en, year].forEach((input) => input.addEventListener("input", () => draw(elapsed % DURATION)));
+        date.addEventListener("change", () => {
+          datePreview.textContent = formatReiwaDate(date.value);
+          syncExport(); draw(elapsed % DURATION);
+        });
+        datePreview.textContent = formatReiwaDate(date.value);
         [titleMotion, svgMotion, svgScale].forEach((input) =>
           input.addEventListener("input", () => {
             syncExport();
@@ -3144,6 +3139,20 @@
           draw(elapsed % DURATION);
         });
         aspect.addEventListener("change", setAspect);
+        titlePreset.addEventListener("change", () => {
+          const preset = TITLE_PRESETS[titlePreset.value];
+          if (!preset) return;
+          palette.value = preset.palette;
+          titleMotion.value = preset.title_motion;
+          svgMotion.value = preset.svg_motion;
+          svgScale.value = String(preset.svg_scale);
+          svgSource.value = preset.svg_source;
+          if (svgSource.value === "eli_lab") loadBuiltin().catch((e) => {
+            svgStatus.textContent = "SVG LOAD FAILED"; console.error(e);
+          });
+          else if (svgSource.value === "none") clearSvg();
+          syncExport(); draw(elapsed % DURATION);
+        });
         svgSource.addEventListener("change", changeSvgSource);
         svgUploadButton.addEventListener("click", () => svgFile.click());
         svgFile.addEventListener("change", async () => {
@@ -3179,7 +3188,34 @@
           .addEventListener("click", restart);
         syncExport();
         setAspect();
+        fetch("render/title_presets.json").then((response) => {
+          if (!response.ok) throw new Error("Could not load the title preset registry.");
+          return response.json();
+        }).then((registry) => {
+          TITLE_PRESETS = registry.presets || {};
+          if (!TITLE_PRESETS[titlePreset.value]) throw new Error("Default title preset is missing.");
+          if (svgSource.value === "eli_lab") return loadBuiltin();
+        }).catch((error) => {
+          svgStatus.textContent = "PRESET / SVG LOAD FAILED";
+          console.error(error);
+        });
         raf = requestAnimationFrame(tick);
+      })();
+    </script>
+    <script>
+      (() => {
+        const tabs = [...document.querySelectorAll("[data-tool-tab]")];
+        const panels = [...document.querySelectorAll("[data-tool-panel]")];
+        function activate(name) {
+          tabs.forEach((tab) => {
+            const active = tab.dataset.toolTab === name;
+            tab.setAttribute("aria-selected", String(active));
+            tab.tabIndex = active ? 0 : -1;
+          });
+          panels.forEach((panel) => { panel.hidden = panel.dataset.toolPanel !== name; });
+        }
+        tabs.forEach((tab) => tab.addEventListener("click", () => activate(tab.dataset.toolTab)));
+        activate("titles");
       })();
     </script>
   </body>

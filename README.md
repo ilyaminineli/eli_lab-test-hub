@@ -1,69 +1,80 @@
-# ELI_LAB — Title Studio
+# ELI_LAB — Modular Motion Studio
 
-One title composition workspace for typography, date metadata and SVG artwork.
-The former ELI_LAB logo renderer's nine motion presets are available as the SVG layer's animation system.
+Local-first render workspace with independent **Titles**, **Logo**, and **Countdown** sections.
 
-## Title scene
+## Sections
 
-First scene: **Новогоднее Обращение / New Year Address — 2027**.
-Upper caption: **令和8年12月31日** (Reiwa 8 / 31 December 2026).
-The main title year remains Gregorian 2027.
+- **Titles** — bilingual event title compositions, calendar date input, the built-in ELI_LAB SVG, custom SVG import, aspect ratio, palettes, composition presets and title/vector motion.
+- **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
+- **Countdown** — a separate module boundary for New Year countdowns and custom YouTube countdowns. The UI section is scaffolded; its dedicated renderer is the next implementation stage.
 
-## Homepage controls
+## Preset architecture
 
-- Russian and English title text, title year and Reiwa date.
-- 16:9 (1920×1080) and 4:3 (1440×1080) composition.
-- Six palettes: Signal, Paper, Oxide, Monochrome, Cobalt and Amber.
-- Four title-text reveals.
-- SVG layer: none, built-in ELI_LAB logo, or custom SVG upload.
-- Nine SVG motion presets: Vector Lock, Trace Reveal, Phase Shift, Signal Drift, Orbit Trace, Comet Trace, Raster Etch, Fragment Pulse and Cascade Trace.
-- SVG scale control.
+The canonical registry is `render/title_presets.json`, shared by the browser UI and Python renderer. A preset describes composition layout, screen treatment, palette, title motion and SVG defaults. Palette and motion remain independently overrideable.
 
-Uploaded SVGs are checked and stripped of scripts, event handlers and external references before preview. Keep the original SVG locally to pass it to the command-line renderer.
+| Preset | Composition | Display |
+|---|---|---|
+| Broadcast / Center | Centered event slate | Clean |
+| JIHANKI CRT / Terminal | Asymmetric terminal slate | Subtle scanlines, glass reflection, vignette |
+| Archive Plate | Archive-oriented asymmetric plate | CRT |
+| Identity Signal | Centered identity lockup | Clean, Nonbinary palette |
 
-## Install
+The Nonbinary palette uses yellow, white, purple and dark tones without forcing a literal striped flag across the frame.
 
-From repository root:
+## Default title
+
+**Новогоднее Обращение / New Year Address — 2027**
+
+The calendar value is ISO `2026-12-31` and is formatted automatically as **令和8年12月31日**. The browser uses a date input; the command-line renderer accepts `--date-iso YYYY-MM-DD`.
+
+The ELI_LAB SVG at `assets/logo/source/eli_lab-logo.svg` is the default artwork. Use `--svg none` to disable it or pass a local SVG path for custom artwork.
+
+## Local use
+
+Install:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m playwright install chromium
 ```
 
-## Render title only
+Run the local UI from the repository root:
 
 ```bash
+python -m http.server 8000
+```
+
+Open `http://127.0.0.1:8000`. A hosted Pages deployment is not part of the render workflow.
+
+## Rendering
+
+```bash
+# Default 16:9 title with the ELI_LAB logo
 python render/title_render.py --scene new-year-address-2027
-```
 
-## Render with built-in logo or custom SVG
+# JIHANKI CRT title treatment
+python render/title_render.py --scene new-year-address-2027 --preset jihanki-terminal
 
-```bash
-python render/title_render.py --scene new-year-address-2027 --title-ru "Новогоднее Обращение" --title-en "New Year Address" --year 2027 --date "令和8年12月31日" --svg eli_lab --svg-motion trace
+# Nonbinary palette with archive composition
+python render/title_render.py --scene new-year-address-2027 --preset archive-plate --palette nonbinary
+
+# 4:3 title and built-in logo
+python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --svg eli_lab --svg-motion orbit
+
+# Custom or disabled artwork
 python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
+python render/title_render.py --scene new-year-address-2027 --svg none
 ```
 
-## Aspect and palette variants
+Default output is H.264/yuv420p, 30 fps, 8 seconds / 240 frames, with a JSON delivery sidecar under `renders/titles`.
+
+## Checks
 
 ```bash
-python render/title_render.py --scene new-year-address-2027 --aspect 16:9 --palette signal
-python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette oxide --svg eli_lab --svg-motion orbit
+python render/check_title_studio.py
+python render/check_title_presets.py
+python render/test_svg_sanitizer.py
+python render/check_preview.py
 ```
 
-Palettes: signal, paper, oxide, mono, cobalt, amber.
-SVG motions: lock, trace, phase, drift, orbit, comet, raster, fragment, cascade.
-
-The renderer writes an H.264 MP4 and JSON delivery sidecar under renders/titles.
-The encoded frame count is padded to exactly match duration and FPS.
-See render/TITLES.md for delivery details.
-
-## Original logo renderer
-
-The standalone logo-motion command remains available:
-
-```bash
-python render/render.py --mode new
-python render/render.py --mode all
-```
-
-It imports the same SVG motion preset registry as Title Studio.
+See `render/TITLES.md` for Title Studio and `render/README.md` for the standalone Logo renderer.

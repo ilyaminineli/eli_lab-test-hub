@@ -5,6 +5,8 @@ on:
       - "index.html"
       - "assets/logo/source/eli_lab-logo.svg"
       - "render/title_render.py"
+      - "render/title_presets.json"
+      - "render/check_title_presets.py"
       - "render/svg_presets.py"
       - "render/check_title_studio.py"
       - "render/test_svg_sanitizer.py"
@@ -28,9 +30,13 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate Title Studio page
         run: python render/check_title_studio.py
+      - name: Validate title preset registry
+        run: python render/check_title_presets.py
+      - name: Render JIHANKI CRT preview
+        run: python render/title_render.py --scene new-year-address-2027 --preset jihanki-terminal --preview-only --output renders/titles/crt-preview
       - name: Test SVG import sanitization
         run: python render/test_svg_sanitizer.py
-      - name: Render title-only 16:9 master
+      - name: Render default 16:9 title master with ELI_LAB SVG
         run: python render/title_render.py --scene new-year-address-2027
       - name: Render 4:3 title with ELI_LAB SVG layer
         run: python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette cobalt --svg eli_lab --svg-motion orbit --output renders/titles/4x3-svg
