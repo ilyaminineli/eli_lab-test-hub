@@ -2424,8 +2424,12 @@
               <select class="title-select" id="countdownPreset">
                 <option value="signal-digital">Signal / Digital</option>
                 <option value="jihanki-terminal">JIHANKI CRT / Terminal</option>
+                <option value="new-year-jihanki">New Year / JIHANKI</option>
                 <option value="split-flap">Split-Flap / Mechanical</option>
                 <option value="archive-timecode">Archive / Timecode</option>
+                <option value="analog-broadcast">Analog / Broadcast Clock</option>
+                <option value="analog-classic">Analog / Classic Dial</option>
+                <option value="new-year-jihanki-clock">New Year / JIHANKI Clock</option>
               </select>
               <label class="title-status" for="countdownAspect">RATIO</label>
               <select class="title-select" id="countdownAspect">
@@ -2455,6 +2459,7 @@
                 <button type="button" data-countdown-range="120">2 MIN</button>
                 <button type="button" data-countdown-range="300">5 MIN</button>
                 <button type="button" data-countdown-range="600">10 MIN</button>
+                <button type="button" id="countdownSaveRange">＋ SAVE CUSTOM RANGE</button>
               </div>
             </div>
             <div class="countdown-field">
@@ -3362,7 +3367,7 @@
           mono:{background:"#080a0b",glow:"#1a1e20",shade:"#101416",accent:"#dce3e6",paper:"#f0f2f3",secondary:"#bfc8cc",grid:"rgba(190,205,212,.07)",register:"rgba(190,205,212,.23)"},
           cobalt:{background:"#090d15",glow:"#17233a",shade:"#0e1522",accent:"#8fb7ff",paper:"#eff3ff",secondary:"#bdcce2",grid:"rgba(143,183,255,.07)",register:"rgba(143,183,255,.24)"},
           amber:{background:"#100d08",glow:"#2a2010",shade:"#181208",accent:"#e6b66d",paper:"#f2eddf",secondary:"#d5c6a5",grid:"rgba(230,182,109,.065)",register:"rgba(230,182,109,.22)"},
-          nonbinary:{background:"#09080D",glow:"#9C59D1",shade:"#2C2C2C",accent:"#FCF434",paper:"#FFFFFF",secondary:"#9C59D1",grid:"rgba(156,89,209,.16)",register:"rgba(156,89,209,.38"),orbit:"rgba(252,244,52,.22")}
+          nonbinary:{background:"#09080D",glow:"#342044",shade:"#17131C",accent:"#FCF434",paper:"#FFFFFF",secondary:"#B98AE0",grid:"rgba(185,138,224,.13)",register:"rgba(185,138,224,.30)",orbit:"rgba(252,244,52,.18)"}
         };
         const dimensions={"16:9":[1920,1080],"4:3":[1440,1080],"9:16":[1080,1920]};
         let presets={},width=1920,height=1080,elapsed=0,started=0,paused=true,raf=0;
@@ -3384,7 +3389,7 @@
         function targetUtc(){if(!target.value)return "";const d=new Date(target.value);return Number.isNaN(d.getTime())?"":d.toISOString().replace(".000Z","Z");}
         function targetLabel(){
           if(!target.value)return "";const d=new Date(target.value);if(Number.isNaN(d.getTime()))return "";
-          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
+          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
         }
         function background(p){
           c.fillStyle=p.background;c.fillRect(0,0,width,height);
@@ -3408,6 +3413,24 @@
           let size=start;c.font="700 "+size+'px "DejaVu Sans Mono",Consolas,monospace';
           while(c.measureText(text).width>maxWidth&&size>18){size-=3;c.font="700 "+size+'px "DejaVu Sans Mono",Consolas,monospace';}
           return size;
+        }
+        function drawAnalog(remaining,total,preset,p){
+          const cx=width*.5,cy=height*.485,r=Math.min(height*.205,width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
+          const sec=remaining%60,mins=Math.floor(remaining/60)%60,hours=Math.floor(remaining/3600)%12;
+          c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
+          c.strokeStyle=p.accent;c.lineWidth=Math.max(5,height*.006);c.lineCap="round";c.shadowColor=p.accent;c.shadowBlur=height*.018;
+          c.beginPath();c.arc(cx,cy,r+height*.012,-Math.PI/2,-Math.PI/2+Math.PI*2*elapsed);c.stroke();c.shadowBlur=0;
+          c.fillStyle=p.shade;c.beginPath();c.arc(cx,cy,r*.91,0,Math.PI*2);c.fill();
+          for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,major=i%5===0,ro=r*(major?.84:.88),ri=r*(major?.73:.82);
+            c.strokeStyle=major?p.paper:p.secondary;c.globalAlpha=major?.9:.48;c.lineWidth=major?Math.max(3,height*.003):Math.max(1,height*.0012);
+            c.beginPath();c.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);c.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro);c.stroke();}
+          c.globalAlpha=1;c.fillStyle=p.paper;c.font="500 "+Math.max(16,r*.13)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";
+          for(let i=1;i<=12;i++){const a=i*Math.PI/6-Math.PI/2;c.fillText(String(i),cx+Math.cos(a)*r*.63,cy+Math.sin(a)*r*.63);}
+          [{a:(hours+mins/60)*Math.PI/6-Math.PI/2,len:r*.43,w:Math.max(5,height*.008),col:p.paper},
+           {a:(mins+sec/60)*Math.PI/30-Math.PI/2,len:r*.62,w:Math.max(4,height*.005),col:p.accent},
+           {a:sec*Math.PI/30-Math.PI/2,len:r*.76,w:Math.max(2,height*.002),col:p.secondary}]
+          .forEach(hand=>{c.strokeStyle=hand.col;c.lineWidth=hand.w;c.lineCap="round";c.beginPath();c.moveTo(cx-Math.cos(hand.a)*r*.10,cy-Math.sin(hand.a)*r*.10);c.lineTo(cx+Math.cos(hand.a)*hand.len,cy+Math.sin(hand.a)*hand.len);c.stroke();});
+          c.fillStyle=p.accent;c.beginPath();c.arc(cx,cy,Math.max(6,height*.008),0,Math.PI*2);c.fill();c.restore();
         }
         function drawDigits(text,preset,p){
           if(preset.display==="flap"){
@@ -3440,11 +3463,12 @@
         }
         function drawProgress(remaining,total,preset,p){
           const progress=clamp((total-remaining)/Math.max(1,total),0,1);
-          const x=width*.11,w=width*.78,y=height*(preset.layout==="jihanki"?.89:.68),h=Math.max(4,height*.004);
+          const x=width*.11,w=width*.78,y=height*(preset.display==="analog"?.92:preset.layout==="jihanki"?.89:.68),h=Math.max(4,height*.004);
           c.save();c.fillStyle="rgba(0,0,0,.55)";c.fillRect(x,y,w,h);
           c.fillStyle=p.secondary;c.globalAlpha=.34;c.fillRect(x,y,w,h);
-          c.globalAlpha=1;c.fillStyle=p.accent;c.shadowColor=p.accent;c.shadowBlur=height*.012;
-          c.fillRect(x,y,Math.max(1,w*progress),h);c.shadowBlur=0;
+          c.globalAlpha=1;c.fillStyle=p.accent;c.shadowColor=p.accent;c.shadowBlur=height*.018;
+          const fillW=Math.max(1,w*progress);c.fillRect(x,y,fillW,h);
+          c.beginPath();c.arc(x+fillW,y+h/2,Math.max(4,h*1.7),0,Math.PI*2);c.fill();c.shadowBlur=0;
           c.fillStyle=p.paper;c.globalAlpha=.78;c.font="400 "+Math.max(10,height*.009)+'px "DejaVu Sans Mono",Consolas,monospace';
           c.textAlign="right";c.textBaseline="bottom";c.fillText(String(Math.round(progress*100)).padStart(3,"0")+"%",x+w,y-height*.012);
           c.restore();
@@ -3455,12 +3479,13 @@
           if(preset.layout==="terminal"){labelText("ELI_LAB / TEMPORAL SIGNAL",height*.115,p,"left",Math.max(11,height*.012));labelText(title,height*.22,p,"left",Math.max(13,height*.02));}
           else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
           else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
-          drawDigits(formatTime(remaining,format.value),preset,p);
+          if(preset.display==="analog") drawAnalog(remaining,parseDuration()||1,preset,p);
+          else drawDigits(formatTime(remaining,format.value),preset,p);
           if(showTarget.checked&&targetLabel()){
             c.save();c.fillStyle=p.paper;c.globalAlpha=.96;
-            c.font="500 "+Math.max(20,height*.026)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.font="600 "+Math.max(26,height*.039)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
             c.textAlign=preset.layout==="archive"?"left":"center";c.textBaseline="middle";
-            c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*.80,width*.78);c.restore();
+            c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*(preset.display==="analog"?.82:.80),width*.82);c.restore();
           }
           if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
@@ -3501,10 +3526,17 @@
         presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;syncCommand();update();});
         copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
         leadIn.addEventListener("blur",()=>{const n=parseDuration();if(n!==null)leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");});
-        document.querySelectorAll("[data-countdown-range]").forEach(button=>button.addEventListener("click",()=>{
-          const n=Number(button.dataset.countdownRange);leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");
-          elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();
-        }));
+        function setRange(n){leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();}
+        document.querySelectorAll("[data-countdown-range]").forEach(button=>button.addEventListener("click",()=>setRange(Number(button.dataset.countdownRange))));
+        const rangeTray=document.querySelector(".countdown-quick-ranges"),saveRange=document.getElementById("countdownSaveRange");
+        function renderSavedRanges(){let saved=[];try{saved=JSON.parse(localStorage.getItem("eli-countdown-ranges")||"[]");}catch(_){}
+          saved.filter(n=>Number.isInteger(n)&&n>0&&n<=86400).forEach(n=>{if(rangeTray.querySelector('[data-saved-range="'+n+'"]'))return;
+            const b=document.createElement("button");b.type="button";b.dataset.savedRange=String(n);b.textContent="CUSTOM "+formatTime(n,"auto");b.addEventListener("click",()=>setRange(n));rangeTray.insertBefore(b,saveRange);});}
+        saveRange.addEventListener("click",()=>{const n=parseDuration();if(n===null){state.textContent="ENTER A VALID CUSTOM RANGE FIRST";return;}
+          let saved=[];try{saved=JSON.parse(localStorage.getItem("eli-countdown-ranges")||"[]");}catch(_){}
+          if(!saved.includes(n))saved.push(n);saved=saved.slice(-12);try{localStorage.setItem("eli-countdown-ranges",JSON.stringify(saved));}catch(_){}
+          renderSavedRanges();state.textContent="CUSTOM RANGE SAVED / "+formatTime(n,"auto");});
+        renderSavedRanges();
         zoneNode.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time";
         fetch("render/countdown_presets.json").then(r=>{if(!r.ok)throw new Error("Countdown preset registry unavailable.");return r.json();}).then(registry=>{presets=registry.presets||{};if(!presets[presetSelect.value])throw new Error("Default countdown preset missing.");state.textContent="READY / FIXED TARGET SEQUENCE";syncCommand();update();}).catch(error=>{state.textContent="PRESET REGISTRY ERROR";console.error(error);});
         syncCommand();update();raf=requestAnimationFrame(tick);
