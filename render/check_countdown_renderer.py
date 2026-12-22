@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, format_countdown, parse_target_utc, remaining_at_frame, draw_countdown_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, format_countdown, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -23,7 +23,7 @@ def main():
     assert ASPECTS["9:16"]==(1080,1920)
     previews=[]
     for preset in PRESETS.values():
-        image=draw_countdown_frame(600,640,360,"TEST COUNTDOWN","01 JAN 2027 / 00:00","auto",preset,PALETTES[preset["palette"]])
+        image=render_frame(600,640,360,"TEST COUNTDOWN","01 JAN 2027 / 00:00","auto",preset,PALETTES[preset["palette"]],None,True)
         assert image.size==(640,360)
         previews.append(image.tobytes())
     assert len(set(previews))==len(previews), "Countdown presets must produce distinct rendered frames."
