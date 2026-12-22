@@ -470,7 +470,7 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     const doc=new DOMParser().parseFromString(markup,'image/svg+xml'),root=doc.documentElement;
     if(!root||root.localName.toLowerCase()!=='svg'||doc.querySelector('parsererror'))throw new Error('The selected file is not valid SVG.');
     const blocked=['script','foreignObject','iframe','object','embed','audio','video','canvas'];
-    [...root.querySelectorAll('*')].forEach(node=>{
+    [root,...root.querySelectorAll('*')].forEach(node=>{
       if(blocked.includes(node.localName.toLowerCase())){node.remove();return}
       [...node.attributes].forEach(attr=>{
         const n=attr.name.toLowerCase(),v=attr.value.trim().toLowerCase();

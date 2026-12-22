@@ -93,9 +93,7 @@ def sanitize_svg(source: str, accent: str) -> str:
 
     parents = {child: parent for parent in root.iter() for child in parent}
     for element in list(root.iter()):
-        if element is root:
-            continue
-        if _local_name(element.tag) in BLOCKED_TAGS:
+        if element is not root and _local_name(element.tag) in BLOCKED_TAGS:
             parent = parents.get(element)
             if parent is not None:
                 parent.remove(element)
