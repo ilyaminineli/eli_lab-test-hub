@@ -2747,16 +2747,15 @@
             orbit: "rgba(230,182,109,.18)",
           },
           nonbinary: {
-            background: "#101010",
-            glow: "#9C59D1",
-            shade: "#2C2C2C",
+            background: "#09080D",
+            glow: "#342044",
+            shade: "#17131C",
             accent: "#FCF434",
             paper: "#FFFFFF",
-            secondary: "#9C59D1",
-            grid: "rgba(156,89,209,.18)",
-            register: "rgba(156,89,209,.42)",
-            orbit: "rgba(252,244,52,.24)",
-            flag_colors: ["#FCF434", "#FFFFFF", "#9C59D1", "#2C2C2C"],
+            secondary: "#B98AE0",
+            grid: "rgba(185,138,224,.13)",
+            register: "rgba(185,138,224,.30)",
+            orbit: "rgba(252,244,52,.18)",
           },
         };
         const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -3163,19 +3162,7 @@
           c.globalAlpha = .012 + .006 * (.5 + .5 * Math.sin(sec * 38));
           c.fillStyle = "#fff"; c.fillRect(0,H*.32,W,H*.12); c.restore();
         }
-        function drawPaletteMark(colors) {
-          if (!Array.isArray(colors) || colors.length !== 4) return;
-          const x=Math.round(W*.055), y=Math.round(H*.91);
-          const markW=Math.round(W*.11), markH=Math.max(8,Math.round(H*.014));
-          c.save();
-          colors.forEach((color,index)=>{
-            const top=Math.round(index*markH/colors.length);
-            const bottom=Math.round((index+1)*markH/colors.length);
-            c.fillStyle=color;
-            c.fillRect(x,y+top,markW,bottom-top);
-          });
-          c.restore();
-        }
+
         function draw(sec) {
           const theme = PALETTES[palette.value] || PALETTES.signal;
           const preset = TITLE_PRESETS[titlePreset.value] || {};
@@ -3227,7 +3214,6 @@
           c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
           c.fillText(year.value||"2027",yearX,titleY+H*.265+(1-yearIn)*H*.025); c.restore();
           drawScreenFinish(sec,preset);
-          drawPaletteMark(theme.flag_colors);
         }
         function tick(now) {
           if (!paused) elapsed = (now - started) / 1000;
