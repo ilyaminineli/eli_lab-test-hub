@@ -41,6 +41,8 @@ jobs:
           test "$frames" = "240"
           dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 renders/titles/new-year-address-2027.mp4)
           test "$dimensions" = "1920x1080"
+          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 renders/titles/new-year-address-2027.mp4)
+          test "$pixel_format" = "yuv420p"
       - name: Verify 4:3 SVG delivery
         run: |
           file=renders/titles/4x3-svg/new-year-address-2027-4x3-cobalt-eli-lab.mp4
@@ -49,6 +51,8 @@ jobs:
           test "$frames" = "240"
           dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$file")
           test "$dimensions" = "1440x1080"
+          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 "$file")
+          test "$pixel_format" = "yuv420p"
       - name: Upload rendered title masters
         uses: actions/upload-artifact@v4
         with:

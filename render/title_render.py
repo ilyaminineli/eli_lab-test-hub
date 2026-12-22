@@ -433,10 +433,10 @@ def main():
     ffmpeg = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
     subprocess.run([
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(webm), "-an",
-        "-vf", f"fps={fps},tpad=stop_mode=clone:stop_duration={1/fps},format=yuv420p",
+        "-vf", f"scale=iw:ih:in_range=pc:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration={1/fps},fps={fps}",
         "-frames:v", str(round(fps * duration)),
         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high",
-        "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)
+        "-pix_fmt", "yuv420p", "-color_range", "tv", "-movflags", "+faststart", str(target)
     ], check=True)
     webm.unlink(missing_ok=True)
     spec = {
