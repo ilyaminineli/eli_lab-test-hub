@@ -10,30 +10,30 @@ Upper caption: **令和8年12月31日** (date only, Reiwa 8).
 
 ## Install
 
-~~~bash
+```bash
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-~~~
+```
 
 ## Render
 
 Title only:
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027
-~~~
+```
 
 Built-in ELI_LAB logo:
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027 --title-ru "Новогоднее Обращение" --title-en "New Year Address" --year 2027 --date "令和8年12月31日" --svg eli_lab --svg-motion trace
-~~~
+```
 
 Custom SVG:
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
-~~~
+```
 
 ## Output formats
 
@@ -41,9 +41,9 @@ python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork
 - 4:3 — 1440×1080
 - 30 fps, 8 seconds, H.264/yuv420p, no audio by default.
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette oxide --svg eli_lab --svg-motion orbit
-~~~
+```
 
 ## Palettes
 

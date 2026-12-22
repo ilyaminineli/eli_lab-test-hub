@@ -25,30 +25,30 @@ Uploaded SVGs are checked and stripped of scripts, event handlers and external r
 
 From repository root:
 
-~~~bash
+```bash
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-~~~
+```
 
 ## Render title only
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027
-~~~
+```
 
 ## Render with built-in logo or custom SVG
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027 --title-ru "Новогоднее Обращение" --title-en "New Year Address" --year 2027 --date "令和8年12月31日" --svg eli_lab --svg-motion trace
 python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
-~~~
+```
 
 ## Aspect and palette variants
 
-~~~bash
+```bash
 python render/title_render.py --scene new-year-address-2027 --aspect 16:9 --palette signal
 python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette oxide --svg eli_lab --svg-motion orbit
-~~~
+```
 
 Palettes: signal, paper, oxide, mono, cobalt, amber.
 SVG motions: lock, trace, phase, drift, orbit, comet, raster, fragment, cascade.
@@ -61,9 +61,9 @@ See render/TITLES.md for delivery details.
 
 The standalone logo-motion command remains available:
 
-~~~bash
+```bash
 python render/render.py --mode new
 python render/render.py --mode all
-~~~
+```
 
 It imports the same SVG motion preset registry as Title Studio.
