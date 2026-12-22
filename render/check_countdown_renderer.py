@@ -18,7 +18,7 @@ def main():
     try: parse_target_utc("2027-01-01T00:00:00")
     except ValueError: pass
     else: raise AssertionError("Timezone-naive targets must be rejected.")
-    assert set(PRESETS)=={"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode"}
+    assert {"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode","analog-broadcast","analog-classic","new-year-jihanki-clock"} <= set(PRESETS)
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
@@ -30,8 +30,11 @@ def main():
         assert image.size==(640,360)
         previews.append(image.tobytes())
     assert len(set(previews))==len(previews), "Countdown presets must produce distinct rendered frames."
-    jihanki=render_frame(60,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
+    jihanki=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
     assert jihanki.size==(640,360)
+    for name in ("analog-broadcast","analog-classic","new-year-jihanki-clock"):
+        clock=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS[name],PALETTES[PRESETS[name]["palette"]],None,True,120)
+        assert clock.size==(640,360) and clock.getbbox() is not None
     print("countdown time math, timezone, presets and frame drawing: OK")
 
 
