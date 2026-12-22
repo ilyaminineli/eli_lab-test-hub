@@ -37,6 +37,19 @@ def main() -> None:
 
             page.locator("#titleEyebrow").fill("2026-12-30")
             assert page.locator("#titleDatePreview").inner_text() == "令和8年12月30日"
+            page.locator("#titlePalette").select_option("nonbinary")
+            title_flag_pixels = page.locator("#titleCanvas").evaluate("""(canvas) => {
+                const colors=["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"];
+                const x=Math.round(canvas.width*.055),y=Math.round(canvas.height*.91);
+                const h=Math.max(8,Math.round(canvas.height*.014));
+                const ctx=canvas.getContext("2d");
+                return colors.map((color,i)=>{
+                    const top=Math.round(i*h/4),bottom=Math.round((i+1)*h/4);
+                    const sample=ctx.getImageData(x+1,y+Math.floor((top+bottom-1)/2),1,1).data;
+                    return "#"+[sample[0],sample[1],sample[2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+                });
+            }""")
+            assert title_flag_pixels == ["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"], title_flag_pixels
             page.locator("#titlePreset").select_option("jihanki-terminal")
             assert page.locator("#titlePalette").input_value() == "amber"
             assert "--preset jihanki-terminal" in page.locator("#titleExportCommand").inner_text()
@@ -59,6 +72,19 @@ def main() -> None:
             page.locator("#countdownPalette").select_option("signal")
             flap_hash = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.28,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             assert flap_hash != digital_hash, "Split-flap should render a distinct canvas layout."
+            page.locator("#countdownPalette").select_option("nonbinary")
+            flag_pixels = page.locator("#countdownCanvas").evaluate("""(canvas) => {
+                const colors=["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"];
+                const x=Math.round(canvas.width*.055),y=Math.round(canvas.height*.91);
+                const h=Math.max(8,Math.round(canvas.height*.014));
+                const ctx=canvas.getContext("2d");
+                return colors.map((color,i)=>{
+                    const top=Math.round(i*h/4),bottom=Math.round((i+1)*h/4);
+                    const sample=ctx.getImageData(x+1,y+Math.floor((top+bottom-1)/2),1,1).data;
+                    return "#"+[sample[0],sample[1],sample[2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+                });
+            }""")
+            assert flag_pixels == ["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"], flag_pixels
             page.locator("#countdownLeadIn").fill("00:00:10")
             assert "--countdown-seconds 10" in page.locator("#countdownExportCommand").inner_text()
             assert "--target-utc" in page.locator("#countdownExportCommand").inner_text()

@@ -2731,15 +2731,16 @@
             orbit: "rgba(230,182,109,.18)",
           },
           nonbinary: {
-            background: "#100e17",
-            glow: "#292038",
-            shade: "#1a1523",
-            accent: "#f0df55",
-            paper: "#f2eff7",
-            secondary: "#bba8d4",
-            grid: "rgba(187,168,212,.075)",
-            register: "rgba(187,168,212,.25)",
-            orbit: "rgba(240,223,85,.20)",
+            background: "#101010",
+            glow: "#9C59D1",
+            shade: "#2C2C2C",
+            accent: "#FCF434",
+            paper: "#FFFFFF",
+            secondary: "#9C59D1",
+            grid: "rgba(156,89,209,.18)",
+            register: "rgba(156,89,209,.42)",
+            orbit: "rgba(252,244,52,.24)",
+            flag_colors: ["#FCF434", "#FFFFFF", "#9C59D1", "#2C2C2C"],
           },
         };
         const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -3146,6 +3147,19 @@
           c.globalAlpha = .012 + .006 * (.5 + .5 * Math.sin(sec * 38));
           c.fillStyle = "#fff"; c.fillRect(0,H*.32,W,H*.12); c.restore();
         }
+        function drawPaletteMark(colors) {
+          if (!Array.isArray(colors) || colors.length !== 4) return;
+          const x=Math.round(W*.055), y=Math.round(H*.91);
+          const markW=Math.round(W*.11), markH=Math.max(8,Math.round(H*.014));
+          c.save();
+          colors.forEach((color,index)=>{
+            const top=Math.round(index*markH/colors.length);
+            const bottom=Math.round((index+1)*markH/colors.length);
+            c.fillStyle=color;
+            c.fillRect(x,y+top,markW,bottom-top);
+          });
+          c.restore();
+        }
         function draw(sec) {
           const theme = PALETTES[palette.value] || PALETTES.signal;
           const preset = TITLE_PRESETS[titlePreset.value] || {};
@@ -3197,6 +3211,7 @@
           c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
           c.fillText(year.value||"2027",yearX,titleY+H*.265+(1-yearIn)*H*.025); c.restore();
           drawScreenFinish(sec,preset);
+          drawPaletteMark(theme.flag_colors);
         }
         function tick(now) {
           if (!paused) elapsed = (now - started) / 1000;
@@ -3336,7 +3351,7 @@
           mono:{background:"#080a0b",glow:"#1a1e20",shade:"#101416",accent:"#dce3e6",paper:"#f0f2f3",secondary:"#bfc8cc",grid:"rgba(190,205,212,.07)",register:"rgba(190,205,212,.23)"},
           cobalt:{background:"#090d15",glow:"#17233a",shade:"#0e1522",accent:"#8fb7ff",paper:"#eff3ff",secondary:"#bdcce2",grid:"rgba(143,183,255,.07)",register:"rgba(143,183,255,.24)"},
           amber:{background:"#100d08",glow:"#2a2010",shade:"#181208",accent:"#e6b66d",paper:"#f2eddf",secondary:"#d5c6a5",grid:"rgba(230,182,109,.065)",register:"rgba(230,182,109,.22)"},
-          nonbinary:{background:"#100e17",glow:"#292038",shade:"#1a1523",accent:"#f0df55",paper:"#f2eff7",secondary:"#bba8d4",grid:"rgba(187,168,212,.075)",register:"rgba(187,168,212,.25)"}
+          nonbinary:{background:"#101010",glow:"#9C59D1",shade:"#2C2C2C",accent:"#FCF434",paper:"#FFFFFF",secondary:"#9C59D1",grid:"rgba(156,89,209,.18)",register:"rgba(156,89,209,.42)",flag_colors:["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"]}
         };
         const dimensions={"16:9":[1920,1080],"4:3":[1440,1080],"9:16":[1080,1920]};
         let presets={},width=1920,height=1080,elapsed=0,started=0,paused=true,raf=0;
@@ -3409,6 +3424,19 @@
           const v=c.createRadialGradient(width*.5,height*.48,Math.min(width,height)*.18,width*.5,height*.48,Math.max(width,height)*.76);
           v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=v;c.fillRect(0,0,width,height);c.restore();
         }
+        function drawPaletteMark(p){
+          const colors=p.flag_colors;
+          if(!Array.isArray(colors)||colors.length!==4)return;
+          const x=Math.round(width*.055),y=Math.round(height*.91);
+          const markW=Math.round(width*.11),markH=Math.max(8,Math.round(height*.014));
+          c.save();
+          colors.forEach((color,index)=>{
+            const top=Math.round(index*markH/colors.length);
+            const bottom=Math.round((index+1)*markH/colors.length);
+            c.fillStyle=color;c.fillRect(x,y+top,markW,bottom-top);
+          });
+          c.restore();
+        }
         function draw(remaining){
           const preset=presets[presetSelect.value]||{layout:"center",display:"digital",screen_profile:"clean"},p=PALETTES[palette.value]||PALETTES.signal;
           background(p);frame(preset.layout,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
@@ -3420,6 +3448,7 @@
           if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.screen_profile==="crt")crt(p);
+          drawPaletteMark(p);
         }
         function parseDuration(){
           const a=leadIn.value.trim().split(":").map(Number);if(a.length!==3||a.some(v=>!Number.isInteger(v)||v<0)||a[1]>59||a[2]>59)return null;

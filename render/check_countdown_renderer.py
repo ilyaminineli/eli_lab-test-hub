@@ -21,6 +21,18 @@ def main():
     assert set(PRESETS)=={"signal-digital","jihanki-terminal","split-flap","archive-timecode"}
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
     assert ASPECTS["9:16"]==(1080,1920)
+    expected=["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"]
+    nonbinary=PALETTES["nonbinary"]
+    assert nonbinary["flag_colors"]==expected
+    mark=render_frame(10,640,360,"NONBINARY","TARGET","auto",PRESETS["signal-digital"],nonbinary,None,True)
+    mark_x,mark_y=round(640*.055),round(360*.91)
+    mark_h=max(8,round(360*.014))
+    for index,color in enumerate(expected):
+        top=round(index*mark_h/4);bottom=round((index+1)*mark_h/4)
+        sample_y=mark_y+(top+bottom-1)//2
+        sample=mark.getpixel((mark_x+1,sample_y))
+        expected_rgb=tuple(int(color[i:i+2],16) for i in (1,3,5))
+        assert sample==expected_rgb, (color,sample,expected_rgb)
     previews=[]
     for preset in PRESETS.values():
         image=render_frame(600,640,360,"TEST COUNTDOWN","01 JAN 2027 / 00:00","auto",preset,PALETTES[preset["palette"]],None,True)

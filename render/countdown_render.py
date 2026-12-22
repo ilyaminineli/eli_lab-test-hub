@@ -185,6 +185,21 @@ def split_flap(d,w,h,text,palette,custom):
         x+=cw+gap
 
 
+def draw_palette_mark(image: Image.Image,palette: dict) -> Image.Image:
+    colors=palette.get("flag_colors")
+    if not isinstance(colors,list) or len(colors)!=4:
+        return image
+    draw=ImageDraw.Draw(image)
+    width,height=image.size
+    x,y=round(width*.055),round(height*.91)
+    mark_width,mark_height=round(width*.11),max(8,round(height*.014))
+    for index,color in enumerate(colors):
+        top=round(index*mark_height/len(colors))
+        bottom=round((index+1)*mark_height/len(colors))
+        draw.rectangle((x,y+top,x+mark_width-1,y+bottom-1),fill=color)
+    return image
+
+
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
@@ -206,7 +221,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
-    return image
+    return draw_palette_mark(image,palette)
 
 
 def main():

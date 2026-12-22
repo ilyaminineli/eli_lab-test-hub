@@ -304,6 +304,19 @@ function drawScreenFinish(sec){
   c.fillStyle='#fff';c.fillRect(0,H*.32,W,H*.12);
   c.restore();
 }
+function drawPaletteMark(){
+  const colors=P.flag_colors;
+  if(!Array.isArray(colors)||colors.length!==4)return;
+  const x=Math.round(W*.055),y=Math.round(H*.91);
+  const markW=Math.round(W*.11),markH=Math.max(8,Math.round(H*.014));
+  c.save();
+  colors.forEach((color,index)=>{
+    const top=Math.round(index*markH/colors.length);
+    const bottom=Math.round((index+1)*markH/colors.length);
+    c.fillStyle=color;c.fillRect(x,y+top,markW,bottom-top);
+  });
+  c.restore();
+}
 function draw(sec){
   background();
   drawFrame(L);
@@ -353,6 +366,7 @@ function draw(sec){
   c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
   c.fillText(S.year,yearX,titleY+H*.265+(1-yearIn)*H*.025);c.restore();
   drawScreenFinish(sec);
+  drawPaletteMark();
 }
 window.record=async function(duration,fps){
   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';

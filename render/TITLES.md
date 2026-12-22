@@ -49,3 +49,8 @@ python render/countdown_render.py --scene new-year-2027
 python render/countdown_render.py --scene new-year-2027 --preset jihanki-terminal
 python render/countdown_render.py --scene new-year-2027 --preset split-flap --aspect 9:16 --countdown-seconds 60
 ```
+
+
+### Nonbinary palette
+
+The nonbinary palette now uses the four flag colours in their established order: yellow (#FCF434), white (#FFFFFF), purple (#9C59D1), and black (#2C2C2C). The neutral-black ground, white title/digits, purple supporting type/glow, and yellow emphasis are paired with a restrained four-band registration mark. The mark is present in both browser previews and both export renderers; pixel-level checks protect the complete four-colour sequence.
