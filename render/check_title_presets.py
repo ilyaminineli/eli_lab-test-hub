@@ -88,7 +88,7 @@ def main() -> None:
         assert 0.1 <= preset["svg_scale"] <= 1.5, name
     assert PALETTES["nonbinary"]["accent"] == "#FCF434"
     assert PALETTES["nonbinary"]["paper"] == "#FFFFFF"
-    assert PALETTES["nonbinary"]["secondary"] == "#9C59D1"
+    assert PALETTES["nonbinary"]["secondary"] == "#B98AE0"
     assert "flag_colors" not in PALETTES["nonbinary"]
     nonbinary_scene = {
         "title_ru": "Тест палитры", "title_en": "Palette Test", "year": "2027",
