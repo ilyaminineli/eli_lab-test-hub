@@ -232,6 +232,19 @@ def draw_progress(image,remaining,total,preset,palette):
     d.text((right,y-int(h*.012)),f"{round(progress*100):03d}%",font=f,fill=palette["paper"],anchor="rb")
 
 
+def analog_hand_angles(elapsed_seconds: float):
+    """Return hour, minute and second hand angles in clockwise screen degrees."""
+    elapsed=max(0.0,float(elapsed_seconds))
+    seconds=elapsed%60
+    minutes=(elapsed/60)%60
+    hours=(elapsed/3600)%12
+    return (
+        (hours+minutes/60)*30-90,
+        (minutes+seconds/60)*6-90,
+        seconds*6-90,
+    )
+
+
 def draw_analog(d,w,h,remaining,total,palette,layout="center"):
     cy_ratio=.52 if layout=="jihanki" else .485
     radius_ratio=.17 if layout=="jihanki" else .205
@@ -251,13 +264,10 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center"):
         a=math.radians(i*30-90); d.text((cx+math.cos(a)*r*.63,cy+math.sin(a)*r*.63),str(i),font=f,fill=palette["paper"],anchor="mm")
     # Countdown hands still sweep clockwise: their positions follow elapsed time,
     # not the decreasing remaining-time value.
-    elapsed_seconds=max(0,total-remaining)
-    sec=elapsed_seconds%60
-    mins=(elapsed_seconds/60)%60
-    hours=(elapsed_seconds/3600)%12
-    hands=[((hours+mins/60)*30-90,r*.43,max(5,int(h*.008)),palette["paper"]),
-           ((mins+sec/60)*6-90,r*.62,max(4,int(h*.005)),palette["accent"]),
-           (sec*6-90,r*.76,max(2,int(h*.002)),palette["secondary"])]
+    angles=analog_hand_angles(total-remaining)
+    hands=[(angles[0],r*.43,max(5,int(h*.008)),palette["paper"]),
+           (angles[1],r*.62,max(4,int(h*.005)),palette["accent"]),
+           (angles[2],r*.76,max(2,int(h*.002)),palette["secondary"])]
     for angle,length,width,color in hands:
         a=math.radians(angle); d.line((cx-math.cos(a)*r*.10,cy-math.sin(a)*r*.10,cx+math.cos(a)*length,cy+math.sin(a)*length),fill=color,width=width)
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
