@@ -51,9 +51,14 @@ def main() -> None:
             page.locator("#countdownPreset").select_option("jihanki-terminal")
             assert page.locator("#countdownPalette").input_value() == "amber"
             assert "--preset jihanki-terminal" in page.locator("#countdownExportCommand").inner_text()
+            page.locator("#countdownPreset").select_option("signal-digital")
+            page.locator("#countdownPalette").select_option("signal")
+            digital_hash = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.28,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownPreset").select_option("split-flap")
             assert page.locator("#countdownPalette").input_value() == "paper"
-            assert page.locator("#countdownCanvas").evaluate("(c) => c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i) => i % 4 === 3 && v > 0)")
+            page.locator("#countdownPalette").select_option("signal")
+            flap_hash = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.28,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert flap_hash != digital_hash, "Split-flap should render a distinct canvas layout."
             page.locator("#countdownLeadIn").fill("00:00:10")
             assert "--countdown-seconds 10" in page.locator("#countdownExportCommand").inner_text()
             assert "--target-utc" in page.locator("#countdownExportCommand").inner_text()

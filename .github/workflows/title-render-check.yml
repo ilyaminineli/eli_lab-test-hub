@@ -11,11 +11,6 @@ on:
       - "render/studio_themes.py"
       - "render/check_countdown_renderer.py"
       - "render/check_countdown_studio.py"
-      - "render/countdown_render.py"
-      - "render/countdown_presets.json"
-      - "render/countdown_scenes.json"
-      - "render/studio_themes.py"
-      - "render/check_countdown_renderer.py"
       - "render/title_presets.json"
       - "render/check_title_presets.py"
       - "render/svg_presets.py"
@@ -34,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Japanese font and FFmpeg tools
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-dejavu-core fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-dejavu-core
       - name: Install renderer dependencies
         run: |
           python -m pip install -r requirements.txt
