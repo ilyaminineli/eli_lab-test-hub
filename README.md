@@ -88,7 +88,8 @@ The Countdown module is independent of the title renderer. Its default scene sta
 python render/countdown_render.py --scene new-year-2027
 python render/countdown_render.py --scene new-year-2027 --preset jihanki-terminal
 python render/countdown_render.py --scene new-year-2027 --preset split-flap --aspect 9:16 --countdown-seconds 60
+python render/countdown_render.py --scene new-year-2027 --preset new-year-jihanki --countdown-seconds 120
 python render/countdown_render.py --scene new-year-2027 --target-utc 2026-12-31T21:00:00Z --target-label "01 JAN 2027 / 00:00 MSK"
 ```
 
-The lead-in defines the fixed clip timeline. A timezone-aware target instant is stored as the intended zero moment and determines the render start. Rendering does not wait for wall-clock time. Formats: automatic, MM:SS, HH:MM:SS and DD:HH:MM:SS. Ratios: 16:9, 4:3 and 9:16.
+The lead-in defines the fixed clip timeline. A timezone-aware target instant is stored as the intended zero moment and determines the render start. Rendering does not wait for wall-clock time. Formats: automatic, MM:SS, HH:MM:SS and DD:HH:MM:SS. Ratios: 16:9, 4:3 and 9:16. Quick ranges include 30 seconds, 1, 2, 3, 5, 10 and 15 minutes; custom HH:MM:SS durations from 1 second to 24 hours are supported.
