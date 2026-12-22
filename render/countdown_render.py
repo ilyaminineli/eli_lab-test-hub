@@ -249,7 +249,12 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center"):
     f=font(max(16,int(r*.13)),bold=True)
     for i in range(1,13):
         a=math.radians(i*30-90); d.text((cx+math.cos(a)*r*.63,cy+math.sin(a)*r*.63),str(i),font=f,fill=palette["paper"],anchor="mm")
-    sec=remaining%60; mins=(remaining//60)%60; hours=(remaining//3600)%12
+    # Countdown hands still sweep clockwise: their positions follow elapsed time,
+    # not the decreasing remaining-time value.
+    elapsed_seconds=max(0,total-remaining)
+    sec=elapsed_seconds%60
+    mins=(elapsed_seconds/60)%60
+    hours=(elapsed_seconds/3600)%12
     hands=[((hours+mins/60)*30-90,r*.43,max(5,int(h*.008)),palette["paper"]),
            ((mins+sec/60)*6-90,r*.62,max(4,int(h*.005)),palette["accent"]),
            (sec*6-90,r*.76,max(2,int(h*.002)),palette["secondary"])]
