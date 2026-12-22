@@ -381,7 +381,6 @@ function draw(sec){
     c.fillStyle=P.paper;c.fillText(ru,titleX,ty,titleMaxWidth);c.restore();
   }
   c.restore();
-  const titleY=H*(hasSvg?(centered?.555:.57):(centered?.445:.47));
   const enIn=smooth((sec-.58)/.76);
   c.save();c.globalAlpha=.82*enIn*leave;c.fillStyle=P.secondary;c.textAlign=titleAlign;c.textBaseline='middle';
   const enSize=fitText(S.title_en,Math.min(W*.023,H*.046),titleMaxWidth,'"Space Grotesk",Arial,sans-serif','400');
