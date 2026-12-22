@@ -57,9 +57,12 @@ def slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+","-",value.lower()).strip("-")[:48] or "countdown"
 
 
-def blend(a: str,b: str,t: float):
-    ca=tuple(int(a.lstrip("#")[i:i+2],16) for i in (0,2,4))
-    cb=tuple(int(b.lstrip("#")[i:i+2],16) for i in (0,2,4))
+def blend(a,b,t: float):
+    def channels(value):
+        if isinstance(value,str):
+            return tuple(int(value.lstrip("#")[i:i+2],16) for i in (0,2,4))
+        return tuple(int(component) for component in value)
+    ca,cb=channels(a),channels(b)
     t=max(0.0,min(1.0,t))
     return tuple(round(ca[i]*(1-t)+cb[i]*t) for i in range(3))
 
