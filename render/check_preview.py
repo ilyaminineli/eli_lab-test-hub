@@ -1,31 +1,71 @@
 #!/usr/bin/env python3
-"""Browser smoke test for the ELI_LAB motion preview."""
+"""Serve the project locally and smoke-test the Logo and Title Studio sections."""
+from __future__ import annotations
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
+
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "index.html"
 EXPECTED = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade"]
 
-def main():
-    errors = []
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-        page = browser.new_page(viewport={"width": 1440, "height": 1000})
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(PAGE.as_uri(), wait_until="domcontentloaded")
-        page.locator('[data-tool-tab="logo"]').click()
-        buttons = page.locator(".mode-btn")
-        assert buttons.count() == len(EXPECTED), f"Expected {len(EXPECTED)} mode buttons, got {buttons.count()}"
-        for mode in EXPECTED:
-            button = page.locator(f'.mode-btn[data-mode="{mode}"]')
-            assert button.count() == 1, f"Missing preview button for {mode}"
-            button.click()
-            assert page.locator("#stage").get_attribute("data-mode") == mode
-            assert button.get_attribute("aria-pressed") == "true"
-        assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
-        browser.close()
-    print("preview verified: " + ", ".join(EXPECTED))
+
+def main() -> None:
+    errors: list[str] = []
+    handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded")
+
+            page.wait_for_function(
+                "document.querySelector('#titleSvgStatus').textContent === 'ELI_LAB LOGO'",
+                timeout=10000,
+            )
+            assert page.locator("#panel-titles").is_visible()
+            assert page.locator("#panel-logo").is_hidden()
+            assert page.locator("#titleEyebrow").input_value() == "2026-12-31"
+            assert page.locator("#titleDatePreview").inner_text() == "令和8年12月31日"
+
+            page.locator("#titleEyebrow").fill("2026-12-30")
+            assert page.locator("#titleDatePreview").inner_text() == "令和8年12月30日"
+            page.locator("#titlePreset").select_option("jihanki-terminal")
+            assert page.locator("#titlePalette").input_value() == "amber"
+            assert "--preset jihanki-terminal" in page.locator("#titleExportCommand").inner_text()
+            page.locator("#titlePreset").select_option("identity-signal")
+            assert page.locator("#titlePalette").input_value() == "nonbinary"
+            assert page.locator("#titleExportCommand").inner_text().find("--date-iso") >= 0
+
+            page.locator('[data-tool-tab="countdown"]').click()
+            assert page.locator("#panel-countdown").is_visible()
+            page.locator('[data-tool-tab="logo"]').click()
+            assert page.locator("#panel-logo").is_visible()
+
+            buttons = page.locator(".mode-btn")
+            assert buttons.count() == len(EXPECTED), f"Expected {len(EXPECTED)} mode buttons, got {buttons.count()}"
+            for mode in EXPECTED:
+                button = page.locator(f'.mode-btn[data-mode="{mode}"]')
+                assert button.count() == 1, f"Missing preview button for {mode}"
+                button.click()
+                assert page.locator("#stage").get_attribute("data-mode") == mode
+                assert button.get_attribute("aria-pressed") == "true"
+
+            assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+    print("local Title Studio, countdown tabs, and Logo preview verified: " + ", ".join(EXPECTED))
+
 
 if __name__ == "__main__":
     main()

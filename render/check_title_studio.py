@@ -54,7 +54,7 @@ def main():
 
     parser = ScriptParser()
     parser.feed(source)
-    preview = next((s for s in parser.scripts if "getElementById('titleCanvas')" in s), None)
+    preview = next((s for s in parser.scripts if "getElementById('titleCanvas')" in s or 'getElementById("titleCanvas")' in s), None)
     if not preview:
         raise SystemExit("Could not locate the Title Studio preview script.")
 
