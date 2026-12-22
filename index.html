@@ -1821,6 +1821,9 @@
       .countdown-field input,.countdown-field select { width:100%; min-width:0; border:1px solid #303a33; border-radius:0; background:#0b0f0c; color:var(--ink); padding:10px 11px; font:11px var(--mono); color-scheme:dark; }
       .countdown-field input:focus,.countdown-field select:focus { outline:1px solid var(--acid); border-color:var(--acid); }
       .countdown-field small { color:var(--muted); font:8px/1.4 var(--mono); }
+      .countdown-quick-ranges { display:flex; flex-wrap:wrap; gap:4px; }
+      .countdown-quick-ranges button { border:1px solid var(--line); background:#111613; color:var(--muted); padding:5px 7px; cursor:pointer; font:8px var(--mono); }
+      .countdown-quick-ranges button:hover,.countdown-quick-ranges button:focus-visible { border-color:var(--acid); color:var(--acid); }
       .countdown-check { display:flex; align-items:center; gap:9px; align-self:end; padding:10px 0; color:#aab4ab; font:9px var(--mono); }
       .countdown-check input { accent-color:var(--acid); }
       .countdown-render-help { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding:14px 18px 16px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; line-height:1.7; }
@@ -1894,6 +1897,7 @@
             <select id="titlePreset" aria-label="Title composition preset" class="title-select">
               <option value="broadcast-slate" selected>Broadcast / Center</option>
               <option value="jihanki-terminal">JIHANKI CRT / Terminal</option>
+                <option value="new-year-jihanki">New Year / JIHANKI</option>
               <option value="archive-plate">Archive Plate</option>
               <option value="identity-signal">Identity Signal</option>
             </select>
@@ -2442,9 +2446,16 @@
               <small id="countdownTimezone">Local time zone</small>
             </div>
             <div class="countdown-field">
-              <label for="countdownLeadIn">Countdown lead-in · HH:MM:SS</label>
+              <label for="countdownLeadIn">Countdown range · HH:MM:SS / MM:SS / SS</label>
               <input id="countdownLeadIn" type="text" value="00:10:00" inputmode="numeric" maxlength="8" />
-              <small>Video starts at this remaining time.</small>
+              <small>Use any duration from 1 second to 24 hours.</small>
+              <div class="countdown-quick-ranges" aria-label="Quick countdown ranges">
+                <button type="button" data-countdown-range="30">30 SEC</button>
+                <button type="button" data-countdown-range="60">1 MIN</button>
+                <button type="button" data-countdown-range="120">2 MIN</button>
+                <button type="button" data-countdown-range="300">5 MIN</button>
+                <button type="button" data-countdown-range="600">10 MIN</button>
+              </div>
             </div>
             <div class="countdown-field">
               <label for="countdownHold">Hold at zero · seconds</label>
@@ -3358,8 +3369,11 @@
         function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
         function parseDuration(){
           const a=leadIn.value.trim().split(":").map(Number);
-          if(a.length!==3||a.some(v=>!Number.isInteger(v)||v<0)||a[1]>59||a[2]>59)return null;
-          const n=a[0]*3600+a[1]*60+a[2];return n>=1&&n<=86400?n:null;
+          if(![1,2,3].includes(a.length)||a.some(v=>!Number.isInteger(v)||v<0))return null;
+          if(a.length===2&&a[1]>59)return null;
+          if(a.length===3&&(a[1]>59||a[2]>59))return null;
+          const n=a.length===1?a[0]:a.length===2?a[0]*60+a[1]:a[0]*3600+a[1]*60+a[2];
+          return n>=1&&n<=86400?n:null;
         }
         function formatTime(s,mode){
           let m=mode;if(m==="auto")m=s>=86400?"ddhhmmss":s>=3600?"hhmmss":"mmss";
@@ -3370,7 +3384,7 @@
         function targetUtc(){if(!target.value)return "";const d=new Date(target.value);return Number.isNaN(d.getTime())?"":d.toISOString().replace(".000Z","Z");}
         function targetLabel(){
           if(!target.value)return "";const d=new Date(target.value);if(Number.isNaN(d.getTime()))return "";
-          return new Intl.DateTimeFormat(undefined,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
+          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
         }
         function background(p){
           c.fillStyle=p.background;c.fillRect(0,0,width,height);
@@ -3424,17 +3438,15 @@
           const v=c.createRadialGradient(width*.5,height*.48,Math.min(width,height)*.18,width*.5,height*.48,Math.max(width,height)*.76);
           v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=v;c.fillRect(0,0,width,height);c.restore();
         }
-        function drawPaletteMark(p){
-          const colors=p.flag_colors;
-          if(!Array.isArray(colors)||colors.length!==4)return;
-          const x=Math.round(width*.055),y=Math.round(height*.91);
-          const markW=Math.round(width*.11),markH=Math.max(8,Math.round(height*.014));
-          c.save();
-          colors.forEach((color,index)=>{
-            const top=Math.round(index*markH/colors.length);
-            const bottom=Math.round((index+1)*markH/colors.length);
-            c.fillStyle=color;c.fillRect(x,y+top,markW,bottom-top);
-          });
+        function drawProgress(remaining,total,preset,p){
+          const progress=clamp((total-remaining)/Math.max(1,total),0,1);
+          const x=width*.11,w=width*.78,y=height*(preset.layout==="jihanki"?.89:.68),h=Math.max(4,height*.004);
+          c.save();c.fillStyle="rgba(0,0,0,.55)";c.fillRect(x,y,w,h);
+          c.fillStyle=p.secondary;c.globalAlpha=.34;c.fillRect(x,y,w,h);
+          c.globalAlpha=1;c.fillStyle=p.accent;c.shadowColor=p.accent;c.shadowBlur=height*.012;
+          c.fillRect(x,y,Math.max(1,w*progress),h);c.shadowBlur=0;
+          c.fillStyle=p.paper;c.globalAlpha=.78;c.font="400 "+Math.max(10,height*.009)+'px "DejaVu Sans Mono",Consolas,monospace';
+          c.textAlign="right";c.textBaseline="bottom";c.fillText(String(Math.round(progress*100)).padStart(3,"0")+"%",x+w,y-height*.012);
           c.restore();
         }
         function draw(remaining){
@@ -3444,11 +3456,16 @@
           else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
           else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
           drawDigits(formatTime(remaining,format.value),preset,p);
-          if(showTarget.checked&&targetLabel())labelText("TARGET / "+targetLabel().toUpperCase(),height*.80,p,preset.layout==="archive"?"left":"center",Math.max(10,height*.009));
+          if(showTarget.checked&&targetLabel()){
+            c.save();c.fillStyle=p.paper;c.globalAlpha=.96;
+            c.font="500 "+Math.max(20,height*.026)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.textAlign=preset.layout==="archive"?"left":"center";c.textBaseline="middle";
+            c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*.80,width*.78);c.restore();
+          }
           if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.screen_profile==="crt")crt(p);
-          drawPaletteMark(p);
+          drawProgress(remaining,parseDuration()||1,preset,p);
         }
         function parseDuration(){
           const a=leadIn.value.trim().split(":").map(Number);if(a.length!==3||a.some(v=>!Number.isInteger(v)||v<0)||a[1]>59||a[2]>59)return null;
@@ -3483,6 +3500,10 @@
         presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;syncCommand();update();});
         copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
         leadIn.addEventListener("blur",()=>{const n=parseDuration();if(n!==null)leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");});
+        document.querySelectorAll("[data-countdown-range]").forEach(button=>button.addEventListener("click",()=>{
+          const n=Number(button.dataset.countdownRange);leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");
+          elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();
+        }));
         zoneNode.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time";
         fetch("render/countdown_presets.json").then(r=>{if(!r.ok)throw new Error("Countdown preset registry unavailable.");return r.json();}).then(registry=>{presets=registry.presets||{};if(!presets[presetSelect.value])throw new Error("Default countdown preset missing.");state.textContent="READY / FIXED TARGET SEQUENCE";syncCommand();update();}).catch(error=>{state.textContent="PRESET REGISTRY ERROR";console.error(error);});
         syncCommand();update();raf=requestAnimationFrame(tick);
