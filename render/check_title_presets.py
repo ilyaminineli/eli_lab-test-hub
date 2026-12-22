@@ -86,8 +86,10 @@ def main() -> None:
         assert preset["palette"] in PALETTES, name
         assert preset["svg_source"] == "eli_lab", name
         assert 0.1 <= preset["svg_scale"] <= 1.5, name
-    expected_nonbinary = ["#FCF434", "#FFFFFF", "#9C59D1", "#2C2C2C"]
-    assert PALETTES["nonbinary"]["flag_colors"] == expected_nonbinary
+    assert PALETTES["nonbinary"]["accent"] == "#FCF434"
+    assert PALETTES["nonbinary"]["paper"] == "#FFFFFF"
+    assert PALETTES["nonbinary"]["secondary"] == "#9C59D1"
+    assert "flag_colors" not in PALETTES["nonbinary"]
     nonbinary_scene = {
         "title_ru": "Тест палитры", "title_en": "Palette Test", "year": "2027",
         "date": "令和8年12月31日", "date_iso": "2026-12-31", "duration": 8.0,
@@ -96,8 +98,7 @@ def main() -> None:
         "title_layout": "center", "screen_profile": "clean", "preset": "identity-signal",
     }
     nonbinary_document = page_html(nonbinary_scene, "", 1920, 1080, 30)
-    assert "function drawPaletteMark()" in nonbinary_document
-    assert all(color in nonbinary_document for color in expected_nonbinary)
+    assert "drawPaletteMark" not in nonbinary_document
     try:
         format_reiwa_date("2019-04-30")
     except ValueError:
