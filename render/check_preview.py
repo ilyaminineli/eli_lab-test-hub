@@ -46,6 +46,16 @@ def main() -> None:
 
             page.locator('[data-tool-tab="countdown"]').click()
             assert page.locator("#panel-countdown").is_visible()
+            page.wait_for_function("document.querySelector('#countdownState').textContent.startsWith('READY')", timeout=10000)
+            assert page.locator("#countdownReadout").inner_text() == "10:00"
+            page.locator("#countdownPreset").select_option("jihanki-terminal")
+            assert page.locator("#countdownPalette").input_value() == "amber"
+            assert "--preset jihanki-terminal" in page.locator("#countdownExportCommand").inner_text()
+            page.locator("#countdownPreset").select_option("split-flap")
+            assert page.locator("#countdownPalette").input_value() == "paper"
+            page.locator("#countdownLeadIn").fill("00:00:10")
+            assert "--countdown-seconds 10" in page.locator("#countdownExportCommand").inner_text()
+            assert "--target-utc" in page.locator("#countdownExportCommand").inner_text()
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
 
