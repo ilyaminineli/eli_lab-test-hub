@@ -7,6 +7,7 @@ on:
       - "render/title_render.py"
       - "render/svg_presets.py"
       - "render/check_title_studio.py"
+      - "render/test_svg_sanitizer.py"
       - "render/title_scenes.json"
       - "render/requirements.txt"
       - ".github/workflows/title-render-check.yml"
@@ -27,6 +28,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate Title Studio page
         run: python render/check_title_studio.py
+      - name: Test SVG import sanitization
+        run: python render/test_svg_sanitizer.py
       - name: Render title-only 16:9 master
         run: python render/title_render.py --scene new-year-address-2027
       - name: Render 4:3 title with ELI_LAB SVG layer

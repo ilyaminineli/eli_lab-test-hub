@@ -482,7 +482,10 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     });
     root.setAttribute('preserveAspectRatio','xMidYMid meet');
     if(!root.hasAttribute('fill'))root.setAttribute('fill',(PALETTES[palette.value]||PALETTES.signal).accent);
-    root.querySelectorAll('style').forEach(style=>{if((style.textContent||'').toLowerCase().includes('@import'))style.textContent=''});
+    root.querySelectorAll('style').forEach(style=>{
+      const css=style.textContent||'';
+      if(/@import|url\(\s*['"]?(?!#|data:image\/)/i.test(css))style.remove();
+    });
     return new XMLSerializer().serializeToString(root);
   }
   function loadSvg(markup,label){

@@ -121,7 +121,7 @@ def sanitize_svg(source: str, accent: str) -> str:
     for style_node in list(root.iter()):
         if _local_name(style_node.tag) == "style":
             css = style_node.text or ""
-            if "@import" in css.lower() or re.search(r"url\(\s*[^#]", css.lower()):
+            if "@import" in css.lower() or re.search(r"url\(\s*['\"]?(?!#|data:image/)", css.lower()):
                 style_node.text = ""
 
     # The source logo uses default black fills. Inherit the active palette accent
