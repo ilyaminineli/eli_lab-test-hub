@@ -38,9 +38,9 @@ PALETTES = {
         "orbit": "rgba(230,182,109,.18)"
     },
     "nonbinary": {
-        "background": "#101010", "glow": "#43245f", "shade": "#17131c",
+        "background": "#09080D", "glow": "#9C59D1", "shade": "#2C2C2C",
         "accent": "#FCF434", "paper": "#FFFFFF", "secondary": "#9C59D1",
-        "grid": "rgba(156,89,209,.12)", "register": "rgba(252,244,52,.32)",
-        "orbit": "rgba(156,89,209,.22)"
+        "grid": "rgba(156,89,209,.16)", "register": "rgba(156,89,209,.38)",
+        "orbit": "rgba(252,244,52,.22)"
     }
 }
