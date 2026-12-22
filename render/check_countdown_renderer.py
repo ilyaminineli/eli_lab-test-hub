@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, format_countdown, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -35,6 +35,14 @@ def main():
     for name in ("analog-broadcast","analog-classic","new-year-jihanki-clock"):
         clock=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS[name],PALETTES[PRESETS[name]["palette"]],None,True,120)
         assert clock.size==(640,360) and clock.getbbox() is not None
+    from PIL import Image, ImageDraw
+    target="令和9年1月1日（金）午前0時00分"
+    target_draw=ImageDraw.Draw(Image.new("RGB",(1080,1920)))
+    target_font=fit_target_font(target_draw,target,74,885,None,bold=True)
+    assert target_draw.textbbox((0,0),target,font=target_font)[2] <= 885
+    for aspect,(width,height) in ASPECTS.items():
+        clock=render_frame(60,width,height,"NEW YEAR 2027",target,"mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,120)
+        assert clock.size==(width,height), f"JIHANKI analog preview failed for {aspect}"
     print("countdown time math, timezone, presets and frame drawing: OK")
 
 
