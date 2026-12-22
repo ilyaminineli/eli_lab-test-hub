@@ -39,7 +39,7 @@ python render/title_render.py --scene new-year-address-2027
 ## Render with built-in logo or custom SVG
 
 ~~~bash
-python render/title_render.py --scene new-year-address-2027 --svg eli_lab --svg-motion trace
+python render/title_render.py --scene new-year-address-2027 --title-ru "Новогоднее Обращение" --title-en "New Year Address" --year 2027 --date "令和8年12月31日" --svg eli_lab --svg-motion trace
 python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
 ~~~
 

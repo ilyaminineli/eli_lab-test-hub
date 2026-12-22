@@ -510,9 +510,10 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
   function syncExport(){
     const ratio=aspect.value,pal=palette.value,dims=ratio==='4:3'?[1440,1080]:[1920,1080];
     outputSpec.textContent=dims[0]+' × '+dims[1]+' · 30 FPS · 8 SEC · H.264 MP4';
-    let command='python render/title_render.py --scene new-year-address-2027 --aspect '+ratio+' --palette '+pal+' --title-motion '+titleMotion.value;
+    const quoted=value=>'"'+String(value).replace(/"/g,'\\"')+'"';
+    let command='python render/title_render.py --scene new-year-address-2027 --title-ru '+quoted(ru.value)+' --title-en '+quoted(en.value)+' --year '+quoted(year.value)+' --date '+quoted(date.value)+' --aspect '+ratio+' --palette '+pal+' --title-motion '+titleMotion.value;
     if(svgSource.value==='eli_lab')command+=' --svg eli_lab';
-    if(svgSource.value==='custom')command+=' --svg ./'+(customSvgName||'your-artwork.svg');
+    if(svgSource.value==='custom')command+=' --svg '+quoted('./'+(customSvgName||'your-artwork.svg'));
     if(svgSource.value!=='none')command+=' --svg-motion '+svgMotion.value+' --svg-scale '+Number(svgScale.value).toFixed(2);
     exportCommand.textContent=command;
   }

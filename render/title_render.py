@@ -121,7 +121,7 @@ def sanitize_svg(source: str, accent: str) -> str:
     for style_node in list(root.iter()):
         if _local_name(style_node.tag) == "style":
             css = style_node.text or ""
-            if "@import" in css.lower() or "url(http" in css.lower() or "url(//" in css.lower():
+            if "@import" in css.lower() or re.search(r"url\(\s*[^#]", css.lower()):
                 style_node.text = ""
 
     # The source logo uses default black fills. Inherit the active palette accent
@@ -149,8 +149,8 @@ def load_svg_argument(value: str | None, accent: str) -> tuple[str, str]:
 
 
 def page_html(scene: dict, svg_markup: str, width: int, height: int, fps: int) -> str:
-    payload = json.dumps(scene, ensure_ascii=False)
-    svg_payload = json.dumps(svg_markup, ensure_ascii=False)
+    payload = json.dumps(scene, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
+    svg_payload = json.dumps(svg_markup, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
     template = r"""<!doctype html>
 <html lang="en">
 <head>
@@ -365,6 +365,9 @@ def main():
     parser.add_argument("--svg-motion", choices=SVG_MOTION_PRESETS, default="lock")
     parser.add_argument("--svg-scale", type=float, default=0.78)
     parser.add_argument("--title-motion", choices=("signal", "trace", "raster", "orbit"), default="signal")
+    parser.add_argument("--title-ru", default=None, help="Russian title text.")
+    parser.add_argument("--title-en", default=None, help="English title text.")
+    parser.add_argument("--year", default=None, help="Prominent Gregorian title year.")
     parser.add_argument("--date", default=None, help="Upper Japanese-era date, e.g. 令和8年12月31日.")
     parser.add_argument("--width", type=int, default=None)
     parser.add_argument("--height", type=int, default=None)
@@ -392,8 +395,11 @@ def main():
     palette = PALETTES[palette_name]
     svg_markup, svg_label = load_svg_argument(args.svg, palette["accent"])
     scene = {
-        "title_ru": base["title_ru"], "title_en": base["title_en"], "year": base["year"],
-        "date": args.date or base["date"], "duration": duration,
+        "title_ru": args.title_ru if args.title_ru is not None else base["title_ru"],
+        "title_en": args.title_en if args.title_en is not None else base["title_en"],
+        "year": args.year if args.year is not None else base["year"],
+        "date": args.date if args.date is not None else base["date"],
+        "duration": duration,
         "title_motion": args.title_motion, "svg_motion": args.svg_motion,
         "svg_scale": args.svg_scale, "palette": palette_name, "palette_values": palette
     }
