@@ -3468,8 +3468,9 @@
           drawProgress(remaining,parseDuration()||1,preset,p);
         }
         function parseDuration(){
-          const a=leadIn.value.trim().split(":").map(Number);if(a.length!==3||a.some(v=>!Number.isInteger(v)||v<0)||a[1]>59||a[2]>59)return null;
-          const n=a[0]*3600+a[1]*60+a[2];return n>=1&&n<=86400?n:null;
+          const a=leadIn.value.trim().split(":").map(Number);if(![1,2,3].includes(a.length)||a.some(v=>!Number.isInteger(v)||v<0))return null;
+          if(a.length===2&&a[1]>59)return null;if(a.length===3&&(a[1]>59||a[2]>59))return null;
+          const n=a.length===1?a[0]:a.length===2?a[0]*60+a[1]:a[0]*3600+a[1]*60+a[2];return n>=1&&n<=86400?n:null;
         }
         function remaining(){const n=parseDuration();return n===null?0:Math.max(0,n-Math.floor(elapsed));}
         function syncCommand(){
