@@ -23,7 +23,7 @@ def main():
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
     assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
-    assert nonbinary["secondary"]=="#9C59D1" and "flag_colors" not in nonbinary
+    assert nonbinary["secondary"]=="#B98AE0" and "flag_colors" not in nonbinary
     previews=[]
     for preset in PRESETS.values():
         image=render_frame(600,640,360,"TEST COUNTDOWN","01 JAN 2027 / 00:00","auto",preset,PALETTES[preset["palette"]],None,True)
