@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -14,6 +14,11 @@ def main():
     assert remaining_at_frame(29,30,600)==600
     assert remaining_at_frame(30,30,600)==599
     assert remaining_at_frame(18000,30,600)==0
+    # Clock hands advance clockwise as the countdown elapses.
+    at_start=analog_hand_angles(0)
+    after_one_second=analog_hand_angles(1)
+    assert all(after>before for before,after in zip(at_start,after_one_second))
+    assert analog_hand_angles(60)[2] > analog_hand_angles(59)[2]
     assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
     try: parse_target_utc("2027-01-01T00:00:00")
     except ValueError: pass
