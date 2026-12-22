@@ -2548,7 +2548,8 @@
           if (!iso) return "";
           const parts = iso.split("-").map(Number);
           if (!parts[0] || !parts[1] || !parts[2]) return "";
-          return "令和" + (parts[0] - 2018) + "年" + parts[1] + "月" + parts[2] + "日";
+          const eraYear = parts[0] - 2018;
+          return "令和" + (eraYear === 1 ? "元" : String(eraYear)) + "年" + parts[1] + "月" + parts[2] + "日";
         }
         const PALETTES = {
           signal: {

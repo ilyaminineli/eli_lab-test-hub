@@ -90,7 +90,9 @@ def format_reiwa_date(value: str) -> str:
         raise ValueError("Date must be a valid ISO date (YYYY-MM-DD).") from exc
     if selected < Date(2019, 5, 1):
         raise ValueError("The date picker supports Reiwa-era dates from 2019-05-01 onward.")
-    return f"令和{selected.year - 2018}年{selected.month}月{selected.day}日"
+    era_year = selected.year - 2018
+    year_label = "元" if era_year == 1 else str(era_year)
+    return f"令和{year_label}年{selected.month}月{selected.day}日"
 
 
 BLOCKED_TAGS = {
