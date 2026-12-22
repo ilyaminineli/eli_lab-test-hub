@@ -1,0 +1,21 @@
+{
+  "project": "ELI_LAB New Year Event Titles",
+  "sequence": "2027",
+  "scenes": {
+    "new-year-address-2027": {
+      "title_ru": "Новогоднее Обращение",
+      "title_en": "New Year Address",
+      "year": "2027",
+      "duration_seconds": 8,
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "motion": "signal-reveal",
+      "palette": {
+        "background": "#090b0a",
+        "paper": "#edf1eb",
+        "signal": "#d6f36a"
+      }
+    }
+  }
+}

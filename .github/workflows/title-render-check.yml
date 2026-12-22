@@ -1,0 +1,36 @@
+name: Title render smoke test
+on:
+  push:
+    paths:
+      - "render/title_render.py"
+      - "render/title_scenes.json"
+      - "render/requirements.txt"
+      - ".github/workflows/title-render-check.yml"
+  pull_request:
+    paths:
+      - "render/title_render.py"
+      - "render/title_scenes.json"
+      - "render/requirements.txt"
+      - ".github/workflows/title-render-check.yml"
+jobs:
+  render-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install renderer dependencies
+        run: |
+          python -m pip install -r render/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Render low-resolution smoke preview
+        run: python render/title_render.py --scene new-year-address-2027 --width 960 --height 540 --fps 12 --duration 3
+      - name: Verify output metadata
+        run: |
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of json renders/titles/new-year-address-2027.mp4
