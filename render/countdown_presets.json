@@ -40,6 +40,30 @@
       "screen_profile": "crt",
       "palette": "mono",
       "display_format": "ddhhmmss"
+    },
+    "analog-broadcast": {
+      "label": "Analog / Broadcast Clock",
+      "layout": "center",
+      "display": "analog",
+      "screen_profile": "clean",
+      "palette": "paper",
+      "display_format": "mmss"
+    },
+    "analog-classic": {
+      "label": "Analog / Classic Dial",
+      "layout": "center",
+      "display": "analog",
+      "screen_profile": "clean",
+      "palette": "mono",
+      "display_format": "mmss"
+    },
+    "new-year-jihanki-clock": {
+      "label": "New Year / JIHANKI Clock",
+      "layout": "jihanki",
+      "display": "analog",
+      "screen_profile": "crt",
+      "palette": "amber",
+      "display_format": "mmss"
     }
   }
 }
