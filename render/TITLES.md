@@ -48,9 +48,10 @@ Countdown has its own scene and preset registry (`render/countdown_presets.json`
 python render/countdown_render.py --scene new-year-2027
 python render/countdown_render.py --scene new-year-2027 --preset jihanki-terminal
 python render/countdown_render.py --scene new-year-2027 --preset split-flap --aspect 9:16 --countdown-seconds 60
+python render/countdown_render.py --scene new-year-2027 --preset new-year-jihanki --countdown-seconds 120
 ```
 
 
 ### Nonbinary palette
 
-The nonbinary palette now uses the four flag colours in their established order: yellow (#FCF434), white (#FFFFFF), purple (#9C59D1), and black (#2C2C2C). The neutral-black ground, white title/digits, purple supporting type/glow, and yellow emphasis are paired with a restrained four-band registration mark. The mark is present in both browser previews and both export renderers; pixel-level checks protect the complete four-colour sequence.
+The palette is treated as a compositional system rather than a literal flag stripe: charcoal-black ground and recessed panels, white primary information, purple ambient light and secondary labels, and yellow signal accents. The colours have distinct jobs and are not forced into a decorative bar.
