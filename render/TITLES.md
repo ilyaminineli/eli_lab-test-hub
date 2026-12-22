@@ -54,4 +54,11 @@ python render/countdown_render.py --scene new-year-2027 --preset new-year-jihank
 
 ### Nonbinary palette
 
-The palette is treated as a compositional system rather than a literal flag stripe: charcoal-black ground and recessed panels, white primary information, purple ambient light and secondary labels, and yellow signal accents. The colours have distinct jobs and are not forced into a decorative bar.
+The palette is treated as a compositional system rather than a literal flag stripe: charcoal-black ground and recessed panels, white primary information, purple ambient light and secondary labels, and yellow signal accents. Yellow is the signal accent, white carries primary information, purple is reserved for restrained ambient and secondary detail, and charcoal-black anchors the frame. The purple glow is deliberately subdued; the colours are not forced into a decorative bar.
+
+
+### Analog countdowns
+
+The Countdown preset registry includes broadcast, classic dial, and New Year / JIHANKI analog clocks. The dial uses three hands to represent remaining hours, minutes and seconds, with an elapsed-time arc around the face. The Japanese-era target timestamp is larger and includes the weekday and local time. The progress line includes a moving gain marker.
+
+Custom durations can be typed as seconds, MM:SS or HH:MM:SS. **SAVE CUSTOM RANGE** stores up to twelve quick ranges in the browser's local storage.
