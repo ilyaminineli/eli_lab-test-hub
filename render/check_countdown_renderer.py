@@ -18,27 +18,20 @@ def main():
     try: parse_target_utc("2027-01-01T00:00:00")
     except ValueError: pass
     else: raise AssertionError("Timezone-naive targets must be rejected.")
-    assert set(PRESETS)=={"signal-digital","jihanki-terminal","split-flap","archive-timecode"}
+    assert set(PRESETS)=={"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode"}
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
     assert ASPECTS["9:16"]==(1080,1920)
-    expected=["#FCF434","#FFFFFF","#9C59D1","#2C2C2C"]
     nonbinary=PALETTES["nonbinary"]
-    assert nonbinary["flag_colors"]==expected
-    mark=render_frame(10,640,360,"NONBINARY","TARGET","auto",PRESETS["signal-digital"],nonbinary,None,True)
-    mark_x,mark_y=round(640*.055),round(360*.91)
-    mark_h=max(8,round(360*.014))
-    for index,color in enumerate(expected):
-        top=round(index*mark_h/4);bottom=round((index+1)*mark_h/4)
-        sample_y=mark_y+(top+bottom-1)//2
-        sample=mark.getpixel((mark_x+1,sample_y))
-        expected_rgb=tuple(int(color[i:i+2],16) for i in (1,3,5))
-        assert sample==expected_rgb, (color,sample,expected_rgb)
+    assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
+    assert nonbinary["secondary"]=="#9C59D1" and "flag_colors" not in nonbinary
     previews=[]
     for preset in PRESETS.values():
         image=render_frame(600,640,360,"TEST COUNTDOWN","01 JAN 2027 / 00:00","auto",preset,PALETTES[preset["palette"]],None,True)
         assert image.size==(640,360)
         previews.append(image.tobytes())
     assert len(set(previews))==len(previews), "Countdown presets must produce distinct rendered frames."
+    jihanki=render_frame(60,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
+    assert jihanki.size==(640,360)
     print("countdown time math, timezone, presets and frame drawing: OK")
 
 
