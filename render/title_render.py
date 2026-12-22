@@ -136,7 +136,8 @@ def main():
     p.add_argument("--output",type=Path,default=ROOT/"renders"/"titles")
     p.add_argument("--preview-only",action="store_true")
     a=p.parse_args();scene=SCENES[a.scene];duration=a.duration or scene["duration"]
-    if not shutil.which("ffmpeg") and not a.preview_only:raise RuntimeError("FFmpeg must be installed and on PATH.")
+    ffmpeg = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+    if not ffmpeg and not a.preview_only:raise RuntimeError("FFmpeg executable not found. Install imageio-ffmpeg from requirements.")
     if a.width<640 or a.height<360 or a.width%2 or a.height%2:raise ValueError("Dimensions must be even and at least 640x360.")
     if not 1<=a.fps<=60 or not 3<=duration<=30:raise ValueError("FPS 1–60; duration 3–30 seconds.")
     a.output.mkdir(parents=True,exist_ok=True)
