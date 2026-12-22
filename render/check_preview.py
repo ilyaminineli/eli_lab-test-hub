@@ -53,6 +53,7 @@ def main() -> None:
             assert "--preset jihanki-terminal" in page.locator("#countdownExportCommand").inner_text()
             page.locator("#countdownPreset").select_option("split-flap")
             assert page.locator("#countdownPalette").input_value() == "paper"
+            assert page.locator("#countdownCanvas").evaluate("(c) => c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i) => i % 4 === 3 && v > 0)")
             page.locator("#countdownLeadIn").fill("00:00:10")
             assert "--countdown-seconds 10" in page.locator("#countdownExportCommand").inner_text()
             assert "--target-utc" in page.locator("#countdownExportCommand").inner_text()

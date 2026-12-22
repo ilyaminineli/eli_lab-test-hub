@@ -45,19 +45,6 @@ jobs:
         run: python render/check_title_presets.py
       - name: Render JIHANKI CRT preview
         run: python render/title_render.py --scene new-year-address-2027 --preset jihanki-terminal --preview-only --output renders/titles/crt-preview
-      - name: Validate Countdown time model
-        run: python render/check_countdown_renderer.py
-      - name: Render fast countdown delivery smoke test
-        run: python render/countdown_render.py --scene new-year-2027 --countdown-seconds 10 --hold-seconds 2 --width 640 --height 360 --fps 24 --output renders/countdowns/smoke
-      - name: Verify countdown delivery
-        run: |
-          file=renders/countdowns/smoke/new-year-2027-10s-signal-digital-signal.mp4
-          frames=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "$file")
-          test "$frames" = "288"
-          dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$file")
-          test "$dimensions" = "640x360"
-          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of default=noprint_wrappers=1:nokey=1 "$file")
-          test "$pixel_format" = "yuv420p"
       - name: Validate Countdown Studio page
         run: python render/check_countdown_studio.py
       - name: Validate Countdown time model

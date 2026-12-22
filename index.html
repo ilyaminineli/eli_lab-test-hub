@@ -3387,11 +3387,11 @@
             const scale=Math.min(1,width*.82/(digits*rawW+seps*rawColon+(chars.length-1)*gap));
             const cw=rawW*scale,ch=rawH*scale,colon=rawColon*scale,g=gap*scale;
             const total=digits*cw+seps*colon+(chars.length-1)*g;let x=(width-total)/2;const y=height*.39-ch/2;
-            chars.forEach(ch=>{
-              if(ch===":"){c.fillStyle=p.accent;c.font="700 "+ch*.48+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(":",x+colon/2,y+ch/2);x+=colon+g;return;}
+            chars.forEach(char=>{
+              if(char===":"){c.fillStyle=p.accent;c.font="700 "+(ch*.48)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(":",x+colon/2,y+ch/2);x+=colon+g;return;}
               c.fillStyle="rgba(0,0,0,.55)";c.fillRect(x+4,y+6,cw,ch);c.fillStyle=p.shade;c.fillRect(x,y,cw,ch);
               c.strokeStyle=p.register;c.lineWidth=2;c.strokeRect(x,y,cw,ch);c.fillStyle="rgba(255,255,255,.035)";c.fillRect(x+2,y+2,cw-4,ch/2-2);
-              c.fillStyle=p.paper;c.font="700 "+fitFont(ch,ch*.7,cw*.82)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(ch,x+cw/2,y+ch/2);
+              c.fillStyle=p.paper;c.font="700 "+fitFont(char,ch*.7,cw*.82)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(char,x+cw/2,y+ch/2);
               c.fillStyle=p.background;c.fillRect(x+2,y+ch/2-1,cw-4,3);c.strokeStyle=p.register;c.beginPath();c.moveTo(x+4,y+ch/2);c.lineTo(x+cw-4,y+ch/2);c.stroke();x+=cw+g;
             });return;
           }
