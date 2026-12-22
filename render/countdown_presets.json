@@ -17,6 +17,14 @@
       "palette": "amber",
       "display_format": "hhmmss"
     },
+    "new-year-jihanki": {
+      "label": "New Year / JIHANKI",
+      "layout": "jihanki",
+      "display": "digital",
+      "screen_profile": "crt",
+      "palette": "amber",
+      "display_format": "mmss"
+    },
     "split-flap": {
       "label": "Split-Flap / Mechanical",
       "layout": "center",
