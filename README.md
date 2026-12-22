@@ -19,7 +19,7 @@ The canonical registry is `render/title_presets.json`, shared by the browser UI 
 | Archive Plate | Archive-oriented asymmetric plate | CRT |
 | Identity Signal | Centered identity lockup | Clean, Nonbinary palette |
 
-The Nonbinary palette uses yellow, white, purple and dark tones without forcing a literal striped flag across the frame.
+The Nonbinary palette uses yellow as the signal accent, white for primary information, purple as restrained ambient/secondary colour, and charcoal-black for the ground. It avoids a literal flag stripe and keeps the purple glow controlled.
 
 ## Default title
 
@@ -92,4 +92,4 @@ python render/countdown_render.py --scene new-year-2027 --preset new-year-jihank
 python render/countdown_render.py --scene new-year-2027 --target-utc 2026-12-31T21:00:00Z --target-label "01 JAN 2027 / 00:00 MSK"
 ```
 
-The lead-in defines the fixed clip timeline. A timezone-aware target instant is stored as the intended zero moment and determines the render start. Rendering does not wait for wall-clock time. Formats: automatic, MM:SS, HH:MM:SS and DD:HH:MM:SS. Ratios: 16:9, 4:3 and 9:16. Quick ranges include 30 seconds, 1, 2, 3, 5, 10 and 15 minutes; custom HH:MM:SS durations from 1 second to 24 hours are supported.
+The lead-in defines the fixed clip timeline. A timezone-aware target instant is stored as the intended zero moment and determines the render start. Rendering does not wait for wall-clock time. Formats: automatic, MM:SS, HH:MM:SS and DD:HH:MM:SS. Ratios: 16:9, 4:3 and 9:16. Quick ranges include 30 seconds, 1, 2, 3, 5, 10 and 15 minutes; custom HH:MM:SS durations from 1 second to 24 hours are supported. Enter a custom duration and use **SAVE CUSTOM RANGE** to retain it in the browser for later sessions. Analog presets include Broadcast Clock, Classic Dial and New Year / JIHANKI Clock. The target timestamp is rendered larger in Japanese era format; the progress line advances with a glowing gain marker.
