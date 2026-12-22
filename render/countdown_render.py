@@ -201,8 +201,10 @@ def draw_progress(image,remaining,total,preset,palette):
     d.text((right,y-int(h*.012)),f"{round(progress*100):03d}%",font=f,fill=palette["paper"],anchor="rb")
 
 
-def draw_analog(d,w,h,remaining,total,palette):
-    cx,cy=w//2,int(h*.485); r=min(int(h*.205),int(w*.22))
+def draw_analog(d,w,h,remaining,total,palette,layout="center"):
+    cy_ratio=.52 if layout=="jihanki" else .485
+    radius_ratio=.17 if layout=="jihanki" else .205
+    cx,cy=w//2,int(h*cy_ratio); r=min(int(h*radius_ratio),int(w*.22))
     elapsed=max(0.0,min(1.0,(total-remaining)/max(1,total)))
     d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=rgba(palette["register"],palette["background"]),width=max(3,int(h*.003)))
     d.arc((cx-r-int(h*.012),cy-r-int(h*.012),cx+r+int(h*.012),cy+r+int(h*.012)),
@@ -247,12 +249,12 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
     text=format_countdown(remaining,fmt)
-    if preset["display"]=="analog": draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette)
+    if preset["display"]=="analog": draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"])
     elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if show_target and target_label:
         target_font=fit_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
-        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*(.82 if preset["display"]=="analog" else .80))),target_label,
+        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*(.76 if preset["display"]=="analog" and preset["layout"]=="jihanki" else .82 if preset["display"]=="analog" else .80))),target_label,
                font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
