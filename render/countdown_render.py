@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -188,12 +189,40 @@ def split_flap(d,w,h,text,palette,custom):
 def draw_progress(image,remaining,total,preset,palette):
     d=ImageDraw.Draw(image); w,h=image.size
     progress=max(0.0,min(1.0,(total-remaining)/max(1,total)))
-    x,right=int(w*.11),int(w*.89); y=int(h*(.89 if preset["layout"]=="jihanki" else .68)); thick=max(4,int(h*.004))
+    x,right=int(w*.11),int(w*.89)
+    y=int(h*(.92 if preset["display"]=="analog" else .89 if preset["layout"]=="jihanki" else .68))
+    thick=max(4,int(h*.004)); end=max(x+1,x+int((right-x)*progress))
     track=rgba(palette["register"],palette["background"])
     d.rectangle((x,y,right,y+thick),fill=track)
-    d.rectangle((x,y,max(x+1,x+int((right-x)*progress)),y+thick),fill=palette["accent"])
-    f=font(max(12,int(h*.009)),custom)
+    d.rectangle((x,y,end,y+thick),fill=palette["accent"])
+    radius=max(4,thick*2)
+    d.ellipse((end-radius,y+thick//2-radius,end+radius,y+thick//2+radius),fill=palette["accent"])
+    f=font(max(12,int(h*.009)))
     d.text((right,y-int(h*.012)),f"{round(progress*100):03d}%",font=f,fill=palette["paper"],anchor="rb")
+
+
+def draw_analog(d,w,h,remaining,total,palette):
+    cx,cy=w//2,int(h*.485); r=min(int(h*.205),int(w*.22))
+    elapsed=max(0.0,min(1.0,(total-remaining)/max(1,total)))
+    d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=rgba(palette["register"],palette["background"]),width=max(3,int(h*.003)))
+    d.arc((cx-r-int(h*.012),cy-r-int(h*.012),cx+r+int(h*.012),cy+r+int(h*.012)),
+          -90,int(-90+360*elapsed),fill=palette["accent"],width=max(5,int(h*.006)))
+    d.ellipse((cx-int(r*.91),cy-int(r*.91),cx+int(r*.91),cy+int(r*.91)),fill=palette["shade"])
+    for i in range(60):
+        a=math.radians(i*6-90); major=i%5==0
+        ro=r*(.84 if major else .88); ri=r*(.73 if major else .82)
+        d.line((cx+math.cos(a)*ri,cy+math.sin(a)*ri,cx+math.cos(a)*ro,cy+math.sin(a)*ro),
+               fill=palette["paper"] if major else palette["secondary"],width=max(1,int(h*(.003 if major else .0012))))
+    f=font(max(16,int(r*.13)),bold=True)
+    for i in range(1,13):
+        a=math.radians(i*30-90); d.text((cx+math.cos(a)*r*.63,cy+math.sin(a)*r*.63),str(i),font=f,fill=palette["paper"],anchor="mm")
+    sec=remaining%60; mins=(remaining//60)%60; hours=(remaining//3600)%12
+    hands=[((hours+mins/60)*30-90,r*.43,max(5,int(h*.008)),palette["paper"]),
+           ((mins+sec/60)*6-90,r*.62,max(4,int(h*.005)),palette["accent"]),
+           (sec*6-90,r*.76,max(2,int(h*.002)),palette["secondary"])]
+    for angle,length,width,color in hands:
+        a=math.radians(angle); d.line((cx-math.cos(a)*r*.10,cy-math.sin(a)*r*.10,cx+math.cos(a)*length,cy+math.sin(a)*length),fill=color,width=width)
+    d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
 
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None):
@@ -218,11 +247,12 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
     text=format_countdown(remaining,fmt)
-    if preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
+    if preset["display"]=="analog": draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette)
+    elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if show_target and target_label:
-        target_font=fit_font(d,target_label,int(h*.026),int(w*.78),custom,bold=False)
-        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*.80)),target_label,
+        target_font=fit_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
+        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*(.82 if preset["display"]=="analog" else .80))),target_label,
                font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
