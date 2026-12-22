@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, json, shutil, subprocess, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENES = {
@@ -140,7 +141,7 @@ def main():
     if not 1<=a.fps<=60 or not 3<=duration<=30:raise ValueError("FPS 1–60; duration 3–30 seconds.")
     a.output.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        browser=pw.chromium.launch(headless=True,executable_path=shutil.which("chromium") or shutil.which("chromium-browser"),args=["--no-sandbox","--disable-dev-shm-usage"])
         page=browser.new_page(viewport={"width":a.width,"height":a.height},device_scale_factor=1)
         page.set_content(page_html(scene,a.width,a.height,a.fps),wait_until="load")
         page.evaluate("document.fonts.ready")
@@ -151,7 +152,7 @@ def main():
         result=page.evaluate("async d=>await window.record(d)",duration);browser.close()
     webm=a.output/("."+a.scene+".webm");webm.write_bytes(__import__("base64").b64decode(result["base64"]))
     target=a.output/(a.scene+".mp4")
-    subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(webm),"-an",
+    subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error","-i",str(webm),"-an",
       "-vf",f"fps={a.fps},format=yuv420p","-frames:v",str(round(a.fps*duration)),
       "-c:v","libx264","-preset","medium","-crf","17","-profile:v","high","-movflags","+faststart",str(target)],check=True)
     webm.unlink(missing_ok=True)

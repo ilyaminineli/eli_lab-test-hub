@@ -1,34 +1,55 @@
-# ELI_LAB — Motion identity study
+# ELI_LAB — Motion & Title Studio
 
-A vector-first motion playground and production renderer built around the supplied ELI_LAB mark.
+The homepage now contains two connected work areas:
 
-## Preview
+- **Title Studio** — interactive editable preview for event title cards.
+- **Logo Motion Study** — the original nine ELI_LAB mark animation directions.
 
-Once GitHub Pages is enabled for this repository, the interactive preview is published at:
+## Title renderer
 
-**https://ilyaminineli.github.io/eli_lab-test-hub/**
+The first title scene is **Новогоднее Обращение / New Year Address — 2027**.
 
-The preview provides nine motion directions: Vector Lock, Trace / Reveal, Phase Shift, Signal Drift, Orbit Trace, Comet Trace, Raster Etch, Fragment Pulse and Cascade Trace. The five new presets extend the trace-led drawing style with orbital registration, moving light heads, scan engraving, segmented pulses and sequential component assembly. The controls let you compare behaviour and adjust tempo, displacement and mark colour.
+### Install
 
-## Production render
-
-The repository includes a deterministic video renderer in `render/`. Use `--mode new` for the five new trace variations, or `--mode all` for all nine presets.
-
-Master delivery preset: **1920×1080 · 30 fps · 6 seconds · 180 frames · H.264 MP4 · no audio**.
-
-Install the renderer and export all four directions:
+From the repository root:
 
 ```bash
-python -m pip install -r render/requirements.txt
+python -m pip install -r requirements.txt
 python -m playwright install chromium
+```
+
+The Python requirements install Playwright and `imageio-ffmpeg`. The latter provides an FFmpeg executable if a system FFmpeg is not already available.
+
+### Render the title master
+
+```bash
+python render/title_render.py --scene new-year-address-2027
+```
+
+Default output: `renders/titles/new-year-address-2027.mp4` plus a JSON metadata sidecar.
+
+Master format: **1920×1080 · 30 fps · 8 seconds · H.264 MP4 · no audio**.
+
+### Preview still
+
+```bash
+python render/title_render.py --scene new-year-address-2027 --preview-only
+```
+
+### Custom delivery
+
+```bash
+python render/title_render.py --scene new-year-address-2027 --width 3840 --height 2160 --fps 30 --duration 8
+```
+
+Scene configuration: `render/title_scenes.json`. See [render/TITLES.md](render/TITLES.md) for full instructions.
+
+## Existing logo-motion renderer
+
+```bash
+python render/render.py --mode new
+# or
 python render/render.py --mode all
 ```
 
-See [render/README.md](render/README.md) for individual modes and 4K / alternate-duration presets.
-
-## Original assets
-
-- `assets/logo/source/eli_lab-logo.svg` — supplied combined logo.
-- `assets/logo/parts/0.svg` through `5.svg` — six supplied component exports.
-- The renderer checks every component path against the combined source logo before it renders.
-- The preview embeds the same vector paths for crisp responsive display.
+Both render pipelines share the root requirements file. FFmpeg is resolved from the system PATH first, then from the `imageio-ffmpeg` package.

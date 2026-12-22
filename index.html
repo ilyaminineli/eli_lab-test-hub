@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b0d0c">
-<meta name="description" content="ELI_LAB motion identity — experimental logo animation study.">
-<title>ELI_LAB — Motion identity / 003</title>
+<meta name="description" content="ELI_LAB motion and title studio — experimental identity graphics and event title rendering.">
+<title>ELI_LAB — Motion & Title Studio</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap');
 :root{
@@ -115,6 +115,36 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
 @keyframes traceFill{0%{opacity:0}100%{opacity:1}}
 @media(max-width:560px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* 00 — event title studio */
+.title-studio{margin:22px 0 54px;border:1px solid var(--line);background:#0d100e;box-shadow:0 24px 70px #0004}
+.title-studio-head{display:flex;justify-content:space-between;align-items:flex-end;gap:26px;padding:21px 22px 18px;border-bottom:1px solid var(--line);background:#111613}
+.title-studio-head h2{font:500 clamp(25px,3.2vw,39px)/1 var(--display);letter-spacing:-.065em;margin:8px 0 7px}
+.title-studio-head h2 span{color:var(--acid)}
+.title-studio-head p{color:#9ba59d;font-size:10px;line-height:1.7;margin:0;max-width:540px}
+.title-studio-meta{font-size:9px;letter-spacing:.13em;color:var(--muted);white-space:nowrap}
+.title-monitor{position:relative;background:#090b0a;overflow:hidden;aspect-ratio:16/9;max-height:650px}
+.title-monitor canvas{display:block;width:100%;height:100%}
+.title-monitor-label{position:absolute;left:16px;top:14px;color:#728075;font-size:8px;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+.title-monitor-label.right{left:auto;right:16px;text-align:right}
+.title-monitor-label.bottom{top:auto;bottom:13px}
+.title-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#111613}
+.title-toolbar-left,.title-toolbar-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.title-status{font-size:8px;color:var(--muted);letter-spacing:.12em}
+.title-btn{border:1px solid #344039;background:#161d18;color:#dce4dc;padding:9px 12px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.title-btn:hover,.title-btn.primary{border-color:#83934e;background:#20291a;color:var(--acid)}
+.title-edit{display:grid;grid-template-columns:1.15fr 1.15fr .6fr 1fr;gap:12px;padding:17px 18px 18px}
+.title-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.title-field label{font-size:8px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.title-field input,.title-field select{width:100%;min-width:0;border:1px solid #303a33;background:#0b0f0c;color:var(--ink);padding:10px 11px;font:11px var(--mono);border-radius:0}
+.title-field input:focus,.title-field select:focus{outline:1px solid var(--acid);border-color:var(--acid)}
+.title-render-help{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 18px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.7}
+.title-render-help code{color:var(--acid);font-size:9px;white-space:normal}
+.title-render-help a{color:#dce4dc;text-decoration:none;border-bottom:1px solid #647267}
+.title-render-help a:hover{color:var(--acid)}
+@media(max-width:850px){.title-edit{grid-template-columns:1fr 1fr}.title-studio-head{align-items:flex-start;flex-direction:column}.title-studio-meta{white-space:normal}}
+@media(max-width:560px){.title-edit{grid-template-columns:1fr}.title-toolbar{align-items:flex-start;flex-direction:column}.title-monitor-label{font-size:7px}.title-render-help{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -127,6 +157,51 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
     <div><div class="kicker">ELI_LAB / EXPERIMENTAL PRODUCTION</div><h1>Motion as <span>material.</span></h1></div>
     <p class="intro-copy">A motion identity system built from the original six-part mark. The trace language now branches into <em>orbital etching, comet drawing, raster engraving, fragmented pulses</em> and sequential component choreography.</p>
   </section>
+
+  <section class="title-studio" id="title-studio" aria-label="Event title studio">
+    <div class="title-studio-head">
+      <div>
+        <div class="kicker">00 / ELI_LAB • EVENT GRAPHICS</div>
+        <h2>Title <span>Studio</span> / 2027</h2>
+        <p>Editable bilingual title composition and motion preview. Text is rendered live on the canvas; use the Python renderer below for the full-resolution MP4 master.</p>
+      </div>
+      <div class="title-studio-meta">TITLE 001 / NEW YEAR ADDRESS</div>
+    </div>
+    <div class="title-monitor">
+      <canvas id="titleCanvas" width="1920" height="1080" aria-label="Animated preview of Новогоднее Обращение / New Year Address 2027"></canvas>
+      <div class="title-monitor-label">OUTPUT MONITOR / 16:9</div>
+      <div class="title-monitor-label right">1920 × 1080 / PREVIEW</div>
+      <div class="title-monitor-label bottom">SIGNAL REVEAL / LIVE</div>
+      <div class="title-monitor-label right bottom">NY 2027 • 001</div>
+    </div>
+    <div class="title-toolbar">
+      <div class="title-toolbar-left">
+        <button class="title-btn primary" id="titlePlay">Ⅱ &nbsp; PAUSE</button>
+        <button class="title-btn" id="titleReplay">↻ &nbsp; RESTART</button>
+        <span class="title-status" id="titleStatus">PLAYING / 8 SEC LOOP</span>
+      </div>
+      <div class="title-toolbar-right">
+        <span class="title-status">MOTION</span>
+        <select id="titleMotion" aria-label="Title motion preset" style="border:1px solid #344039;background:#161d18;color:#dce4dc;padding:8px 10px;font:9px var(--mono);">
+          <option value="signal">SIGNAL REVEAL</option>
+          <option value="trace">TRACE DRAW</option>
+          <option value="raster">RASTER ETCH</option>
+          <option value="orbit">ORBITAL REGISTER</option>
+        </select>
+      </div>
+    </div>
+    <div class="title-edit">
+      <div class="title-field"><label for="titleRu">Russian title</label><input id="titleRu" type="text" value="Новогоднее Обращение" maxlength="64"></div>
+      <div class="title-field"><label for="titleEn">English title</label><input id="titleEn" type="text" value="New Year Address" maxlength="64"></div>
+      <div class="title-field"><label for="titleYear">Year</label><input id="titleYear" type="text" value="2027" maxlength="4" inputmode="numeric"></div>
+      <div class="title-field"><label for="titleEyebrow">Upper caption</label><input id="titleEyebrow" type="text" value="ОБРАЩЕНИЕ • 31 ДЕКАБРЯ" maxlength="64"></div>
+    </div>
+    <div class="title-render-help">
+      <div>MASTER EXPORT / 1920 × 1080 · 30 FPS · 8 SEC · H.264 MP4<br><code>python render/title_render.py --scene new-year-address-2027</code></div>
+      <div><a href="render/TITLES.md">RENDER DOCUMENTATION ↗</a> &nbsp; / &nbsp; <a href="render/requirements.txt">DEPENDENCIES ↗</a></div>
+    </div>
+  </section>
+
   <section class="studio" aria-label="Logo animation studio">
     <div class="stage-head"><span>01 / Output monitor</span><span class="right"><span id="monitorMode">VECTOR LOCK</span><span>16:9 / PREVIEW</span><span>00:00:00:00</span></span></div>
     <div class="stage" id="stage" data-mode="lock" data-palette="paper" aria-label="Animated ELI LAB logo">
@@ -312,5 +387,96 @@ button:focus-visible,input:focus-visible{outline:1px solid var(--acid);outline-o
   }
 })();
 </script>
+
+<script>
+(() => {
+  const canvas=document.getElementById('titleCanvas');
+  if(!canvas)return;
+  const c=canvas.getContext('2d',{alpha:false});
+  const W=canvas.width,H=canvas.height,DURATION=8;
+  const ru=document.getElementById('titleRu'),en=document.getElementById('titleEn');
+  const year=document.getElementById('titleYear'),eyebrow=document.getElementById('titleEyebrow');
+  const motion=document.getElementById('titleMotion'),play=document.getElementById('titlePlay');
+  const status=document.getElementById('titleStatus');
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+  const out=v=>1-Math.pow(1-clamp(v),3);
+  let started=performance.now(),paused=false,elapsed=0,raf=0;
+  function fit(text,maxSize,maxWidth,family='Space Grotesk'){
+    let size=maxSize;c.font='600 '+size+'px "'+family+'",Arial,sans-serif';
+    while(c.measureText(text).width>maxWidth&&size>26){size-=2;c.font='600 '+size+'px "'+family+'",Arial,sans-serif'}
+    return size;
+  }
+  function draw(sec){
+    c.fillStyle='#090b0a';c.fillRect(0,0,W,H);
+    const g=c.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,W*.75);
+    g.addColorStop(0,'#17201a');g.addColorStop(.58,'#101511');g.addColorStop(1,'#090b0a');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.save();c.strokeStyle='rgba(160,178,164,.055)';c.lineWidth=1;
+    for(let x=0;x<=W;x+=48){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke()}
+    for(let y=0;y<=H;y+=48){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke()}
+    c.restore();
+    const center=H*.5,enter=out((sec-.06)/.72),leave=1-smooth((sec-7.0)/.8),a=enter*leave,mode=motion.value;
+    // Fine registration frame
+    c.save();c.strokeStyle='rgba(160,178,164,.22)';
+    const m=82,L=24;
+    for(const [x,dx] of [[m,1],[W-m,-1]])for(const [y,dy] of [[m,1],[H-m,-1]]){
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+dx*L,y);c.moveTo(x,y);c.lineTo(x,y+dy*L);c.stroke();
+    }
+    c.restore();
+    // Orbital measurement arcs
+    if(mode==='orbit'){
+      c.save();c.translate(W*.5,H*.5);c.strokeStyle='rgba(214,243,106,.17)';c.lineWidth=1;
+      [300,360,420].forEach((r,i)=>{c.beginPath();c.arc(0,0,r,sec*(i%2?-.24:.2)+i,sec*(i%2?-.24:.2)+i+1.55);c.stroke()});
+      c.restore();
+    }
+    c.save();c.globalAlpha=.74*a;c.fillStyle='#d6f36a';c.textAlign='center';c.textBaseline='middle';
+    c.font='500 22px "DM Mono",monospace';c.fillText(eyebrow.value.toUpperCase(),W*.5,center-260);c.restore();
+    const russian=ru.value||' ';
+    const size=fit(russian,116,W*.79);
+    c.save();c.globalAlpha=a;c.font='600 '+size+'px "Space Grotesk",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    if(mode==='trace'){
+      c.save();c.globalAlpha=.68*a*(1-smooth((sec-1.9)/.35));c.strokeStyle='#d6f36a';c.lineWidth=2.5;
+      c.setLineDash([Math.max(0,c.measureText(russian).width*1.15)]);c.lineDashOffset=c.measureText(russian).width*1.15*(1-out((sec-.12)/1.35));
+      c.strokeText(russian,W*.5,center-92,W*.84);c.restore();
+    }
+    if(mode==='raster'){
+      const scan=smooth((sec-.1)/1.8);
+      c.save();c.beginPath();c.rect(0,center-180,W,360*scan);c.clip();c.fillStyle='#edf1eb';c.fillText(russian,W*.5,center-92,W*.84);c.restore();
+      if(scan<1){c.fillStyle='rgba(214,243,106,.8)';c.fillRect(W*.12,center-180+360*scan,W*.76,2)}
+    }else{
+      c.save();c.beginPath();c.rect(W*.08,center-166,W*.84,154*smooth((sec-.16)/1.15));c.clip();c.fillStyle='#edf1eb';c.fillText(russian,W*.5,center-92,W*.84);c.restore();
+    }
+    c.restore();
+    const enIn=smooth((sec-.55)/.72);
+    c.save();c.globalAlpha=.78*enIn*leave;c.fillStyle='#c7d0c8';c.textAlign='center';c.textBaseline='middle';c.font='400 42px "Space Grotesk",Arial,sans-serif';
+    c.fillText(en.value||' ',W*.5,center+36+(1-enIn)*25,W*.8);c.restore();
+    const line=smooth((sec-.45)/.9);
+    c.save();c.globalAlpha=a;c.fillStyle='#d6f36a';c.fillRect(W*.5-W*.28*line,center+112,W*.56*line,2);c.restore();
+    const yIn=out((sec-.92)/.72);
+    c.save();c.globalAlpha=yIn*leave;c.fillStyle='#d6f36a';c.font='500 102px "DM Mono",monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(year.value||'2027',W*.5,center+226+(1-yIn)*32);c.restore();
+    const pulse=.5+.5*Math.sin(sec*Math.PI*2);
+    c.save();c.globalAlpha=.5*a;c.fillStyle='#d6f36a';c.beginPath();c.arc(W*.5,H*.84,3+2*pulse,0,Math.PI*2);c.fill();c.restore();
+    c.save();c.globalAlpha=.37*a;c.fillStyle='#edf1eb';c.font='16px "DM Mono",monospace';c.textAlign='left';c.fillText('ELI_LAB / EVENT TITLE SYSTEM',W*.11,H*.925);c.textAlign='right';c.fillText('NY 2027 • 001',W*.89,H*.925);c.restore();
+  }
+  function tick(now){
+    if(!paused)elapsed=(now-started)/1000;
+    draw((elapsed%DURATION));
+    raf=requestAnimationFrame(tick);
+  }
+  function restart(){elapsed=0;started=performance.now();draw(0);status.textContent='PLAYING / 8 SEC LOOP';if(paused){paused=false;play.textContent='Ⅱ  PAUSE'} }
+  [ru,en,year,eyebrow].forEach(input=>input.addEventListener('input',()=>draw(elapsed%DURATION)));
+  motion.addEventListener('change',()=>draw(elapsed%DURATION));
+  play.addEventListener('click',()=>{
+    paused=!paused;
+    if(paused){play.textContent='▶  RESUME';status.textContent='PAUSED / HOLD'}
+    else{started=performance.now()-elapsed*1000;play.textContent='Ⅱ  PAUSE';status.textContent='PLAYING / 8 SEC LOOP'}
+  });
+  document.getElementById('titleReplay').addEventListener('click',restart);
+  document.fonts.ready.then(()=>draw(0));
+  raf=requestAnimationFrame(tick);
+})();
+</script>
+
 </body>
 </html>
