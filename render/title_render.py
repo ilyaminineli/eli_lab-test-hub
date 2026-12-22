@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
+from svg_presets import SVG_MOTION_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILTIN_SVG = ROOT / "assets" / "logo" / "source" / "eli_lab-logo.svg"
@@ -70,11 +71,6 @@ SCENES = {
         "fps": 30
     }
 }
-
-SVG_MOTION_PRESETS = (
-    "lock", "trace", "phase", "drift", "orbit",
-    "comet", "raster", "fragment", "cascade"
-)
 
 BLOCKED_TAGS = {
     "script", "foreignobject", "iframe", "object", "embed",

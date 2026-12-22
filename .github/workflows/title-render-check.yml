@@ -2,7 +2,11 @@ name: Title render master
 on:
   push:
     paths:
+      - "index.html"
+      - "assets/logo/source/eli_lab-logo.svg"
       - "render/title_render.py"
+      - "render/svg_presets.py"
+      - "render/check_title_studio.py"
       - "render/title_scenes.json"
       - "render/requirements.txt"
       - ".github/workflows/title-render-check.yml"
@@ -15,25 +19,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install FFmpeg verification tools
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Japanese font and FFmpeg tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
       - name: Install renderer dependencies
         run: |
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Render title master
+      - name: Validate Title Studio page
+        run: python render/check_title_studio.py
+      - name: Render title-only 16:9 master
         run: python render/title_render.py --scene new-year-address-2027
-      - name: Verify MP4 delivery
+      - name: Render 4:3 title with ELI_LAB SVG layer
+        run: python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette cobalt --svg eli_lab --svg-motion orbit --output renders/titles/4x3-svg
+      - name: Verify title-only delivery
         run: |
           ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json renders/titles/new-year-address-2027.mp4
           frames=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 renders/titles/new-year-address-2027.mp4)
           test "$frames" = "240"
-      - name: Upload rendered master
+          dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 renders/titles/new-year-address-2027.mp4)
+          test "$dimensions" = "1920x1080"
+      - name: Verify 4:3 SVG delivery
+        run: |
+          file=renders/titles/4x3-svg/new-year-address-2027-4x3-cobalt-eli-lab.mp4
+          ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_read_frames -show_entries format=duration -of json "$file"
+          frames=$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "$file")
+          test "$frames" = "240"
+          dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$file")
+          test "$dimensions" = "1440x1080"
+      - name: Upload rendered title masters
         uses: actions/upload-artifact@v4
         with:
-          name: new-year-address-2027-master
-          path: |
-            renders/titles/new-year-address-2027.mp4
-            renders/titles/new-year-address-2027-spec.json
+          name: title-studio-rendered-masters
+          path: renders/titles/
           if-no-files-found: error
           retention-days: 30

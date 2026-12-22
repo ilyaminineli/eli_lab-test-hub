@@ -1,55 +1,69 @@
-# ELI_LAB — Motion & Title Studio
+# ELI_LAB — Title Studio
 
-The homepage now contains two connected work areas:
+One title composition workspace for typography, date metadata and SVG artwork.
+The former ELI_LAB logo renderer's nine motion presets are available as the SVG layer's animation system.
 
-- **Title Studio** — interactive editable preview for event title cards.
-- **Logo Motion Study** — the original nine ELI_LAB mark animation directions.
+## Title scene
 
-## Title renderer
+First scene: **Новогоднее Обращение / New Year Address — 2027**.
+Upper caption: **令和8年12月31日** (Reiwa 8 / 31 December 2026).
+The main title year remains Gregorian 2027.
 
-The first title scene is **Новогоднее Обращение / New Year Address — 2027**.
+## Homepage controls
 
-### Install
+- Russian and English title text, title year and Reiwa date.
+- 16:9 (1920×1080) and 4:3 (1440×1080) composition.
+- Six palettes: Signal, Paper, Oxide, Monochrome, Cobalt and Amber.
+- Four title-text reveals.
+- SVG layer: none, built-in ELI_LAB logo, or custom SVG upload.
+- Nine SVG motion presets: Vector Lock, Trace Reveal, Phase Shift, Signal Drift, Orbit Trace, Comet Trace, Raster Etch, Fragment Pulse and Cascade Trace.
+- SVG scale control.
 
-From the repository root:
+Uploaded SVGs are checked and stripped of scripts, event handlers and external references before preview. Keep the original SVG locally to pass it to the command-line renderer.
 
-```bash
+## Install
+
+From repository root:
+
+~~~bash
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-```
+~~~
 
-The Python requirements install Playwright and `imageio-ffmpeg`. The latter provides an FFmpeg executable if a system FFmpeg is not already available.
+## Render title only
 
-### Render the title master
-
-```bash
+~~~bash
 python render/title_render.py --scene new-year-address-2027
-```
+~~~
 
-Default output: `renders/titles/new-year-address-2027.mp4` plus a JSON metadata sidecar.
+## Render with built-in logo or custom SVG
 
-Master format: **1920×1080 · 30 fps · 8 seconds · H.264 MP4 · no audio**.
+~~~bash
+python render/title_render.py --scene new-year-address-2027 --svg eli_lab --svg-motion trace
+python render/title_render.py --scene new-year-address-2027 --svg ./your-artwork.svg --svg-motion comet
+~~~
 
-### Preview still
+## Aspect and palette variants
 
-```bash
-python render/title_render.py --scene new-year-address-2027 --preview-only
-```
+~~~bash
+python render/title_render.py --scene new-year-address-2027 --aspect 16:9 --palette signal
+python render/title_render.py --scene new-year-address-2027 --aspect 4:3 --palette oxide --svg eli_lab --svg-motion orbit
+~~~
 
-### Custom delivery
+Palettes: signal, paper, oxide, mono, cobalt, amber.
+SVG motions: lock, trace, phase, drift, orbit, comet, raster, fragment, cascade.
 
-```bash
-python render/title_render.py --scene new-year-address-2027 --width 3840 --height 2160 --fps 30 --duration 8
-```
+The renderer writes an H.264 MP4 and JSON delivery sidecar under renders/titles.
+The encoded frame count is padded to exactly match duration and FPS.
+See render/TITLES.md for delivery details.
 
-Scene configuration: `render/title_scenes.json`. See [render/TITLES.md](render/TITLES.md) for full instructions.
+## Original logo renderer
 
-## Existing logo-motion renderer
+The standalone logo-motion command remains available:
 
-```bash
+~~~bash
 python render/render.py --mode new
-# or
 python render/render.py --mode all
-```
+~~~
 
-Both render pipelines share the root requirements file. FFmpeg is resolved from the system PATH first, then from the `imageio-ffmpeg` package.
+It imports the same SVG motion preset registry as Title Studio.
