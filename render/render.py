@@ -5,6 +5,7 @@ import argparse, base64, json, shutil, subprocess, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
+from svg_presets import SVG_MOTION_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "assets" / "logo" / "parts"
@@ -204,7 +205,7 @@ def render_one(page, mode, output, width, height, fps, duration):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode",choices=["all","new",*NAMES],default="new")
+    p.add_argument("--mode",choices=["all","new",*SVG_MOTION_PRESETS],default="new")
     p.add_argument("--output",type=Path,default=ROOT/"renders")
     p.add_argument("--width",type=int,default=1920);p.add_argument("--height",type=int,default=1080)
     p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=6.0)

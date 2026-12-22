@@ -6,16 +6,15 @@
       "title_ru": "Новогоднее Обращение",
       "title_en": "New Year Address",
       "year": "2027",
-      "duration_seconds": 8,
+      "date": "令和8年12月31日",
+      "date_iso": "2026-12-31",
+      "aspect": "16:9",
+      "palette": "signal",
+      "duration": 8,
       "fps": 30,
-      "width": 1920,
-      "height": 1080,
       "motion": "signal-reveal",
-      "palette": {
-        "background": "#090b0a",
-        "paper": "#edf1eb",
-        "signal": "#d6f36a"
-      }
+      "svg_source": "optional",
+      "svg_motion": "lock"
     }
   }
 }
