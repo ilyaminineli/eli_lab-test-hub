@@ -79,11 +79,11 @@ def font_paths(custom: str|None,bold: bool):
     win=Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"
     if bold:
         files=[win/"consolab.ttf",win/"arialbd.ttf",Path("/System/Library/Fonts/Menlo.ttc"),
-               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"),
+               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"),Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc"),win/"YuGothB.ttc",win/"msgothic.ttc",
                Path("/usr/share/fonts/truetype/liberation2/LiberationMono-Bold.ttf")]
     else:
         files=[win/"consola.ttf",win/"lucon.ttf",win/"arial.ttf",Path("/System/Library/Fonts/Menlo.ttc"),
-               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
+               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),Path("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc"),win/"YuGothM.ttc",win/"msgothic.ttc",
                Path("/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf")]
     return [str(p) for p in files]
 
@@ -185,7 +185,18 @@ def split_flap(d,w,h,text,palette,custom):
         x+=cw+gap
 
 
-def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target):
+def draw_progress(image,remaining,total,preset,palette):
+    d=ImageDraw.Draw(image); w,h=image.size
+    progress=max(0.0,min(1.0,(total-remaining)/max(1,total)))
+    x,right=int(w*.11),int(w*.89); y=int(h*(.89 if preset["layout"]=="jihanki" else .68)); thick=max(4,int(h*.004))
+    track=rgba(palette["register"],palette["background"])
+    d.rectangle((x,y,right,y+thick),fill=track)
+    d.rectangle((x,y,max(x+1,x+int((right-x)*progress)),y+thick),fill=palette["accent"])
+    f=font(max(12,int(h*.009)),custom)
+    d.text((right,y-int(h*.012)),f"{round(progress*100):03d}%",font=f,fill=palette["paper"],anchor="rb")
+
+
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
@@ -210,10 +221,12 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     if preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if show_target and target_label:
-        label(d,"TARGET / "+target_label.upper(),w,int(h*.80),tiny,palette["secondary"],
-              "left" if preset["layout"]=="archive" else "center")
+        target_font=fit_font(d,target_label,int(h*.026),int(w*.78),custom,bold=False)
+        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*.80)),target_label,
+               font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
+        label(d,"JIHANKI / 年越しサービス",w,int(h*.165),tiny,palette["accent"])
         d.rounded_rectangle((int(w*.80),int(h*.73),int(w*.875),int(h*.755)),
             radius=max(3,int(h*.006)),fill="#050505",outline=palette["accent"],width=2)
         label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.84),tiny,palette["secondary"])
@@ -221,6 +234,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
             fill=rgba(palette["register"],palette["background"]),width=2)
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
+    draw_progress(image,remaining,countdown_total if countdown_total is not None else max(1,remaining),preset,palette)
     return image
 
 
@@ -262,7 +276,7 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     if a.preview_only:
         for suffix,value in (("start",seconds),("middle",seconds//2),("zero",0)):
-            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target)
+            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds)
             path=a.output/f"{stem}-{suffix}.png"; img.save(path,optimize=True); print(path)
         return
     ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
@@ -271,10 +285,10 @@ def main():
         folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
         for value in range(seconds,0,-1):
             image_path=folder/f"frame-{value:06d}.png"
-            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target).save(image_path,optimize=True)
+            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds).save(image_path,optimize=True)
             entries.append((image_path,1))
         zero=folder/"frame-zero.png"
-        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target).save(zero,optimize=True)
+        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds).save(zero,optimize=True)
         entries.append((zero,hold))
         with concat.open("w",encoding="utf-8") as stream:
             for image_path,duration in entries:
