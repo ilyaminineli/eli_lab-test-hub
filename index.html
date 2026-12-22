@@ -3415,7 +3415,7 @@
           return size;
         }
         function drawAnalog(remaining,total,preset,p){
-          const cx=width*.5,cy=height*.485,r=Math.min(height*.205,width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
+          const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
           const sec=remaining%60,mins=Math.floor(remaining/60)%60,hours=Math.floor(remaining/3600)%12;
           c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
           c.strokeStyle=p.accent;c.lineWidth=Math.max(5,height*.006);c.lineCap="round";c.shadowColor=p.accent;c.shadowBlur=height*.018;
@@ -3485,7 +3485,7 @@
             c.save();c.fillStyle=p.paper;c.globalAlpha=.96;
             c.font="600 "+Math.max(26,height*.039)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
             c.textAlign=preset.layout==="archive"?"left":"center";c.textBaseline="middle";
-            c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*(preset.display==="analog"?.82:.80),width*.82);c.restore();
+            c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*(preset.display==="analog"?(preset.layout==="jihanki"?.76:.82):.80),width*.82);c.restore();
           }
           if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
