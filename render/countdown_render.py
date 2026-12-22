@@ -130,7 +130,7 @@ def layout_frame(image,preset,palette):
     x,y,right,bottom=int(w*.055),int(h*.06),int(w*.945),int(h*.94)
     col=rgba(palette["register"],palette["background"])
     d.rectangle((x,y,right,bottom),outline=col,width=2)
-    if preset["layout"]=="terminal":
+    if preset["layout"] in {"terminal","jihanki"}:
         d.line((x,int(h*.165),right,int(h*.165)),fill=col,width=2)
         d.line((x,int(h*.835),right,int(h*.835)),fill=col,width=2)
     else: d.line((x,int(h*.20),right,int(h*.20)),fill=col,width=2)
@@ -185,27 +185,21 @@ def split_flap(d,w,h,text,palette,custom):
         x+=cw+gap
 
 
-def draw_palette_mark(image: Image.Image,palette: dict) -> Image.Image:
-    colors=palette.get("flag_colors")
-    if not isinstance(colors,list) or len(colors)!=4:
-        return image
-    draw=ImageDraw.Draw(image)
-    width,height=image.size
-    x,y=round(width*.055),round(height*.91)
-    mark_width,mark_height=round(width*.11),max(8,round(height*.014))
-    for index,color in enumerate(colors):
-        top=round(index*mark_height/len(colors))
-        bottom=round((index+1)*mark_height/len(colors))
-        draw.rectangle((x,y+top,x+mark_width-1,y+bottom-1),fill=color)
-    return image
-
-
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
     title=(label_text or "COUNTDOWN").strip().upper()
-    if preset["layout"]=="terminal":
+    if preset["layout"]=="jihanki":
+        d.rounded_rectangle((int(w*.075),int(h*.075),int(w*.925),int(h*.925)),
+            radius=max(12,int(min(w,h)*.018)),fill=blend(palette["background"],palette["glow"],.18),
+            outline=rgba(palette["register"],palette["background"]),width=max(2,int(w*.0012)))
+        d.rounded_rectangle((int(w*.105),int(h*.12),int(w*.895),int(h*.245)),
+            radius=max(8,int(h*.012)),fill="#080808",
+            outline=rgba(palette["register"],palette["background"]),width=2)
+        label(d,"JIHANKI / YEAR-END SERVICE",w,int(h*.165),tiny,palette["accent"])
+        label(d,title,w,int(h*.31),small,palette["paper"])
+    elif preset["layout"]=="terminal":
         label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
         label(d,title,w,int(h*.22),small,palette["accent"],"left")
     elif preset["layout"]=="archive":
@@ -219,9 +213,15 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,"TARGET / "+target_label.upper(),w,int(h*.80),tiny,palette["secondary"],
               "left" if preset["layout"]=="archive" else "center")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
+    if preset["layout"]=="jihanki":
+        d.rounded_rectangle((int(w*.80),int(h*.73),int(w*.875),int(h*.755)),
+            radius=max(3,int(h*.006)),fill="#050505",outline=palette["accent"],width=2)
+        label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.84),tiny,palette["secondary"])
+        d.line((int(w*.34),int(h*.89),int(w*.66),int(h*.89)),
+            fill=rgba(palette["register"],palette["background"]),width=2)
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
-    return draw_palette_mark(image,palette)
+    return image
 
 
 def main():
