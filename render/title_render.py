@@ -154,7 +154,7 @@ def main():
     webm=a.output/("."+a.scene+".webm");webm.write_bytes(__import__("base64").b64decode(result["base64"]))
     target=a.output/(a.scene+".mp4")
     subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error","-i",str(webm),"-an",
-      "-vf",f"fps={a.fps},format=yuv420p","-frames:v",str(round(a.fps*duration)),
+      "-vf",f"fps={a.fps},tpad=stop_mode=clone:stop_duration={1/a.fps},format=yuv420p","-frames:v",str(round(a.fps*duration)),
       "-c:v","libx264","-preset","medium","-crf","17","-profile:v","high","-movflags","+faststart",str(target)],check=True)
     webm.unlink(missing_ok=True)
     spec={"scene":a.scene,"title_ru":scene["title_ru"],"title_en":scene["title_en"],"year":scene["year"],
