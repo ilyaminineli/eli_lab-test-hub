@@ -1,0 +1,16 @@
+{
+  "project": "ELI_LAB Modular Motion Studio",
+  "scenes": {
+    "new-year-2027": {
+      "label": "NEW YEAR 2027",
+      "target_utc": null,
+      "target_label": "01 JAN 2027 / 00:00 LOCAL",
+      "countdown_seconds": 600,
+      "hold_seconds": 5,
+      "display_format": "auto",
+      "preset": "signal-digital",
+      "aspect": "16:9",
+      "fps": 30
+    }
+  }
+}

@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Unit checks for countdown arithmetic, target timezone and preset registry."""
+from countdown_render import ASPECTS, PRESETS, SCENES, format_countdown, parse_target_utc, remaining_at_frame
+
+
+def main():
+    assert format_countdown(0)=="00:00"
+    assert format_countdown(600)=="10:00"
+    assert format_countdown(3600)=="01:00:00"
+    assert format_countdown(90061)=="01:01:01:01"
+    assert format_countdown(125,"hhmmss")=="00:02:05"
+    assert remaining_at_frame(0,30,600)==600
+    assert remaining_at_frame(29,30,600)==600
+    assert remaining_at_frame(30,30,600)==599
+    assert remaining_at_frame(18000,30,600)==0
+    assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
+    try: parse_target_utc("2027-01-01T00:00:00")
+    except ValueError: pass
+    else: raise AssertionError("Timezone-naive targets must be rejected.")
+    assert set(PRESETS)=={"signal-digital","jihanki-terminal","split-flap","archive-timecode"}
+    assert SCENES["new-year-2027"]["countdown_seconds"]==600
+    assert ASPECTS["9:16"]==(1080,1920)
+    print("countdown time math, timezone parsing and presets: OK")
+
+
+if __name__=="__main__":
+    main()

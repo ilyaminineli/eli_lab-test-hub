@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "presets": {
+    "signal-digital": {
+      "label": "Signal / Digital",
+      "layout": "center",
+      "display": "digital",
+      "screen_profile": "clean",
+      "palette": "signal",
+      "display_format": "auto"
+    },
+    "jihanki-terminal": {
+      "label": "JIHANKI CRT / Terminal",
+      "layout": "terminal",
+      "display": "terminal",
+      "screen_profile": "crt",
+      "palette": "amber",
+      "display_format": "hhmmss"
+    },
+    "split-flap": {
+      "label": "Split-Flap / Mechanical",
+      "layout": "center",
+      "display": "flap",
+      "screen_profile": "clean",
+      "palette": "paper",
+      "display_format": "mmss"
+    },
+    "archive-timecode": {
+      "label": "Archive / Timecode",
+      "layout": "archive",
+      "display": "archive",
+      "screen_profile": "crt",
+      "palette": "mono",
+      "display_format": "ddhhmmss"
+    }
+  }
+}

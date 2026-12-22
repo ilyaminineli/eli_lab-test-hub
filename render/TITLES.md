@@ -38,3 +38,14 @@ python render/title_render.py --scene new-year-address-2027 --svg none
 ## Countdown boundary
 
 Countdown is not a title preset. It will have its own scene schema and renderer for target timestamps, local/fixed time source, pre-roll, timecode, duration, digit typography and loop policy. It can then reuse palettes, CRT display finishing and the export/encoding layer. The Countdown subsection in the UI is a scaffold only; the countdown renderer is not implemented yet.
+
+
+## Countdown module
+
+Countdown has its own scene and preset registry (`render/countdown_presets.json`) and shares the palette module (`render/studio_themes.py`). The first frame displays the configured lead-in; zero lands on a fixed second boundary and is held for the selected duration. An optional timezone-aware target timestamp is the intended zero instant; the lead-in determines the render start. The encoded clip is deterministic and independent of rendering speed or playback-clock drift.
+
+```bash
+python render/countdown_render.py --scene new-year-2027
+python render/countdown_render.py --scene new-year-2027 --preset jihanki-terminal
+python render/countdown_render.py --scene new-year-2027 --preset split-flap --aspect 9:16 --countdown-seconds 60
+```

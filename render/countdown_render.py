@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Deterministic ELI_LAB countdown renderer for New Year and YouTube countdowns."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import imageio_ffmpeg
+from PIL import Image, ImageDraw, ImageFont
+
+from studio_themes import PALETTES
+
+ROOT=Path(__file__).resolve().parents[1]
+PRESETS=json.loads((ROOT/"render"/"countdown_presets.json").read_text(encoding="utf-8"))["presets"]
+SCENES=json.loads((ROOT/"render"/"countdown_scenes.json").read_text(encoding="utf-8"))["scenes"]
+ASPECTS={"16:9":(1920,1080),"4:3":(1440,1080),"9:16":(1080,1920)}
+FORMATS=("auto","mmss","hhmmss","ddhhmmss")
+
+
+def format_countdown(seconds: int, mode: str="auto") -> str:
+    value=max(0,int(seconds))
+    if mode=="auto":
+        mode="ddhhmmss" if value>=86400 else "hhmmss" if value>=3600 else "mmss"
+    if mode=="mmss":
+        return f"{value//60:02d}:{value%60:02d}"
+    if mode=="hhmmss":
+        h,rem=divmod(value,3600); m,s=divmod(rem,60)
+        return f"{h:02d}:{m:02d}:{s:02d}"
+    if mode=="ddhhmmss":
+        d,rem=divmod(value,86400); h,rem=divmod(rem,3600); m,s=divmod(rem,60)
+        return f"{d:02d}:{h:02d}:{m:02d}:{s:02d}"
+    raise ValueError(f"Unsupported display format: {mode}")
+
+
+def remaining_at_frame(frame: int, fps: int, countdown_seconds: int) -> int:
+    if fps<1 or countdown_seconds<1: raise ValueError("FPS and duration must be positive.")
+    return max(0,countdown_seconds-max(0,frame)//fps)
+
+
+def parse_target_utc(value: str|None):
+    if not value: return None
+    try: dt=datetime.fromisoformat(value.strip().replace("Z","+00:00"))
+    except ValueError as exc: raise ValueError("Target must be ISO-8601 with Z or an explicit offset.") from exc
+    if dt.tzinfo is None: raise ValueError("Target datetime must include a timezone offset or Z.")
+    return dt.astimezone(timezone.utc)
+
+
+def slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+","-",value.lower()).strip("-")[:48] or "countdown"
+
+
+def blend(a: str,b: str,t: float):
+    ca=tuple(int(a.lstrip("#")[i:i+2],16) for i in (0,2,4))
+    cb=tuple(int(b.lstrip("#")[i:i+2],16) for i in (0,2,4))
+    t=max(0.0,min(1.0,t))
+    return tuple(round(ca[i]*(1-t)+cb[i]*t) for i in range(3))
+
+
+def rgba(value: str,base: str):
+    m=re.search(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,?\s*([\d.]*)",value)
+    if not m: return tuple(int(base.lstrip("#")[i:i+2],16) for i in (0,2,4))
+    color="#"+"".join(f"{int(m.group(i)):02x}" for i in (1,2,3))
+    return blend(base,color,float(m.group(4) or 1))
+
+
+def font_paths(custom: str|None,bold: bool):
+    if custom: return [custom]
+    win=Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"
+    if bold:
+        files=[win/"consolab.ttf",win/"arialbd.ttf",Path("/System/Library/Fonts/Menlo.ttc"),
+               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"),
+               Path("/usr/share/fonts/truetype/liberation2/LiberationMono-Bold.ttf")]
+    else:
+        files=[win/"consola.ttf",win/"lucon.ttf",win/"arial.ttf",Path("/System/Library/Fonts/Menlo.ttc"),
+               Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
+               Path("/usr/share/fonts/truetype/liberation2/LiberationMono-Regular.ttf")]
+    return [str(p) for p in files]
+
+
+def font(size: int,custom: str|None=None,bold: bool=False):
+    for path in font_paths(custom,bold):
+        try: return ImageFont.truetype(path,max(10,int(size)))
+        except OSError: pass
+    raise RuntimeError("No monospaced font found. Install DejaVu Sans Mono or pass --font PATH.")
+
+
+def fit_font(draw,text,size,max_width,custom,bold=True):
+    current=max(16,int(size))
+    while current>16:
+        f=font(current,custom,bold)
+        if draw.textbbox((0,0),text,font=f)[2]<=max_width: return f
+        current-=4
+    return font(16,custom,bold)
+
+
+def background(width,height,palette):
+    image=Image.new("RGB",(width,height),palette["background"])
+    d=ImageDraw.Draw(image); cx,cy=width//2,height//2; rx,ry=int(width*.72),int(height*.82)
+    for i in range(72,0,-1):
+        t=i/72
+        d.ellipse((cx-int(rx*t),cy-int(ry*t),cx+int(rx*t),cy+int(ry*t)),
+                  fill=blend(palette["background"],palette["glow"],1-t))
+    grid=rgba(palette["grid"],palette["background"])
+    reg=rgba(palette["register"],palette["background"])
+    step=max(48,width//40)
+    for x in range(0,width+1,step): d.line((x,0,x,height),fill=grid)
+    for y in range(0,height+1,step): d.line((0,y,width,y),fill=grid)
+    margin,tick=int(min(width,height)*.065),int(min(width,height)*.018)
+    for x,dx in ((margin,1),(width-margin,-1)):
+        for y,dy in ((margin,1),(height-margin,-1)):
+            d.line((x,y,x+dx*tick,y),fill=reg,width=2)
+            d.line((x,y,x,y+dy*tick),fill=reg,width=2)
+    return image
+
+
+def layout_frame(image,preset,palette):
+    if preset["layout"]=="center": return
+    d=ImageDraw.Draw(image); w,h=image.size
+    x,y,right,bottom=int(w*.055),int(h*.06),int(w*.945),int(h*.94)
+    col=rgba(palette["register"],palette["background"])
+    d.rectangle((x,y,right,bottom),outline=col,width=2)
+    if preset["layout"]=="terminal":
+        d.line((x,int(h*.165),right,int(h*.165)),fill=col,width=2)
+        d.line((x,int(h*.835),right,int(h*.835)),fill=col,width=2)
+    else: d.line((x,int(h*.20),right,int(h*.20)),fill=col,width=2)
+
+
+def crt_finish(image):
+    w,h=image.size
+    overlay=Image.new("RGBA",image.size,(0,0,0,0)); d=ImageDraw.Draw(overlay)
+    for y in range(0,h,4): d.line((0,y,w,y),fill=(0,0,0,38))
+    d.polygon(((int(w*.07),0),(int(w*.36),0),(int(w*.80),h),(int(w*.60),h)),fill=(255,255,255,8))
+    return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
+
+
+def label(d,text,w,y,f,color,align="center"):
+    if not text: return
+    x=w//2 if align=="center" else int(w*.11) if align=="left" else int(w*.89)
+    anchor="mm" if align=="center" else "lm" if align=="left" else "rm"
+    d.text((x,y),text,font=f,fill=color,anchor=anchor)
+
+
+def digital(d,w,h,text,palette,custom,layout):
+    size,x,anchor=(int(h*.17),int(w*.11),"lm") if layout=="terminal" else (
+        int(h*.155),int(w*.11),"lm") if layout=="archive" else (int(min(h*.205,w*.105)),w//2,"mm")
+    f=fit_font(d,text,size,int(w*.78),custom)
+    d.text((x,int(h*.49),),text,font=f,fill=palette["paper"],anchor=anchor,
+           stroke_width=1,stroke_fill=palette["background"])
+    reg=rgba(palette["register"],palette["background"])
+    d.line((int(w*.12),int(h*.64),int(w*.88),int(h*.64)),fill=reg,width=2)
+    d.line((int(w*.12),int(h*.64),int(w*.34),int(h*.64)),fill=palette["accent"],width=3)
+
+
+def split_flap(d,w,h,text,palette,custom):
+    sep_count=text.count(":"); digit_count=len(text)-sep_count
+    cw=min(int(h*.118),int(w*.105)); ch=int(h*.205); colon=int(cw*.46); gap=max(4,int(cw*.055))
+    total=digit_count*cw+sep_count*colon+(len(text)-1)*gap
+    scale=min(1,w*.82/max(1,total)); cw,ch=int(cw*scale),int(ch*scale)
+    colon,gap=int(colon*scale),max(2,int(gap*scale))
+    total=digit_count*cw+sep_count*colon+(len(text)-1)*gap
+    x=(w-total)//2; y=int(h*.39-ch/2)
+    f=fit_font(d,"8",int(ch*.7),int(cw*.82),custom)
+    base=blend(palette["background"],palette["glow"],.68)
+    for char in text:
+        if char==":":
+            d.text((x+colon//2,y+ch//2),":",font=f,fill=palette["accent"],anchor="mm")
+            x+=colon+gap; continue
+        d.rounded_rectangle((x+4,y+6,x+cw+4,y+ch+6),radius=max(4,int(cw*.035)),fill=(0,0,0))
+        d.rounded_rectangle((x,y,x+cw,y+ch),radius=max(4,int(cw*.035)),fill=base,
+                            outline=rgba(palette["register"],palette["background"]),width=2)
+        d.rectangle((x+2,y+2,x+cw-2,y+ch//2-2),fill=blend(base,palette["paper"],.045))
+        d.line((x+2,y+ch//2,x+cw-2,y+ch//2),fill=palette["background"],width=max(3,int(ch*.025)))
+        d.text((x+cw//2,y+ch//2),char,font=f,fill=palette["paper"],anchor="mm")
+        x+=cw+gap
+
+
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target):
+    image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
+    small=font(max(12,int(min(w,h)*.012)),custom)
+    tiny=font(max(10,int(min(w,h)*.009)),custom)
+    title=(label_text or "COUNTDOWN").strip().upper()
+    if preset["layout"]=="terminal":
+        label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
+        label(d,title,w,int(h*.22),small,palette["accent"],"left")
+    elif preset["layout"]=="archive":
+        label(d,"TEMPORAL ARCHIVE / COUNTDOWN",w,int(h*.135),tiny,palette["secondary"],"left")
+        label(d,title,w,int(h*.26),small,palette["paper"],"left")
+    else: label(d,title,w,int(h*.22),small,palette["secondary"])
+    text=format_countdown(remaining,fmt)
+    if preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
+    else: digital(d,w,h,text,palette,custom,preset["layout"])
+    if show_target and target_label:
+        label(d,"TARGET / "+target_label.upper(),w,int(h*.80),tiny,palette["secondary"],
+              "left" if preset["layout"]=="archive" else "center")
+    if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
+    if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
+    if preset["screen_profile"]=="crt": image=crt_finish(image)
+    return image
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--scene",choices=tuple(SCENES),default="new-year-2027")
+    p.add_argument("--preset",choices=tuple(PRESETS),default=None)
+    p.add_argument("--label",default=None)
+    p.add_argument("--target-utc",default=None)
+    p.add_argument("--target-label",default=None)
+    p.add_argument("--countdown-seconds",type=int,default=None)
+    p.add_argument("--hold-seconds",type=int,default=None)
+    p.add_argument("--format",dest="display_format",choices=FORMATS,default=None)
+    p.add_argument("--aspect",choices=tuple(ASPECTS),default=None)
+    p.add_argument("--palette",choices=tuple(PALETTES),default=None)
+    p.add_argument("--fps",type=int,choices=(24,25,30,50,60),default=None)
+    p.add_argument("--width",type=int,default=None); p.add_argument("--height",type=int,default=None)
+    p.add_argument("--font",default=None); p.add_argument("--hide-target",action="store_true")
+    p.add_argument("--output",type=Path,default=ROOT/"renders"/"countdowns")
+    p.add_argument("--preview-only",action="store_true")
+    a=p.parse_args()
+    base=SCENES[a.scene]; preset_name=a.preset or base["preset"]; preset=PRESETS[preset_name]
+    palette_name=a.palette or preset["palette"]; palette=PALETTES[palette_name]
+    seconds=a.countdown_seconds if a.countdown_seconds is not None else base["countdown_seconds"]
+    hold=a.hold_seconds if a.hold_seconds is not None else base["hold_seconds"]
+    if not 1<=seconds<=86400: raise ValueError("Countdown duration must be 1 second to 24 hours.")
+    if not 1<=hold<=120: raise ValueError("Zero hold must be 1 to 120 seconds.")
+    fps=a.fps if a.fps is not None else base["fps"]
+    aspect=a.aspect or base["aspect"]; w,h=ASPECTS[aspect]
+    w=a.width if a.width is not None else w; h=a.height if a.height is not None else h
+    if w<640 or h<360 or w%2 or h%2: raise ValueError("Dimensions must be even and at least 640x360.")
+    custom=a.font; font(max(16,int(min(w,h)*.02)),custom)
+    target=parse_target_utc(a.target_utc or base.get("target_utc"))
+    title=(a.label if a.label is not None else base["label"]).strip() or "COUNTDOWN"
+    target_text=a.target_label if a.target_label is not None else base.get("target_label")
+    fmt=a.display_format or preset["display_format"]
+    total=seconds+hold; frames=total*fps
+    stem=f"{slug(a.scene)}-{seconds}s-{preset_name}-{palette_name}"
+    a.output.mkdir(parents=True,exist_ok=True)
+    if a.preview_only:
+        for suffix,value in (("start",seconds),("middle",seconds//2),("zero",0)):
+            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target)
+            path=a.output/f"{stem}-{suffix}.png"; img.save(path,optimize=True); print(path)
+        return
+    ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+    out=a.output/f"{stem}.mp4"; spec_path=a.output/f"{stem}-spec.json"
+    with tempfile.TemporaryDirectory(prefix=".countdown-frames-",dir=a.output) as tmp:
+        folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
+        for value in range(seconds,0,-1):
+            image_path=folder/f"frame-{value:06d}.png"
+            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target).save(image_path,optimize=True)
+            entries.append((image_path,1))
+        zero=folder/"frame-zero.png"
+        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target).save(zero,optimize=True)
+        entries.append((zero,hold))
+        with concat.open("w",encoding="utf-8") as stream:
+            for image_path,duration in entries:
+                path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
+                stream.write(f"file '{path}'\nduration {duration}\n")
+            path=str(zero.resolve()).replace("\\","/").replace("'","'\\''")
+            stream.write(f"file '{path}'\n")
+        subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
+            "-f","concat","-safe","0","-i",str(concat),
+            "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
+            "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
+            "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
+    start=target-timedelta(seconds=seconds) if target else None
+    spec={"scene":a.scene,"label":title,"target_utc":target.isoformat().replace("+00:00","Z") if target else None,
+          "target_label":target_text,"countdown_seconds":seconds,"zero_hold_seconds":hold,
+          "clip_duration_seconds":total,"render_start_utc":start.isoformat().replace("+00:00","Z") if start else None,
+          "countdown_mode":"deterministic-fixed-sequence","display_format":fmt,"preset":preset_name,
+          "display":preset["display"],"layout":preset["layout"],"screen_profile":preset["screen_profile"],
+          "aspect":aspect,"palette":palette_name,"width":w,"height":h,"fps":fps,"frames":frames,
+          "codec":"H.264 / yuv420p","audio":"none","file":out.name}
+    spec_path.write_text(json.dumps(spec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"Rendered {out} ({frames} frames / {total}s)")
+
+
+if __name__=="__main__":
+    try: main()
+    except Exception as exc:
+        print(f"ERROR: {exc}",file=sys.stderr); raise

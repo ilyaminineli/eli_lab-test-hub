@@ -78,3 +78,17 @@ python render/check_preview.py
 ```
 
 See `render/TITLES.md` for Title Studio and `render/README.md` for the standalone Logo renderer.
+
+
+## Countdown renderer
+
+The Countdown module is independent of the title renderer. Its default scene starts at 10:00, reaches zero, then holds for five seconds.
+
+```bash
+python render/countdown_render.py --scene new-year-2027
+python render/countdown_render.py --scene new-year-2027 --preset jihanki-terminal
+python render/countdown_render.py --scene new-year-2027 --preset split-flap --aspect 9:16 --countdown-seconds 60
+python render/countdown_render.py --scene new-year-2027 --target-utc 2026-12-31T21:00:00Z --target-label "01 JAN 2027 / 00:00 MSK"
+```
+
+The lead-in defines the fixed clip timeline. A timezone-aware target instant is stored as the intended zero moment and determines the render start. Rendering does not wait for wall-clock time. Formats: automatic, MM:SS, HH:MM:SS and DD:HH:MM:SS. Ratios: 16:9, 4:3 and 9:16.
