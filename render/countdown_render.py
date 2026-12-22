@@ -105,6 +105,37 @@ def fit_font(draw,text,size,max_width,custom,bold=True):
     return font(16,custom,bold)
 
 
+def fit_target_font(draw,text,size,max_width,custom,bold=True):
+    """Fit target labels with a CJK-capable font before monospaced fallbacks."""
+    if custom:
+        return fit_font(draw,text,size,max_width,custom,bold)
+    names = (
+        ("NotoSansCJK-Bold.ttc", "NotoSansCJK-Regular.ttc") if bold
+        else ("NotoSansCJK-Regular.ttc",)
+    )
+    roots = (
+        Path("/usr/share/fonts/opentype/noto"),
+        Path("/usr/share/fonts/truetype/noto"),
+        Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts",
+    )
+    candidates = [root/name for root in roots for name in names]
+    candidates += [Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"/name
+                   for name in (("YuGothB.ttc","msgothic.ttc") if bold else ("YuGothM.ttc","msgothic.ttc"))]
+    for path in candidates:
+        if not path.exists():
+            continue
+        current=max(16,int(size))
+        while current>=16:
+            try:
+                selected=ImageFont.truetype(str(path),current)
+            except OSError:
+                break
+            if draw.textbbox((0,0),text,font=selected)[2] <= max_width:
+                return selected
+            current-=2
+    return fit_font(draw,text,size,max_width,custom,bold)
+
+
 def background(width,height,palette):
     image=Image.new("RGB",(width,height),palette["background"])
     d=ImageDraw.Draw(image); cx,cy=width//2,height//2; rx,ry=int(width*.72),int(height*.82)
@@ -253,13 +284,13 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if show_target and target_label:
-        target_font=fit_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
+        target_font=fit_target_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
         d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*(.76 if preset["display"]=="analog" and preset["layout"]=="jihanki" else .82 if preset["display"]=="analog" else .80))),target_label,
                font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
         label(d,"JIHANKI / 年越しサービス",w,int(h*.165),tiny,palette["accent"])
-        d.rounded_rectangle((int(w*.80),int(h*.73),int(w*.875),int(h*.755)),
+        d.rounded_rectangle((int(w*.80),int(h*.70),int(w*.875),int(h*.725)),
             radius=max(3,int(h*.006)),fill="#050505",outline=palette["accent"],width=2)
         label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.84),tiny,palette["secondary"])
         d.line((int(w*.34),int(h*.89),int(w*.66),int(h*.89)),
