@@ -339,8 +339,9 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         accent=tuple(int(palette["accent"].lstrip("#")[i:i+2],16) for i in (0,2,4))
         paper=tuple(int(palette["paper"].lstrip("#")[i:i+2],16) for i in (0,2,4))
         fx.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,alpha),width=max(2,int(min(w,h)*.004)))
-        fx.text((w//2,int(h*.87)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
-                fill=(*paper,int(255*(1-progress*.72))),anchor="mm")
+        if preset["layout"] not in {"jihanki","archive","terminal"}:
+            fx.text((w//2,int(h*.87)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
+                    fill=(*paper,int(255*(1-progress*.72))),anchor="mm")
         image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
     return image
 
