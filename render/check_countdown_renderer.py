@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_finish, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
