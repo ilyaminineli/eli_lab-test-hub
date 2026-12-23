@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -20,6 +20,10 @@ def main():
     assert all(after>before for before,after in zip(at_start,after_one_second))
     assert analog_hand_angles(60)[2] > analog_hand_angles(59)[2]
     assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
+    new_year_target=parse_target_utc("2027-01-01T00:00:00Z")
+    assert analog_clock_seconds(new_year_target,60,60,"Europe/London")==23*3600+59*60
+    assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
+    assert analog_clock_seconds(new_year_target,60,0,"Europe/London")==0
     try: parse_target_utc("2027-01-01T00:00:00")
     except ValueError: pass
     else: raise AssertionError("Timezone-naive targets must be rejected.")
