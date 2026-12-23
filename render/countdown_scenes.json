@@ -8,7 +8,7 @@
       "countdown_seconds": 600,
       "hold_seconds": 5,
       "display_format": "auto",
-      "preset": "new-year-jihanki-clock",
+      "preset": "signal-digital",
       "aspect": "16:9",
       "fps": 30
     }
