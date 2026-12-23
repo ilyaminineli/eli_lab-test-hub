@@ -51,7 +51,7 @@ def main():
     else: raise AssertionError("Timezone-naive targets must be rejected.")
     assert {"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode","analog-broadcast","analog-classic","new-year-jihanki-clock"} <= set(PRESETS)
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
-    assert PRESETS["new-year-jihanki-clock"]["intro_seconds"]==6 and PRESETS["new-year-jihanki-clock"]["outro_seconds"]==6
+    assert PRESETS["new-year-jihanki-clock"]["intro_seconds"]==6 and PRESETS["new-year-jihanki-clock"]["outro_seconds"]==24
     assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日金曜日 00:00"
     before_midnight=countdown_datetime(new_year_target,60,1,"Europe/London")
     at_midnight=countdown_datetime(new_year_target,60,0,"Europe/London")
