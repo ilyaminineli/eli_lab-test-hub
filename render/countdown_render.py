@@ -456,8 +456,6 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
     if intro_progress>=0 and preset["layout"]=="jihanki":
         image=jihanki_sequence_overlay(image,"intro",intro_progress,target_label,custom)
-    if outro_progress>0 and preset["layout"]=="jihanki":
-        image=jihanki_sequence_overlay(image,"outro",outro_progress,japanese_date_label(target_datetime,timezone_name) if target_datetime else target_label,custom)
     return image
 
 
