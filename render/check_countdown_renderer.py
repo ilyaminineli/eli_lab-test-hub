@@ -21,6 +21,9 @@ def main():
     assert (analog_hand_angles(60)[2]-analog_hand_angles(59)[2])%360 > 0
     # The second hand overshoots its linear position slightly, then settles.
     assert analog_hand_angles(0.2)[2] > -90+6*0.2
+    new_year_start_angles=analog_hand_angles(23*3600+59*60+30)
+    assert abs(new_year_start_angles[0]-269.75)<1e-6, "Hour hand must show 23:59:30, not double-count minutes."
+    assert abs(new_year_start_angles[1]-267.0)<1e-6, "Minute hand must show 23:59:30, not jump to midnight."
     assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
     new_year_target=parse_target_utc("2027-01-01T00:00:00Z")
     assert analog_clock_seconds(new_year_target,60,60,"Europe/London")==23*3600+59*60
