@@ -275,7 +275,7 @@ def japanese_date_label(target_datetime,timezone_name="UTC"):
     else:
         era="西暦"; era_year=local.year
     year_text="元年" if era_year==1 and era!="西暦" else f"{era_year}年"
-    weekdays=("月","火","水","木","金","土","日")
+    weekdays=("月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日曜日")
     return f"{era}{year_text}{local.month}月{local.day}日（{weekdays[local.weekday()]}）"
 
 
