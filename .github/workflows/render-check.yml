@@ -53,6 +53,26 @@ jobs:
           assert abs(float(data["format"]["duration"]) - 5.0) < .02
           print("verified analog countdown", json.dumps(data, sort_keys=True))
           PY
+      - name: Render New Year JIHANKI clock sequence
+        run: |
+          python render/countdown_render.py --preset new-year-jihanki-clock --palette amber --target-utc "2027-01-01T00:00:03Z" --target-label "令和9年1月1日（金曜日）" --timezone UTC --countdown-seconds 3 --hold-seconds 1 --intro-seconds 1 --outro-seconds 1 --width 640 --height 360 --fps 24 --output smoke-jihanki
+          python - <<'PY'
+          import json, pathlib, subprocess
+          path = next(pathlib.Path("smoke-jihanki").glob("*.mp4"))
+          data = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames",
+              "-show_entries", "format=duration", "-of", "json", str(path)
+          ]))
+          stream = data["streams"][0]
+          assert stream["codec_name"] == "h264"
+          assert (stream["width"], stream["height"]) == (640, 360)
+          assert stream["r_frame_rate"] == "24/1"
+          assert stream["pix_fmt"] == "yuv420p"
+          assert stream["nb_frames"] == "144"
+          assert abs(float(data["format"]["duration"]) - 6.0) < .02
+          print("verified New Year JIHANKI sequence", json.dumps(data, sort_keys=True))
+          PY
       - name: Render smoke suite
         run: python render/render.py --mode all --width 640 --height 360 --fps 30 --duration 3 --output smoke-renders
       - name: Verify delivery files
