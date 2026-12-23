@@ -19,6 +19,8 @@ def main():
     after_one_second=analog_hand_angles(1)
     assert all(after>before for before,after in zip(at_start,after_one_second))
     assert analog_hand_angles(60)[2] > analog_hand_angles(59)[2]
+    # The second hand overshoots its linear position slightly, then settles.
+    assert analog_hand_angles(0.2)[2] > -90+6*0.2
     assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
     new_year_target=parse_target_utc("2027-01-01T00:00:00Z")
     assert analog_clock_seconds(new_year_target,60,60,"Europe/London")==23*3600+59*60
@@ -41,6 +43,9 @@ def main():
     assert len(set(previews))==len(previews), "Countdown presets must produce distinct rendered frames."
     jihanki=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
     assert jihanki.size==(640,360)
+    finale_plain=render_frame(0,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["analog-classic"],PALETTES["mono"],None,True,60)
+    finale_active=render_frame(0,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["analog-classic"],PALETTES["mono"],None,True,60,finale_progress=.5)
+    assert finale_plain.tobytes()!=finale_active.tobytes(), "Finale animation must alter the zero frame."
     for name in ("analog-broadcast","analog-classic","new-year-jihanki-clock"):
         clock=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS[name],PALETTES[PRESETS[name]["palette"]],None,True,120)
         assert clock.size==(640,360) and clock.getbbox() is not None
