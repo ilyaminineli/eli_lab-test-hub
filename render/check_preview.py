@@ -74,12 +74,32 @@ def main() -> None:
             assert page.locator("#countdownOutro").input_value() == "6", "JIHANKI clock should default to a six-second outro."
             assert "--intro-seconds 6" in page.locator("#countdownExportCommand").inner_text()
             assert "--outro-seconds 6" in page.locator("#countdownExportCommand").inner_text()
+            intro_before = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            page.locator("#countdownPlay").click()
+            page.wait_for_timeout(300)
+            intro_after = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert intro_after != intro_before, "JIHANKI opening calibration should animate in the browser preview."
+            page.locator("#countdownPlay").click()
+            page.locator("#countdownRestart").click()
             date_hash_before = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.12,c.height*.80,c.width*.76,c.height*.05).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownTarget").evaluate("(el) => { el.value='2027-01-02T00:00:00'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
             date_hash_next = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.12,c.height*.80,c.width*.76,c.height*.05).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             assert date_hash_before != date_hash_next, "Japanese era date line must update with the target date."
             page.locator("#countdownTarget").evaluate("(el) => { el.value='2027-01-01T00:00:00'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
             assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Debug start must be 31 Dec 2026 23:59:30."
+            page.locator("#countdownIntro").fill("0")
+            page.locator("#countdownOutro").fill("0")
+            page.locator("#countdownLeadIn").fill("00:00:01")
+            page.locator("#countdownLeadIn").dispatch_event("change")
+            date_before_midnight = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.12,c.height*.80,c.width*.76,c.height*.05).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            page.locator("#countdownPlay").click()
+            page.wait_for_timeout(1250)
+            date_after_midnight = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.12,c.height*.80,c.width*.76,c.height*.05).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert date_after_midnight != date_before_midnight, "Japanese era date line must roll from 31 Dec to 1 Jan when the countdown ends."
+            page.locator("#countdownPlay").click()
+            page.locator("#countdownRestart").click()
+            page.locator("#countdownLeadIn").fill("00:00:30")
+            page.locator("#countdownLeadIn").dispatch_event("change")
             assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Debug target must be 1 Jan 2027 00:00:00."
             assert page.locator("#countdownLeadIn").input_value() == "00:00:30", "Debug duration must be exactly 30 seconds."
             assert page.locator("#countdownReadout").inner_text() == "00:30", "Digital readout must use the same 30-second interval."
