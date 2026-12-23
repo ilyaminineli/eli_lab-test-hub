@@ -379,7 +379,7 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
     return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
 
 
-def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=0.0,outro_progress=0.0):
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=-1.0,outro_progress=0.0):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
@@ -444,7 +444,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
             fx.text((w//2,int(h*.87)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
                     fill=(*paper,int(255*(1-progress))),anchor="mm")
         image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
-    if intro_progress>0 and preset["layout"]=="jihanki":
+    if intro_progress>=0 and preset["layout"]=="jihanki":
         image=jihanki_sequence_overlay(image,"intro",intro_progress,target_label,custom)
     if outro_progress>0 and preset["layout"]=="jihanki":
         image=jihanki_sequence_overlay(image,"outro",outro_progress,japanese_date_label(target_datetime,timezone_name) if target_datetime else target_label,custom)
