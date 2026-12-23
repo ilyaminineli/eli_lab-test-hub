@@ -573,9 +573,9 @@ def main():
             with concat.open("w",encoding="utf-8") as stream:
                 for image_path,duration in entries:
                     path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
-                    stream.write(f"file '{path}'\\nduration {duration}\\n")
+                    stream.write(f"file '{path}'\nduration {duration}\n")
                 path=str(entries[-1][0].resolve()).replace("\\","/").replace("'","'\\''")
-                stream.write(f"file '{path}'\\n")
+                stream.write(f"file '{path}'\n")
             subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
                 "-f","concat","-safe","0","-i",str(concat),
                 "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
