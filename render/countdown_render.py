@@ -470,11 +470,11 @@ def main():
                     stream.write(f"file '{path}'\\nduration {duration}\\n")
                 path=str(entries[-1][0].resolve()).replace("\\","/").replace("'","'\\''")
                 stream.write(f"file '{path}'\\n")
-            subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
-                "-f","concat","-safe","0","-i",str(concat),
-                "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
-                "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
-                "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
+                subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
+                    "-f","concat","-safe","0","-i",str(concat),
+                    "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
+                    "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
+                    "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
     start=target-timedelta(seconds=seconds) if target else None
     spec={"scene":a.scene,"label":title,"target_utc":target.isoformat().replace("+00:00","Z") if target else None,
           "target_label":target_text,"countdown_seconds":seconds,"zero_hold_seconds":hold,
