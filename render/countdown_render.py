@@ -260,6 +260,25 @@ def analog_clock_seconds(target_utc, countdown_seconds: int, remaining: float, t
     return moment.hour*3600+moment.minute*60+moment.second+moment.microsecond/1_000_000
 
 
+def japanese_date_label(target_datetime,timezone_name="UTC"):
+    """Format the target date with the Japanese era and weekday for JIHANKI."""
+    if target_datetime is None:
+        return ""
+    local=target_datetime.astimezone(ZoneInfo(timezone_name))
+    day=local.date()
+    if day>=datetime(2019,5,1).date():
+        era="令和"; era_year=local.year-2018
+    elif day>=datetime(1989,1,8).date():
+        era="平成"; era_year=local.year-1988
+    elif day>=datetime(1926,12,25).date():
+        era="昭和"; era_year=local.year-1925
+    else:
+        era="西暦"; era_year=local.year
+    year_text="元年" if era_year==1 and era!="西暦" else f"{era_year}年"
+    weekdays=("月","火","水","木","金","土","日")
+    return f"{era}{year_text}{local.month}月{local.day}日（{weekdays[local.weekday()]}）"
+
+
 def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None):
     cy_ratio=.52 if layout=="jihanki" else .485
     radius_ratio=.17 if layout=="jihanki" else .205
@@ -315,7 +334,51 @@ def analog_finish(image):
     return Image.composite(dark,image,mask)
 
 
-def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0):
+def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
+    """Animate the JIHANKI machine's opening calibration and closing receipt."""
+    p=max(0.0,min(1.0,float(progress)))
+    if p<=0: return image
+    w,h=image.size
+    overlay=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(overlay)
+    accent=(255,184,92); paper=(238,224,194); ink=(24,22,17)
+    cx,cy=w//2,int(h*.52)
+    ease=1-(1-p)**3
+    if mode=="intro":
+        fade=int(115*math.sin(math.pi*p))
+        for ring in range(3):
+            radius=int(min(w,h)*(.12+.18*ease+ring*.035))
+            d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,max(0,fade-ring*22)),width=max(2,int(h*.003)))
+        beam_y=int(h*(.22+.50*p))
+        d.line((int(w*.12),beam_y,int(w*.88),beam_y),fill=(*accent,int(175*math.sin(math.pi*p))),width=max(2,int(h*.003)))
+        title_font=font(max(14,int(h*.018)),custom,bold=True)
+        d.text((cx,int(h*.285)),"JIHANKI / 年越しサービス",font=title_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
+        status_font=font(max(11,int(h*.011)),custom)
+        d.text((cx,int(h*.91)),"MACHINE INITIALIZING  /  2027",font=status_font,fill=(*accent,int(190*math.sin(math.pi*p))),anchor="mm")
+        if p<.22:
+            dark=Image.new("RGB",(w,h),(0,0,0))
+            image=Image.blend(dark,image,0.55+0.45*(p/.22))
+    elif mode=="outro":
+        # Receipt slides from the physical slot and settles with a slight paper bounce.
+        travel=ease
+        top=int(h*(.715-.035*travel))
+        bottom=min(int(h*.90),top+int(h*.20*travel))
+        left,right=int(w*.355),int(w*.645)
+        d.rounded_rectangle((left,top,right,bottom),radius=max(3,int(w*.004)),fill=(*paper,245),outline=(*accent,255),width=max(2,int(w*.002)))
+        if bottom-top>int(h*.08):
+            small=font(max(11,int(h*.012)),custom,bold=True)
+            tiny=font(max(10,int(h*.009)),custom)
+            d.text((cx,top+int(h*.027)),"JIHANKI / MEMORY RECEIPT",font=small,fill=(*ink,255),anchor="mm")
+            date=target_label or "令和9年1月1日（金）"
+            date_font=fit_target_font(d,date,max(12,int(h*.013)),right-left-12,custom,bold=True)
+            d.text((cx,top+int(h*.065)),date,font=date_font,fill=(*ink,255),anchor="mm")
+            d.line((left+12,top+int(h*.085),right-12,top+int(h*.085)),fill=(*ink,120),width=1)
+            d.text((cx,top+int(h*.112)),"HAPPY NEW YEAR",font=tiny,fill=(*ink,255),anchor="mm")
+            if travel>.88:
+                d.text((cx,top+int(h*.148)),"THANK YOU",font=tiny,fill=(*ink,255),anchor="mm")
+    return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
+
+
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=0.0,outro_progress=0.0):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
@@ -347,6 +410,10 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         clock_text=f"{int(clock_seconds)//3600:02d}:{(int(clock_seconds)%3600)//60:02d}"
         time_font=font(max(30,int(h*.039)),custom,bold=True)
         d.text((w//2,int(h*(.76 if preset["layout"]=="jihanki" else .82))),clock_text,font=time_font,fill=palette["paper"],anchor="mm")
+        if preset["layout"]=="jihanki" and show_target and target_datetime:
+            date_text=japanese_date_label(target_datetime,timezone_name)
+            date_font=fit_target_font(d,date_text,max(14,int(h*.022)),int(w*.78),custom,bold=True)
+            d.text((w//2,int(h*.82)),date_text,font=date_font,fill=palette["paper"],anchor="mm")
     elif show_target and target_label:
         target_font=fit_target_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
         d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*.80)),target_label,
@@ -356,8 +423,8 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,"JIHANKI / 年越しサービス",w,int(h*.165),tiny,palette["accent"])
         d.rounded_rectangle((int(w*.80),int(h*.70),int(w*.875),int(h*.725)),
             radius=max(3,int(h*.006)),fill="#050505",outline=palette["accent"],width=2)
-        label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.84),tiny,palette["secondary"])
-        d.line((int(w*.34),int(h*.89),int(w*.66),int(h*.89)),
+        label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.885),tiny,palette["secondary"])
+        d.line((int(w*.34),int(h*.905),int(w*.66),int(h*.905)),
             fill=rgba(palette["register"],palette["background"]),width=2)
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
@@ -376,6 +443,10 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
             fx.text((w//2,int(h*.87)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
                     fill=(*paper,int(255*(1-progress))),anchor="mm")
         image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
+    if intro_progress>0 and preset["layout"]=="jihanki":
+        image=jihanki_sequence_overlay(image,"intro",intro_progress,target_label,custom)
+    if outro_progress>0 and preset["layout"]=="jihanki":
+        image=jihanki_sequence_overlay(image,"outro",outro_progress,japanese_date_label(target_datetime,timezone_name) if target_datetime else target_label,custom)
     return image
 
 
@@ -389,6 +460,8 @@ def main():
     p.add_argument("--timezone",default="UTC",help="IANA timezone used by the target datetime and analog clock.")
     p.add_argument("--countdown-seconds",type=int,default=None)
     p.add_argument("--hold-seconds",type=int,default=None)
+    p.add_argument("--intro-seconds",type=int,default=None,help="Opening sequence duration (0-60 seconds).")
+    p.add_argument("--outro-seconds",type=int,default=None,help="Closing sequence duration (0-60 seconds).")
     p.add_argument("--format",dest="display_format",choices=FORMATS,default=None)
     p.add_argument("--aspect",choices=tuple(ASPECTS),default=None)
     p.add_argument("--palette",choices=tuple(PALETTES),default=None)
@@ -402,8 +475,11 @@ def main():
     palette_name=a.palette or preset["palette"]; palette=PALETTES[palette_name]
     seconds=a.countdown_seconds if a.countdown_seconds is not None else base["countdown_seconds"]
     hold=a.hold_seconds if a.hold_seconds is not None else base["hold_seconds"]
+    intro_seconds=a.intro_seconds if a.intro_seconds is not None else preset.get("intro_seconds",0)
+    outro_seconds=a.outro_seconds if a.outro_seconds is not None else preset.get("outro_seconds",0)
     if not 1<=seconds<=86400: raise ValueError("Countdown duration must be 1 second to 24 hours.")
     if not 1<=hold<=120: raise ValueError("Zero hold must be 1 to 120 seconds.")
+    if not 0<=intro_seconds<=60 or not 0<=outro_seconds<=60: raise ValueError("Intro and outro must be 0 to 60 seconds.")
     fps=a.fps if a.fps is not None else base["fps"]
     aspect=a.aspect or base["aspect"]; w,h=ASPECTS[aspect]
     w=a.width if a.width is not None else w; h=a.height if a.height is not None else h
@@ -414,7 +490,7 @@ def main():
     title=(a.label if a.label is not None else base["label"]).strip() or "COUNTDOWN"
     target_text=a.target_label if a.target_label is not None else base.get("target_label")
     fmt=a.display_format or preset["display_format"]
-    total=seconds+hold; frames=total*fps
+    total=seconds+hold+intro_seconds+outro_seconds; frames=total*fps
     stem=f"{slug(a.scene)}-{seconds}s-{preset_name}-{palette_name}"
     a.output.mkdir(parents=True,exist_ok=True)
     if a.preview_only:
@@ -425,6 +501,7 @@ def main():
     ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
     out=a.output/f"{stem}.mp4"; spec_path=a.output/f"{stem}-spec.json"
     animation_seconds=min(1.2,float(hold)); animation_frames=max(1,round(animation_seconds*fps))
+    intro_frames=intro_seconds*fps; outro_frames=outro_seconds*fps
     if preset["display"]=="analog":
         command=[ffmpeg,"-y","-hide_banner","-loglevel","error",
             "-f","rawvideo","-pixel_format","rgb24","-video_size",f"{w}x{h}","-framerate",str(fps),"-i","pipe:0",
@@ -433,13 +510,22 @@ def main():
         process=subprocess.Popen(command,stdin=subprocess.PIPE)
         try:
             for frame_index in range(frames):
-                if frame_index<seconds*fps:
-                    remaining=max(0.0,seconds-frame_index/fps); finale_progress=0.0
-                else:
-                    hold_frame=frame_index-seconds*fps
+                intro_progress=0.0; outro_progress=0.0; finale_progress=0.0
+                if frame_index<intro_frames:
+                    remaining=float(seconds)
+                    intro_progress=frame_index/max(1,intro_frames-1)
+                elif frame_index<intro_frames+seconds*fps:
+                    countdown_frame=frame_index-intro_frames
+                    remaining=max(0.0,seconds-countdown_frame/fps)
+                elif frame_index<intro_frames+seconds*fps+hold*fps:
+                    hold_frame=frame_index-intro_frames-seconds*fps
                     remaining=0
                     finale_progress=hold_frame/max(1,animation_frames-1) if hold_frame<animation_frames else 0.0
-                image=render_frame(remaining,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,finale_progress)
+                else:
+                    remaining=0
+                    outro_frame=frame_index-intro_frames-seconds*fps-hold*fps
+                    outro_progress=outro_frame/max(1,outro_frames-1)
+                image=render_frame(remaining,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,finale_progress,intro_progress,outro_progress)
                 process.stdin.write(image.convert("RGB").tobytes())
             process.stdin.close()
             if process.wait()!=0: raise subprocess.CalledProcessError(process.returncode,command)
@@ -450,6 +536,11 @@ def main():
     else:
         with tempfile.TemporaryDirectory(prefix=".countdown-frames-",dir=a.output) as tmp:
             folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
+            for frame_index in range(intro_frames):
+                progress=frame_index/max(1,intro_frames-1)
+                image_path=folder/f"intro-{frame_index:06d}.png"
+                render_frame(seconds,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,intro_progress=progress).save(image_path,optimize=True)
+                entries.append((image_path,1/fps))
             for value in range(seconds,0,-1):
                 image_path=folder/f"frame-{value:06d}.png"
                 render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
@@ -464,21 +555,36 @@ def main():
                 zero=folder/"frame-zero.png"
                 render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
                 entries.append((zero,remaining_hold))
+            for frame_index in range(animation_frames):
+                progress=frame_index/max(1,animation_frames-1)
+                image_path=folder/f"finale-{frame_index:06d}.png"
+                render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,progress).save(image_path,optimize=True)
+                entries.append((image_path,1/fps))
+            remaining_hold=max(0.0,hold-animation_frames/fps)
+            if remaining_hold>0:
+                zero=folder/"frame-zero.png"
+                render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
+                entries.append((zero,remaining_hold))
+            for frame_index in range(outro_frames):
+                progress=frame_index/max(1,outro_frames-1)
+                image_path=folder/f"outro-{frame_index:06d}.png"
+                render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,outro_progress=progress).save(image_path,optimize=True)
+                entries.append((image_path,1/fps))
             with concat.open("w",encoding="utf-8") as stream:
                 for image_path,duration in entries:
                     path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
                     stream.write(f"file '{path}'\\nduration {duration}\\n")
                 path=str(entries[-1][0].resolve()).replace("\\","/").replace("'","'\\''")
                 stream.write(f"file '{path}'\\n")
-                subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
-                    "-f","concat","-safe","0","-i",str(concat),
-                    "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
-                    "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
-                    "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
+            subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
+                "-f","concat","-safe","0","-i",str(concat),
+                "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
+                "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
+                "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
     start=target-timedelta(seconds=seconds) if target else None
     spec={"scene":a.scene,"label":title,"target_utc":target.isoformat().replace("+00:00","Z") if target else None,
           "target_label":target_text,"countdown_seconds":seconds,"zero_hold_seconds":hold,
-          "clip_duration_seconds":total,"render_start_utc":start.isoformat().replace("+00:00","Z") if start else None,
+          "intro_seconds":intro_seconds,"outro_seconds":outro_seconds,"clip_duration_seconds":total,"render_start_utc":start.isoformat().replace("+00:00","Z") if start else None,
           "countdown_mode":"deterministic-fixed-sequence","display_format":fmt,"preset":preset_name,
           "display":preset["display"],"layout":preset["layout"],"screen_profile":preset["screen_profile"],
           "aspect":aspect,"palette":palette_name,"width":w,"height":h,"fps":fps,"frames":frames,
