@@ -3538,18 +3538,40 @@
         }
         function drawJihankiFireworks(progress,p){
           const q=clamp(progress,0,1);if(q<=0)return;
-          const bursts=[{x:.19,y:.30,delay:0,scale:.78},{x:.81,y:.27,delay:.22,scale:.92},{x:.20,y:.68,delay:.48,scale:.66},{x:.80,y:.64,delay:.70,scale:.76},{x:.50,y:.17,delay:.84,scale:.54}];
+          const bursts=[
+            [.16,.29,0,1.00],[.83,.25,.09,.94],[.29,.70,.18,.82],[.72,.69,.27,1.08],
+            [.49,.19,.38,.88],[.12,.55,.48,.78],[.88,.48,.58,.92],[.37,.34,.68,1.02],
+            [.64,.39,.79,.90],[.50,.72,.88,.84]
+          ];
+          const span=.34,unit=Math.min(width,height);
           c.save();c.globalCompositeOperation="lighter";
           bursts.forEach((b,index)=>{
-            const age=q*1.42-b.delay;if(age<0||age>1)return;
-            const envelope=Math.sin(Math.PI*age),radius=Math.min(width,height)*(.012+.082*age)*b.scale,cx=width*b.x,cy=height*b.y;
-            for(let ray=0;ray<18;ray++){
-              const angle=ray*Math.PI*2/18+index*.21,inner=radius*(.16+(ray%3)*.035),outer=radius*(.72+(ray%4)*.09);
-              c.globalAlpha=envelope*(.28+(ray%3)*.13);c.strokeStyle=ray%4===0?p.paper:ray%3===0?p.secondary:p.accent;c.lineWidth=Math.max(1,height*.0015);
-              c.beginPath();c.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner);c.lineTo(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer);c.stroke();
-              c.fillStyle=p.paper;c.beginPath();c.arc(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer,Math.max(1,height*.0018),0,Math.PI*2);c.fill();
+            const age=(q-b[2])/span;if(age<0||age>1)return;
+            const envelope=Math.pow(Math.sin(Math.PI*age),.72),radius=unit*(.025+.245*Math.sin(Math.PI*age*.72))*b[3];
+            const cx=width*b[0],cy=height*b[1],rotation=index*.173;
+            // Soft outer bloom and a fine inner halo.
+            c.globalAlpha=envelope*.16;c.strokeStyle=p.accent;c.lineWidth=Math.max(2,unit*.012);
+            c.beginPath();c.arc(cx,cy,radius*.78,0,Math.PI*2);c.stroke();
+            c.globalAlpha=envelope*.48;c.strokeStyle=p.paper;c.lineWidth=Math.max(1,unit*.002);
+            c.beginPath();c.arc(cx,cy,radius*.12,0,Math.PI*2);c.stroke();
+            for(let ray=0;ray<44;ray++){
+              const angle=ray*Math.PI*2/44+rotation,variation=.78+((ray*17+index*11)%13)/28;
+              const inner=radius*(.10+(ray%4)*.018),outer=radius*variation;
+              const color=ray%7===0?p.paper:ray%3===0?p.secondary:p.accent;
+              c.globalAlpha=envelope*(.34+(ray%5)*.075);c.strokeStyle=color;c.lineWidth=Math.max(1,unit*(ray%7===0?.0032:.0018));
+              c.beginPath();c.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner);
+              c.quadraticCurveTo(cx+Math.cos(angle)*outer*.78-Math.sin(angle)*unit*.006,cy+Math.sin(angle)*outer*.78+Math.cos(angle)*unit*.006,cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer);c.stroke();
+              c.fillStyle=p.paper;c.globalAlpha=envelope*.72;
+              c.beginPath();c.arc(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer,Math.max(1,unit*.0025),0,Math.PI*2);c.fill();
             }
-            c.globalAlpha=envelope*.22;c.strokeStyle=p.accent;c.lineWidth=Math.max(1,height*.001);c.beginPath();c.arc(cx,cy,radius*.38,0,Math.PI*2);c.stroke();
+            // A few falling embers give each burst a longer, graceful tail.
+            for(let ember=0;ember<9;ember++){
+              const angle=ember*Math.PI*2/9+rotation+.12,fall=age*unit*.10*(.6+(ember%4)*.16);
+              const ex=cx+Math.cos(angle)*radius*.42+Math.sin(angle)*fall;
+              const ey=cy+Math.sin(angle)*radius*.42+fall;
+              c.globalAlpha=envelope*.55;c.fillStyle=ember%3===0?p.paper:p.accent;
+              c.beginPath();c.arc(ex,ey,Math.max(1,unit*.0022),0,Math.PI*2);c.fill();
+            }
           });
           c.restore();
         }
@@ -3566,12 +3588,12 @@
             }
             c.globalAlpha=alpha*.85;c.strokeStyle=p.accent;c.beginPath();const y=height*(.22+.50*q);c.moveTo(width*.12,y);c.lineTo(width*.88,y);c.stroke();
             c.fillStyle=p.paper;c.font="600 "+Math.max(14,height*.018)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';c.textAlign="center";c.textBaseline="middle";
-            c.fillText("JIHANKI / 年越し特別放送",cx,height*.285);
-            c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("NEW YEAR SIGNAL / 2027",cx,height*.91);
+            c.fillText("新年",cx,height*.285);
+            c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("新年",cx,height*.91);
           }else{
             c.globalAlpha=Math.sin(Math.PI*q)*.55;c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";
             c.font="500 "+Math.max(12,height*.012)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
-            c.fillText("謹賀新年",cx,height*.90);
+            c.fillText("あけましておめでとうございます",cx,height*.90);
           }
           c.restore();
         }
@@ -3583,7 +3605,7 @@
           background(p);frame(preset.layout,p);if(preset.layout==="jihanki"&&preset.display==="analog")drawJihankiFireworks(outroProgress>0?outroProgress:finaleProgress,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
           if(preset.layout==="terminal"){labelText("ELI_LAB / TEMPORAL SIGNAL",height*.115,p,"left",Math.max(11,height*.012));labelText(title,height*.22,p,"left",Math.max(13,height*.02));}
           else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
-          else if(preset.layout==="jihanki"){labelText("JIHANKI / 年越し特別放送",height*.165,p,"center",Math.max(11,height*.012));labelText(title,height*.31,p,"center",Math.max(13,height*.02));}
+          else if(preset.layout==="jihanki"){labelText("新年",height*.165,p,"center",Math.max(11,height*.012));labelText(title,height*.31,p,"center",Math.max(13,height*.02));}
           else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
           if(preset.display==="analog"){
             drawAnalog(remaining,parseDuration()||1,preset,p);
