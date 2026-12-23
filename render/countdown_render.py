@@ -391,7 +391,11 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
     return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=-1.0,outro_progress=0.0):
-    image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
+    image=background(w,h,palette); layout_frame(image,preset,palette)
+    if preset["layout"]=="jihanki" and preset["display"]=="analog" and (outro_progress>0 or finale_progress>0):
+        image=jihanki_sequence_overlay(image,"outro",max(outro_progress,finale_progress),target_label,custom)
+        d=ImageDraw.Draw(image)
+    d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
     title=(label_text or "COUNTDOWN").strip().upper()
@@ -412,9 +416,6 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
     text=format_countdown(math.ceil(remaining),fmt)
-    if preset["layout"]=="jihanki" and preset["display"]=="analog" and (outro_progress>0 or finale_progress>0):
-        image=jihanki_sequence_overlay(image,"outro",max(outro_progress,finale_progress),target_label,custom)
-        d=ImageDraw.Draw(image)
     if preset["display"]=="analog":
         clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
         draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"],clock_seconds)
