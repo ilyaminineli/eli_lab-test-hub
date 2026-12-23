@@ -3425,7 +3425,9 @@
         }
         function targetDateLabel(){
           const d=parseLocalDateTime(target.value);if(!d)return "";
-          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"short"}).format(d);
+          const date=new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric"}).format(d);
+          const weekday=new Intl.DateTimeFormat("ja-JP",{weekday:"long"}).format(d);
+          return date+"（"+weekday+"）";
         }
         function background(p){
           c.fillStyle=p.background;c.fillRect(0,0,width,height);
