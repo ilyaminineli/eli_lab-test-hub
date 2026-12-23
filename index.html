@@ -2068,6 +2068,19 @@
           grid-template-columns: 1fr;
         }
       }
+
+      .personal-studio{margin:0 0 54px;border:1px solid var(--line);background:#0d100e;box-shadow:0 24px 70px #0004}
+      .personal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:21px 22px 18px;border-bottom:1px solid var(--line);background:#111613}
+      .personal-head h2{font:500 clamp(25px,3.2vw,39px)/1 var(--display);letter-spacing:-.065em;margin:8px 0 7px}
+      .personal-head h2 span{color:var(--acid)}
+      .personal-head p{margin:0;max-width:620px;color:#9ba59d;font-size:10px;line-height:1.7}
+      .personal-monitor{width:100%;max-width:1155px;aspect-ratio:16/9;margin:0 auto;background:#080b0a;overflow:hidden}
+      .personal-monitor canvas{width:100%;height:100%;display:block}
+      .personal-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:12px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#111613}
+      .personal-caption{display:grid;grid-template-columns:minmax(180px,.7fr) 1.3fr;gap:24px;padding:16px 18px;background:#101411}
+      .personal-caption strong{display:block;margin-top:7px;font:500 15px var(--display);color:var(--ink)}
+      .personal-caption p{margin:0;color:#9ba59d;font-size:10px;line-height:1.7}
+      @media(max-width:560px){.personal-head{align-items:flex-start;flex-direction:column}.personal-toolbar{align-items:flex-start;flex-direction:column}.personal-caption{grid-template-columns:1fr}}
       .title-field input[type="date"] {
         color-scheme: dark;
         accent-color: var(--acid);
@@ -2873,12 +2886,12 @@
               <input
                 id="countdownOutro"
                 type="number"
-                value="0"
+                value="24"
                 min="0"
                 max="60"
                 step="1"
               />
-              <small>Receipt and closing hold after zero.</small>
+              <small>24-second evolving fireworks finale after midnight.</small>
             </div>
             <div class="countdown-field">
               <label for="countdownFormat">Time display</label>
@@ -2936,6 +2949,39 @@
             timezone-aware, and the zero-point animation is included in the
             export.
           </div>
+
+        <section class="personal-studio" id="personal-studio" aria-label="Personal greeting scene studio">
+          <div class="personal-head">
+            <div><div class="kicker">04 / NEW YEAR FILM · PERSONAL MESSAGES</div>
+              <h2>Personal <span>Scenes</span></h2>
+              <p>One shared analog scene language, ten individually composed greetings. Select a recipient to preview their location, atmosphere and message.</p>
+            </div>
+            <div class="countdown-state" id="personalStatus">SCENE 01 / 10</div>
+          </div>
+          <div class="personal-monitor"><canvas id="personalCanvas" width="1920" height="1080" aria-label="Animated personalized New Year greeting scene"></canvas></div>
+          <div class="personal-toolbar">
+            <div class="countdown-toolbar-group">
+              <button class="title-btn" id="personalPrev" type="button">← PREVIOUS</button>
+              <button class="title-btn primary" id="personalPlay" type="button">Ⅱ PAUSE</button>
+              <button class="title-btn" id="personalNext" type="button">NEXT →</button>
+            </div>
+            <div class="countdown-toolbar-group">
+              <label class="title-status" for="personalRecipient">RECIPIENT</label>
+              <select class="title-select" id="personalRecipient">
+                <option value="0">01 / Данило</option><option value="1">02 / Семья</option>
+                <option value="2">03 / Герман</option><option value="3">04 / Юля</option>
+                <option value="4">05 / Юджин</option><option value="5">06 / Eric</option>
+                <option value="6">07 / Василий</option><option value="7">08 / Олег</option>
+                <option value="8">09 / Макс</option><option value="9">10 / Артём</option>
+              </select>
+            </div>
+          </div>
+          <div class="personal-caption">
+            <div><span class="micro">SCENE CONCEPT</span><strong id="personalSceneName">Shared studio / workbench</strong></div>
+            <p id="personalSceneNote">A quiet workspace after the last experiment of the year.</p>
+          </div>
+          <div class="countdown-note">SCENE SYSTEM / Analog environmental loops are intentionally restrained: drifting light, atmospheric grain, slow parallax and small mechanical movement. Text remains static and legible.</div>
+        </section>
         </section>
       </section>
       <footer class="bottom">
@@ -2943,6 +2989,77 @@
         ><span class="right">IDENTITY MOTION STUDY — 002 / VECTOR FIRST</span>
       </footer>
     </main>
+
+    <script>
+      (() => {
+        const canvas=document.getElementById("personalCanvas");
+        if(!canvas) return;
+        const ctx=canvas.getContext("2d"), select=document.getElementById("personalRecipient");
+        const status=document.getElementById("personalStatus"), sceneName=document.getElementById("personalSceneName");
+        const sceneNote=document.getElementById("personalSceneNote"), play=document.getElementById("personalPlay");
+        const scenes=[
+          {name:"Shared studio / workbench",place:"A WORKSPACE OF IDEAS",note:"A quiet workspace after the last experiment of the year.",who:"Данило",accent:"#d6f36a",sky:"#172019",detail:"EWP · DALY SYNDROME · PLEIIR",message:"Спасибо за идеи, участие и поддержку. Мне особенно ценно, что мы могли вместе экспериментировать и создавать вещи, которые без участия друг друга получились бы иначе. Пусть впереди будет больше свободы творить, интересных возможностей и проектов, которыми действительно хочется заниматься."},
+          {name:"Home / warm window",place:"A PLACE TO RETURN TO",note:"Warm light in the windows; a slow evening shared together.",who:"Семья",accent:"#e6b77d",sky:"#211b18",detail:"HOME · WINTER EVENING",message:"Больше всего хочу пожелать вам спокойствия, здоровья и времени друг для друга. Пусть дома будет тепло не только от праздников, но и от ощущения, что рядом есть близкие люди. Больше совместных вечеров, разговоров, хороших новостей и поводов собираться вместе."},
+          {name:"Northern station / boiler room",place:"KARELIA · WINTER SIGNAL",note:"A northern industrial landscape, warmed by a few impossible lights.",who:"Герман",accent:"#b7c6d5",sky:"#111c28",detail:"КОТЕЛЬНАЯ №6 · КАЛЕВАЛА",message:"Пусть котельная №6 работает без перебоев, Ладожский змей наконец получит центральное отопление, а Вяйнямёйнен одобряет твою котельную меланхолию. А если серьёзно — здоровья, спокойствия, тепла и хороших людей рядом."},
+          {name:"Japanese route / memory landscape",place:"JAPAN · MEMORY ARCHIVE",note:"A route assembled from photographs, sound, notes and imagined stories.",who:"Юля",accent:"#d7a9b8",sky:"#1c1923",detail:"JIHANKI · ROUTE / MEMORY",message:"Я часто возвращаюсь мысленно к нашему японскому маршруту и к тому, как из обычных мест постепенно складывался живой архив. Мне особенно дорога твоя способность увидеть в месте собственный механизм памяти. Желаю новых маршрутов, сильных образов и проектов, которым найдётся правильная форма."},
+          {name:"Long-distance signal / quiet room",place:"A SIGNAL KEPT OPEN",note:"A small light left on for someone whose signal is missed.",who:"Юджин",accent:"#c4b6e2",sky:"#171625",detail:"友人 / EUGENE",message:"Я не знаю, как ты сейчас и что происходит в твоей жизни. Мне очень не хватает тебя. Я помню о тебе, ты мне важен, и я очень хочу однажды снова поговорить с тобой. Пусть этот год принесёт тебе как можно больше спокойствия и света. Береги себя, где бы ты ни был."},
+          {name:"New York / time-zone window",place:"NEW YORK · DISTANT SIGNAL",note:"A signal crossing the ocean and several time zones.",who:"Eric",accent:"#9fc8c2",sky:"#121f27",detail:"MOSCOW ↔ NEW YORK",message:"Sending a little signal across the time zones to New York. I hope the year ahead brings good conversations, unexpected discoveries, memorable days, and enough room to enjoy whatever you're building or exploring. It would be great to catch up properly sometime in the new year."},
+          {name:"Material archive / artist studio",place:"PLAYROOM COLLECTIVE",note:"Material studies, unfinished surfaces and the trace of time.",who:"Василий",accent:"#d5b18b",sky:"#211b17",detail:"INVENTUS · ГАРДЕРОБ ПАМЯТИ",message:"Рад, что у нас теперь есть Playroom Collective — пространство, где можно свободно переходить между фотографией, керамикой, музыкой, живописью, текстилем и печатными экспериментами. Желаю сильных художественных решений, новых материалов и пространства для развития собственной практики."},
+          {name:"Archive theatre / five-year reel",place:"ALEXANDER ZALOOPIN · 5 YEARS",note:"A projection room holding five years of shared transformations.",who:"Олег",accent:"#d6c18a",sky:"#211d17",detail:"PARALLEL VIENNA · 2026",message:"За пять лет Alexander Zaloopin стал чем-то гораздо большим, чем просто очередная совместная работа. Я очень ценю и нашу дружбу, и возможность вместе придумывать, спорить, экспериментировать. Спасибо тебе за эти пять лет. И за дружбу тоже."},
+          {name:"Night route / open horizon",place:"A ROUTE NOT YET TAKEN",note:"A distant road and a few lights appearing in the winter dark.",who:"Макс",accent:"#a8c1d7",sky:"#131c27",detail:"NEW ROUTES · 2027",message:"Желаю тебе яркого и свободного года — с новыми маршрутами, хорошими людьми и идеями, которые хочется доводить до конца. Пусть будет больше поводов смеяться, пробовать незнакомое и сохранять то, что действительно важно."},
+          {name:"First light / quiet morning",place:"A NEW DAY, UNHURRIED",note:"The first pale light of the year, arriving without a rush.",who:"Артём",accent:"#c7b8a4",sky:"#211e1a",detail:"2027 · NEW BEGINNINGS",message:"Желаю тебе, чтобы в новом году было больше ясности в планах, хороших новостей, интересных возможностей и людей, рядом с которыми можно оставаться собой. Пусть получается то, на что давно хотелось решиться, и находится время не только для обязательств, но и для себя."}
+        ];
+        let index=0,paused=false,raf=0,start=performance.now();
+        const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const palette=s=>{ctx.fillStyle=s;};
+        function wrap(text,x,y,maxWidth,lineHeight,maxLines=4){
+          const words=text.split(/\s+/);let line="",lines=[];
+          words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});
+          if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
+        }
+        function draw(now){
+          const s=scenes[index],t=(now-start)/1000,W=canvas.width,H=canvas.height;
+          ctx.clearRect(0,0,W,H);
+          const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,s.sky);grad.addColorStop(1,"#080b0c");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+          // Slow analog atmosphere: moving haze, film grain, distant lights and parallax lines.
+          const drift=Math.sin(t*.18)*22, glow=ctx.createRadialGradient(W*.72+drift,H*.34,8,W*.72,H*.34,W*.72);
+          glow.addColorStop(0,s.accent+"38");glow.addColorStop(1,"transparent");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+          ctx.strokeStyle="#d6dfd018";ctx.lineWidth=2;
+          for(let x=-W;x<W*2;x+=100){ctx.beginPath();ctx.moveTo(x+drift,0);ctx.lineTo(x-drift,H);ctx.stroke()}
+          // Location-specific skyline / architecture silhouette.
+          ctx.fillStyle="#080b0bd9";ctx.beginPath();ctx.moveTo(0,H*.68);
+          for(let x=0;x<=W;x+=80){const n=Math.sin(x*.013+index*2)*35+Math.cos(x*.027+index)*22;ctx.lineTo(x,H*.67+n)}
+          ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+          if(index===3||index===5){ctx.strokeStyle=s.accent+"66";ctx.lineWidth=3;for(let k=0;k<5;k++){const x=W*(.12+k*.17)+drift*.3;ctx.beginPath();ctx.moveTo(x,H*.15);ctx.lineTo(x,H*.68);ctx.stroke()}}
+          if(index===1){for(let k=0;k<4;k++){const x=W*(.18+k*.21);ctx.fillStyle=s.accent+"20";ctx.fillRect(x,H*.24,95,150);ctx.strokeStyle=s.accent+"55";ctx.strokeRect(x,H*.24,95,150)}}
+          if(index===2){for(let k=0;k<5;k++){const x=W*(.12+k*.17);ctx.fillStyle="#8d9da822";ctx.fillRect(x,H*.47,42,H*.24);ctx.strokeStyle=s.accent+"55";ctx.strokeRect(x,H*.47,42,H*.24)}}
+          if(index===6||index===7){ctx.strokeStyle=s.accent+"66";ctx.lineWidth=2;for(let k=0;k<8;k++){const x=W*.12+k*W*.105;ctx.beginPath();ctx.moveTo(x,H*.26);ctx.lineTo(x,H*.69);ctx.stroke()}}
+          // A subtle analog clock face sits as an environmental object, not behind the message.
+          const cx=W*.82,cy=H*.35,r=H*.17;ctx.strokeStyle=s.accent+"88";ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+          for(let k=0;k<12;k++){const a=k*Math.PI/6-Math.PI/2;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r*.83,cy+Math.sin(a)*r*.83);ctx.lineTo(cx+Math.cos(a)*r*.94,cy+Math.sin(a)*r*.94);ctx.stroke()}
+          const sec=(t%60)/60*Math.PI*2-Math.PI/2;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(sec)*r*.72,cy+Math.sin(sec)*r*.72);ctx.stroke();
+          ctx.fillStyle=s.accent;ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);ctx.fill();
+          // Film frame, grain and scanlines.
+          ctx.strokeStyle=s.accent+"55";ctx.lineWidth=2;ctx.strokeRect(54,48,W-108,H-96);
+          ctx.fillStyle=s.accent;ctx.font="500 22px 'DM Mono',monospace";ctx.textAlign="left";ctx.fillText("ELI_LAB / NEW YEAR 2027",92,104);
+          ctx.globalAlpha=.65;ctx.font="400 18px 'DM Mono',monospace";ctx.textAlign="right";ctx.fillText(s.place,W-92,104);ctx.globalAlpha=1;
+          ctx.fillStyle="#080b0be8";ctx.fillRect(72,H*.64,W-144,H*.29);
+          ctx.fillStyle=s.accent;ctx.textAlign="left";ctx.font="500 24px 'DM Mono',monospace";ctx.fillText(String(index+1).padStart(2,"0")+" / 10",104,H*.705);
+          ctx.fillStyle="#f0eee6";ctx.font="500 66px 'Yu Gothic','Arial',sans-serif";ctx.fillText(s.who,W*.12,H*.79);
+          ctx.fillStyle=s.accent;ctx.font="400 19px 'DM Mono',monospace";ctx.fillText(s.detail,104,H*.835);
+          ctx.fillStyle="#e7e8e2";ctx.font="400 23px 'Yu Gothic','Arial',sans-serif";wrap(s.message,104,H*.89,W-220,34,3);
+          ctx.globalAlpha=.08;ctx.fillStyle="#fff";for(let y=0;y<H;y+=5)ctx.fillRect(0,y,W,1);ctx.globalAlpha=1;
+          if(!paused&&!reduced)raf=requestAnimationFrame(draw);
+        }
+        function selectScene(n){index=(n+scenes.length)%scenes.length;select.value=String(index);start=performance.now();sceneName.textContent=scenes[index].name;sceneNote.textContent=scenes[index].note;status.textContent="SCENE "+String(index+1).padStart(2,"0")+" / 10";draw(start)}
+        select.addEventListener("change",()=>selectScene(Number(select.value)));
+        document.getElementById("personalPrev").addEventListener("click",()=>selectScene(index-1));
+        document.getElementById("personalNext").addEventListener("click",()=>selectScene(index+1));
+        play.addEventListener("click",()=>{paused=!paused;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";if(!paused){start=performance.now();raf=requestAnimationFrame(draw)}else cancelAnimationFrame(raf)});
+        selectScene(0);
+        if(!reduced)raf=requestAnimationFrame(draw);else{paused=true;play.textContent="▶ RESUME"}
+      })();
+    </script>
     <script>
       (() => {
         const stage = document.querySelector("#stage");
@@ -4698,101 +4815,73 @@
         function drawJihankiFireworks(progress, p) {
           const q = clamp(progress, 0, 1);
           if (q <= 0) return;
+          // Each volley has its own launch point, start time and scale.
+          // The final gold-white chrysanthemum overlaps the last smaller shells.
           const bursts = [
-            [0.16, 0.29, 0, 1.0],
-            [0.83, 0.25, 0.09, 0.94],
-            [0.29, 0.7, 0.18, 0.82],
-            [0.72, 0.69, 0.27, 1.08],
-            [0.49, 0.19, 0.38, 0.88],
-            [0.12, 0.55, 0.48, 0.78],
-            [0.88, 0.48, 0.58, 0.92],
-            [0.37, 0.34, 0.68, 1.02],
-            [0.64, 0.39, 0.79, 0.9],
-            [0.5, 0.72, 0.88, 0.84],
+            [0.13,0.32,0.00,0.78],[0.84,0.29,0.055,0.82],
+            [0.32,0.68,0.12,0.68],[0.70,0.66,0.18,0.88],
+            [0.48,0.22,0.25,0.76],[0.09,0.55,0.31,0.66],
+            [0.91,0.50,0.37,0.78],[0.27,0.39,0.43,0.92],
+            [0.73,0.37,0.49,0.82],[0.50,0.72,0.55,0.74],
+            [0.17,0.22,0.61,0.92],[0.82,0.72,0.66,0.88],
+            [0.40,0.28,0.70,1.02],[0.62,0.57,0.74,0.98],
+            [0.22,0.70,0.79,0.94],[0.79,0.20,0.83,1.04],
+            [0.50,0.36,0.88,1.55],[0.50,0.36,0.91,1.22]
           ];
-          const span = 0.34,
-            unit = Math.min(width, height);
+          const unit = Math.min(width, height);
           c.save();
           c.globalCompositeOperation = "lighter";
           bursts.forEach((b, index) => {
+            const span = index >= 16 ? 0.30 : 0.16;
             const age = (q - b[2]) / span;
             if (age < 0 || age > 1) return;
-            const envelope = Math.pow(Math.sin(Math.PI * age), 0.72),
-              radius =
-                unit * (0.025 + 0.245 * Math.sin(Math.PI * age * 0.72)) * b[3];
-            const cx = width * b[0],
-              cy = height * b[1],
-              rotation = index * 0.173;
-            // Soft outer bloom and a fine inner halo.
-            c.globalAlpha = envelope * 0.16;
-            c.strokeStyle = p.accent;
-            c.lineWidth = Math.max(2, unit * 0.012);
-            c.beginPath();
-            c.arc(cx, cy, radius * 0.78, 0, Math.PI * 2);
-            c.stroke();
+            const envelope = Math.pow(Math.sin(Math.PI * age), 0.72);
+            const finale = index >= 16;
+            const radius = unit * (0.025 + (finale ? 0.30 : 0.235) *
+              Math.sin(Math.PI * age * 0.72)) * b[3];
+            const cx = width * b[0], cy = height * b[1];
+            const rotation = index * 0.173;
+            c.globalAlpha = envelope * (finale ? 0.24 : 0.16);
+            c.strokeStyle = finale ? p.paper : p.accent;
+            c.lineWidth = Math.max(2, unit * (finale ? 0.016 : 0.012));
+            c.beginPath(); c.arc(cx, cy, radius * 0.78, 0, Math.PI * 2); c.stroke();
             c.globalAlpha = envelope * 0.48;
             c.strokeStyle = p.paper;
             c.lineWidth = Math.max(1, unit * 0.002);
-            c.beginPath();
-            c.arc(cx, cy, radius * 0.12, 0, Math.PI * 2);
-            c.stroke();
-            for (let ray = 0; ray < 44; ray++) {
-              const angle = (ray * Math.PI * 2) / 44 + rotation,
-                variation = 0.78 + ((ray * 17 + index * 11) % 13) / 28;
-              const inner = radius * (0.1 + (ray % 4) * 0.018),
-                outer = radius * variation;
-              const color =
-                ray % 7 === 0
-                  ? p.paper
-                  : ray % 3 === 0
-                    ? p.secondary
-                    : p.accent;
-              c.globalAlpha = envelope * (0.34 + (ray % 5) * 0.075);
+            c.beginPath(); c.arc(cx, cy, radius * 0.12, 0, Math.PI * 2); c.stroke();
+            const rays = finale ? 72 : 44;
+            for (let ray = 0; ray < rays; ray++) {
+              const angle = ray * Math.PI * 2 / rays + rotation;
+              const variation = 0.78 + ((ray * 17 + index * 11) % 13) / 28;
+              const inner = radius * (0.1 + (ray % 4) * 0.018);
+              const outer = radius * variation;
+              const color = finale || ray % 7 === 0 ? p.paper :
+                ray % 3 === 0 ? p.secondary : p.accent;
+              c.globalAlpha = envelope * (finale ? 0.68 : 0.34 + (ray % 5) * 0.075);
               c.strokeStyle = color;
-              c.lineWidth = Math.max(
-                1,
-                unit * (ray % 7 === 0 ? 0.0032 : 0.0018),
-              );
+              c.lineWidth = Math.max(1, unit * (finale ? 0.0028 : ray % 7 === 0 ? 0.0032 : 0.0018));
               c.beginPath();
-              c.moveTo(
-                cx + Math.cos(angle) * inner,
-                cy + Math.sin(angle) * inner,
-              );
+              c.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
               c.quadraticCurveTo(
-                cx +
-                  Math.cos(angle) * outer * 0.78 -
-                  Math.sin(angle) * unit * 0.006,
-                cy +
-                  Math.sin(angle) * outer * 0.78 +
-                  Math.cos(angle) * unit * 0.006,
-                cx + Math.cos(angle) * outer,
-                cy + Math.sin(angle) * outer,
+                cx + Math.cos(angle) * outer * 0.78 - Math.sin(angle) * unit * 0.006,
+                cy + Math.sin(angle) * outer * 0.78 + Math.cos(angle) * unit * 0.006,
+                cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer
               );
               c.stroke();
-              c.fillStyle = p.paper;
-              c.globalAlpha = envelope * 0.72;
+              c.fillStyle = p.paper; c.globalAlpha = envelope * 0.72;
               c.beginPath();
-              c.arc(
-                cx + Math.cos(angle) * outer,
-                cy + Math.sin(angle) * outer,
-                Math.max(1, unit * 0.0025),
-                0,
-                Math.PI * 2,
-              );
+              c.arc(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer,
+                Math.max(1, unit * 0.0025), 0, Math.PI * 2);
               c.fill();
             }
-            // A few falling embers give each burst a longer, graceful tail.
-            for (let ember = 0; ember < 9; ember++) {
-              const angle = (ember * Math.PI * 2) / 9 + rotation + 0.12,
-                fall = age * unit * 0.1 * (0.6 + (ember % 4) * 0.16);
-              const ex =
-                cx + Math.cos(angle) * radius * 0.42 + Math.sin(angle) * fall;
+            for (let ember = 0; ember < (finale ? 20 : 9); ember++) {
+              const angle = ember * Math.PI * 2 / (finale ? 20 : 9) + rotation + 0.12;
+              const fall = age * unit * (finale ? 0.14 : 0.1) * (0.6 + (ember % 4) * 0.16);
+              const ex = cx + Math.cos(angle) * radius * 0.42 + Math.sin(angle) * fall;
               const ey = cy + Math.sin(angle) * radius * 0.42 + fall;
-              c.globalAlpha = envelope * 0.55;
+              c.globalAlpha = envelope * 0.58;
               c.fillStyle = ember % 3 === 0 ? p.paper : p.accent;
-              c.beginPath();
-              c.arc(ex, ey, Math.max(1, unit * 0.0022), 0, Math.PI * 2);
-              c.fill();
+              c.beginPath(); c.arc(ex, ey, Math.max(1, unit * 0.0022), 0, Math.PI * 2); c.fill();
             }
           });
           c.restore();
