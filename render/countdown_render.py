@@ -343,12 +343,12 @@ def analog_finish(image):
 
 
 def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
-    """Animate JIHANKI calibration and an analog-fireworks New Year outro."""
+    """Animate the JIHANKI opening and layered, long-form analog fireworks outro."""
     p=max(0.0,min(1.0,float(progress)))
     if p<=0 and mode!="intro": return image
     w,h=image.size
     overlay=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(overlay)
-    accent=(255,184,92); paper=(238,224,194)
+    accent=(255,184,92); paper=(238,224,194); secondary=(185,138,224)
     cx,cy=w//2,int(h*.52)
     ease=1-(1-p)**3
     if mode=="intro":
@@ -358,37 +358,50 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
             d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,max(0,fade-ring*22)),width=max(2,int(h*.003)))
         beam_y=int(h*(.22+.50*p))
         d.line((int(w*.12),beam_y,int(w*.88),beam_y),fill=(*accent,int(175*math.sin(math.pi*p))),width=max(2,int(h*.003)))
-        title_text="JIHANKI / 年越し特別放送"
-        title_font=fit_target_font(d,title_text,max(14,int(h*.018)),int(w*.78),custom,bold=True)
-        d.text((cx,int(h*.285)),title_text,font=title_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
-        status_font=font(max(11,int(h*.011)),custom)
-        d.text((cx,int(h*.91)),"NEW YEAR SIGNAL / 2027",font=status_font,fill=(*accent,int(190*math.sin(math.pi*p))),anchor="mm")
+        title_font=fit_target_font(d,"新年",max(16,int(h*.024)),int(w*.78),custom,bold=True)
+        d.text((cx,int(h*.285)),"新年",font=title_font,fill=(*paper,int(230*math.sin(math.pi*p))),anchor="mm")
         if p<.22:
             dark=Image.new("RGB",(w,h),(0,0,0))
             image=Image.blend(dark,image,0.55+0.45*(p/.22))
     elif mode=="outro":
-        bursts=((.19,.30,0,.78),(.81,.27,.22,.92),(.20,.68,.48,.66),(.80,.64,.70,.76),(.50,.17,.84,.54))
+        # Ten staggered volleys span the whole six-second outro.
+        bursts=((.16,.29,0,1.00),(.83,.25,.09,.94),(.29,.70,.18,.82),(.72,.69,.27,1.08),
+                (.49,.19,.38,.88),(.12,.55,.48,.78),(.88,.48,.58,.92),(.37,.34,.68,1.02),
+                (.64,.39,.79,.90),(.50,.72,.88,.84))
+        span=.34; unit=min(w,h)
         for index,(bx,by,delay,scale) in enumerate(bursts):
-            age=p*1.42-delay
+            age=(p-delay)/span
             if age<0 or age>1: continue
-            envelope=math.sin(math.pi*age)
-            radius=min(w,h)*(.012+.082*age)*scale
-            fx,fy=int(w*bx),int(h*by)
-            for ray in range(18):
-                angle=ray*math.tau/18+index*.21
-                inner=radius*(.16+(ray%3)*.035); outer=radius*(.72+(ray%4)*.09)
-                color=paper if ray%4==0 else accent
-                alpha=int(255*envelope*(.28+(ray%3)*.13))
+            envelope=math.sin(math.pi*age)**.72
+            radius=unit*(.025+.245*math.sin(math.pi*age*.72))*scale
+            fx,fy=w*bx,h*by; rotation=index*.173
+            d.ellipse((fx-radius*.78,fy-radius*.78,fx+radius*.78,fy+radius*.78),
+                      outline=(*accent,int(255*envelope*.16)),width=max(2,int(unit*.012)))
+            d.ellipse((fx-radius*.12,fy-radius*.12,fx+radius*.12,fy+radius*.12),
+                      outline=(*paper,int(255*envelope*.48)),width=max(1,int(unit*.002)))
+            for ray in range(44):
+                angle=ray*math.tau/44+rotation
+                variation=.78+((ray*17+index*11)%13)/28
+                inner=radius*(.10+(ray%4)*.018); outer=radius*variation
+                color=paper if ray%7==0 else secondary if ray%3==0 else accent
+                alpha=int(255*envelope*(.34+(ray%5)*.075))
                 d.line((fx+math.cos(angle)*inner,fy+math.sin(angle)*inner,
-                        fx+math.cos(angle)*outer,fy+math.sin(angle)*outer),fill=(*color,alpha),width=max(1,int(h*.0015)))
-                dot=max(1,int(h*.0018)); ox,oy=fx+math.cos(angle)*outer,fy+math.sin(angle)*outer
-                d.ellipse((ox-dot,oy-dot,ox+dot,oy+dot),fill=(*paper,alpha))
-            d.ellipse((fx-radius*.38,fy-radius*.38,fx+radius*.38,fy+radius*.38),
-                      outline=(*accent,int(255*envelope*.22)),width=max(1,int(h*.001)))
-        greeting="謹賀新年"
-        greeting_font=fit_target_font(d,greeting,max(13,int(h*.016)),int(w*.5),custom,bold=True)
-        d.text((cx,int(h*.90)),greeting,font=greeting_font,fill=(*paper,int(210*math.sin(math.pi*p))),anchor="mm")
+                        fx+math.cos(angle)*outer,fy+math.sin(angle)*outer),
+                       fill=(*color,alpha),width=max(1,int(unit*(.0032 if ray%7==0 else .0018)))
+                dot=max(1,int(unit*.0025)); ox,oy=fx+math.cos(angle)*outer,fy+math.sin(angle)*outer
+                d.ellipse((ox-dot,oy-dot,ox+dot,oy+dot),fill=(*paper,int(255*envelope*.72)))
+            for ember in range(9):
+                angle=ember*math.tau/9+rotation+.12
+                fall=age*unit*.10*(.6+(ember%4)*.16)
+                ex=fx+math.cos(angle)*radius*.42+math.sin(angle)*fall
+                ey=fy+math.sin(angle)*radius*.42+fall
+                dot=max(1,int(unit*.0022)); alpha=int(255*envelope*.55)
+                d.ellipse((ex-dot,ey-dot,ex+dot,ey+dot),fill=(*(paper if ember%3==0 else accent),alpha))
+        greeting="あけましておめでとうございます"
+        greeting_font=fit_target_font(d,greeting,max(13,int(h*.016)),int(w*.72),custom,bold=True)
+        d.text((cx,int(h*.90)),greeting,font=greeting_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
     return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
+
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=-1.0,outro_progress=0.0):
     image=background(w,h,palette); layout_frame(image,preset,palette)
@@ -406,7 +419,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         d.rounded_rectangle((int(w*.105),int(h*.12),int(w*.895),int(h*.245)),
             radius=max(8,int(h*.012)),fill="#080808",
             outline=rgba(palette["register"],palette["background"]),width=2)
-        label(d,"JIHANKI / 年越し特別放送",w,int(h*.165),tiny,palette["accent"])
+        label(d,"新年",w,int(h*.165),tiny,palette["accent"])
         label(d,title,w,int(h*.31),small,palette["paper"])
     elif preset["layout"]=="terminal":
         label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
