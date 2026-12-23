@@ -3416,7 +3416,7 @@
         function drawAnalog(remaining,total,preset,p){
           const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
           // The dial follows local wall-clock time from target minus the countdown lead-in.
-          const elapsedSeconds=Math.max(0,total-remaining),targetEpoch=target.value?new Date(target.value).getTime():Date.now(),startEpoch=targetEpoch-total*1000;
+          const elapsedSeconds=clamp(elapsed,0,total),targetEpoch=target.value?new Date(target.value).getTime():Date.now(),startEpoch=targetEpoch-total*1000;
           const clockDate=new Date(startEpoch+Math.min(elapsedSeconds,total)*1000),phase=clockDate.getMilliseconds()/1000,sec=clockDate.getSeconds()+phase,mins=clockDate.getMinutes()+sec/60,hours=(clockDate.getHours()%12)+mins/60;
           const damped=1-Math.exp(-9*phase)*(Math.cos(14*phase)+(9/14)*Math.sin(14*phase)),secondAngle=Math.floor(sec)*Math.PI/30+damped*Math.PI/30-Math.PI/2;
           c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
