@@ -3377,24 +3377,43 @@
           if(m==="hhmmss")return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
           return [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
         }
-        function targetUtc(){if(!target.value)return "";const d=new Date(target.value);return Number.isNaN(d.getTime())?"":d.toISOString().replace(".000Z","Z");}
+        function parseLocalDateTime(value){
+          const match=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,3}))?)?$/.exec(value||"");
+          if(!match)return null;
+          const [,year,month,day,hour,minute,second="0",fraction="0"]=match;
+          const parts=[Number(year),Number(month),Number(day),Number(hour),Number(minute),Number(second)];
+          const date=new Date(parts[0],parts[1]-1,parts[2],parts[3],parts[4],parts[5],Number(fraction.padEnd(3,"0")));
+          if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2]||date.getHours()!==parts[3]||date.getMinutes()!==parts[4]||date.getSeconds()!==parts[5])return null;
+          return date;
+        }
+        function targetUtc(){const d=parseLocalDateTime(target.value);return d?d.toISOString().replace(".000Z","Z"):"";}
         function localDateTimeValue(date){const pad=n=>String(n).padStart(2,"0");return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+pad(date.getHours())+":"+pad(date.getMinutes())+":"+pad(date.getSeconds());}
-        function syncDatePair(changed){const seconds=parseDuration();if(seconds===null)return false;const source=changed==="target"?target:changed==="start"?startDate:null;
-          if(source){if(!source.value)return false;const instant=new Date(source.value);if(Number.isNaN(instant.getTime()))return false;
+        function syncDatePair(changed){
+          const seconds=parseDuration();if(seconds===null)return false;
+          const source=changed==="target"?target:changed==="start"?startDate:null;
+          if(source){
+            const instant=parseLocalDateTime(source.value);if(!instant)return false;
             if(source===target)startDate.value=localDateTimeValue(new Date(instant.getTime()-seconds*1000));
             else target.value=localDateTimeValue(new Date(instant.getTime()+seconds*1000));
-          }else if(startDate.value){const instant=new Date(startDate.value);if(Number.isNaN(instant.getTime()))return false;target.value=localDateTimeValue(new Date(instant.getTime()+seconds*1000));}
-          else if(target.value){const instant=new Date(target.value);if(Number.isNaN(instant.getTime()))return false;startDate.value=localDateTimeValue(new Date(instant.getTime()-seconds*1000));}
-          else return false;
+          }else if(startDate.value){
+            const instant=parseLocalDateTime(startDate.value);if(!instant)return false;
+            target.value=localDateTimeValue(new Date(instant.getTime()+seconds*1000));
+          }else if(target.value){
+            const instant=parseLocalDateTime(target.value);if(!instant)return false;
+            startDate.value=localDateTimeValue(new Date(instant.getTime()-seconds*1000));
+          }else return false;
           return true;
         }
-        function commitSchedule(changed){if(changed==="duration"){const n=parseDuration();if(n===null){state.textContent="INVALID COUNTDOWN RANGE";return;}
-            leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");}
-          if(!syncDatePair(changed)){state.textContent="CHECK DATE / DURATION";syncCommand();update();return;}
-          elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();
+        function commitSchedule(changed,committed=false){
+          if(changed==="duration"){
+            const n=parseDuration();if(n===null){if(committed)state.textContent="INVALID COUNTDOWN RANGE";return false;}
+            if(committed)leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");
+          }
+          if(!syncDatePair(changed)){if(committed)state.textContent="CHECK DATE / DURATION";return false;}
+          elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();return true;
         }
         function targetLabel(){
-          if(!target.value)return "";const d=new Date(target.value);if(Number.isNaN(d.getTime()))return "";
+          const d=parseLocalDateTime(target.value);if(!d)return "";
           return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
         }
         function background(p){
@@ -3536,9 +3555,12 @@
         play.addEventListener("click",()=>{if(paused)playPreview();else{paused=true;play.textContent="▶ RESUME";state.textContent="PREVIEW PAUSED";}});
         restart.addEventListener("click",()=>{elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";state.textContent="PREVIEW RESET";update();});
         [label,hold,format,aspect,palette,fps,showTarget].forEach(input=>{input.addEventListener("input",()=>{syncCommand();update();});input.addEventListener("change",()=>{syncCommand();update();});});
-        target.addEventListener("change",()=>commitSchedule("target"));
-        startDate.addEventListener("change",()=>commitSchedule("start"));
-        leadIn.addEventListener("change",()=>commitSchedule("duration"));
+        target.addEventListener("input",()=>commitSchedule("target"));
+        target.addEventListener("change",()=>commitSchedule("target",true));
+        startDate.addEventListener("input",()=>commitSchedule("start"));
+        startDate.addEventListener("change",()=>commitSchedule("start",true));
+        leadIn.addEventListener("input",()=>commitSchedule("duration"));
+        leadIn.addEventListener("change",()=>commitSchedule("duration",true));
         presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;syncCommand();update();});
         copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
 
