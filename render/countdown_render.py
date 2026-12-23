@@ -343,12 +343,12 @@ def analog_finish(image):
 
 
 def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
-    """Animate the JIHANKI machine's opening calibration and closing receipt."""
+    """Animate JIHANKI calibration and an analog-fireworks New Year outro."""
     p=max(0.0,min(1.0,float(progress)))
     if p<=0 and mode!="intro": return image
     w,h=image.size
     overlay=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(overlay)
-    accent=(255,184,92); paper=(238,224,194); ink=(24,22,17)
+    accent=(255,184,92); paper=(238,224,194)
     cx,cy=w//2,int(h*.52)
     ease=1-(1-p)**3
     if mode=="intro":
@@ -358,34 +358,37 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
             d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,max(0,fade-ring*22)),width=max(2,int(h*.003)))
         beam_y=int(h*(.22+.50*p))
         d.line((int(w*.12),beam_y,int(w*.88),beam_y),fill=(*accent,int(175*math.sin(math.pi*p))),width=max(2,int(h*.003)))
-        title_text="JIHANKI / 年越しサービス"
+        title_text="JIHANKI / 年越し特別放送"
         title_font=fit_target_font(d,title_text,max(14,int(h*.018)),int(w*.78),custom,bold=True)
         d.text((cx,int(h*.285)),title_text,font=title_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
         status_font=font(max(11,int(h*.011)),custom)
-        d.text((cx,int(h*.91)),"MACHINE INITIALIZING  /  2027",font=status_font,fill=(*accent,int(190*math.sin(math.pi*p))),anchor="mm")
+        d.text((cx,int(h*.91)),"NEW YEAR SIGNAL / 2027",font=status_font,fill=(*accent,int(190*math.sin(math.pi*p))),anchor="mm")
         if p<.22:
             dark=Image.new("RGB",(w,h),(0,0,0))
             image=Image.blend(dark,image,0.55+0.45*(p/.22))
     elif mode=="outro":
-        # Receipt slides from the physical slot and settles with a slight paper bounce.
-        travel=ease
-        top=int(h*(.715-.035*travel))
-        bottom=min(int(h*.90),top+int(h*.20*travel))
-        left,right=int(w*.355),int(w*.645)
-        d.rounded_rectangle((left,top,right,bottom),radius=max(3,int(w*.004)),fill=(*paper,245),outline=(*accent,255),width=max(2,int(w*.002)))
-        if bottom-top>int(h*.08):
-            small=font(max(11,int(h*.012)),custom,bold=True)
-            tiny=font(max(10,int(h*.009)),custom)
-            d.text((cx,top+int(h*.027)),"JIHANKI / MEMORY RECEIPT",font=small,fill=(*ink,255),anchor="mm")
-            date=target_label or "令和9年1月1日（金）"
-            date_font=fit_target_font(d,date,max(12,int(h*.013)),right-left-12,custom,bold=True)
-            d.text((cx,top+int(h*.065)),date,font=date_font,fill=(*ink,255),anchor="mm")
-            d.line((left+12,top+int(h*.085),right-12,top+int(h*.085)),fill=(*ink,120),width=1)
-            d.text((cx,top+int(h*.112)),"HAPPY NEW YEAR",font=tiny,fill=(*ink,255),anchor="mm")
-            if travel>.88:
-                d.text((cx,top+int(h*.148)),"THANK YOU",font=tiny,fill=(*ink,255),anchor="mm")
+        bursts=((.19,.30,0,.78),(.81,.27,.22,.92),(.20,.68,.48,.66),(.80,.64,.70,.76),(.50,.17,.84,.54))
+        for index,(bx,by,delay,scale) in enumerate(bursts):
+            age=p*1.42-delay
+            if age<0 or age>1: continue
+            envelope=math.sin(math.pi*age)
+            radius=min(w,h)*(.012+.082*age)*scale
+            fx,fy=int(w*bx),int(h*by)
+            for ray in range(18):
+                angle=ray*math.tau/18+index*.21
+                inner=radius*(.16+(ray%3)*.035); outer=radius*(.72+(ray%4)*.09)
+                color=paper if ray%4==0 else accent
+                alpha=int(255*envelope*(.28+(ray%3)*.13))
+                d.line((fx+math.cos(angle)*inner,fy+math.sin(angle)*inner,
+                        fx+math.cos(angle)*outer,fy+math.sin(angle)*outer),fill=(*color,alpha),width=max(1,int(h*.0015)))
+                dot=max(1,int(h*.0018)); ox,oy=fx+math.cos(angle)*outer,fy+math.sin(angle)*outer
+                d.ellipse((ox-dot,oy-dot,ox+dot,oy+dot),fill=(*paper,alpha))
+            d.ellipse((fx-radius*.38,fy-radius*.38,fx+radius*.38,fy+radius*.38),
+                      outline=(*accent,int(255*envelope*.22)),width=max(1,int(h*.001)))
+        greeting="謹賀新年"
+        greeting_font=fit_target_font(d,greeting,max(13,int(h*.016)),int(w*.5),custom,bold=True)
+        d.text((cx,int(h*.90)),greeting,font=greeting_font,fill=(*paper,int(210*math.sin(math.pi*p))),anchor="mm")
     return Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
-
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0,intro_progress=-1.0,outro_progress=0.0):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
@@ -399,7 +402,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         d.rounded_rectangle((int(w*.105),int(h*.12),int(w*.895),int(h*.245)),
             radius=max(8,int(h*.012)),fill="#080808",
             outline=rgba(palette["register"],palette["background"]),width=2)
-        label(d,"JIHANKI / YEAR-END SERVICE",w,int(h*.165),tiny,palette["accent"])
+        label(d,"JIHANKI / NEW YEAR BROADCAST",w,int(h*.165),tiny,palette["accent"])
         label(d,title,w,int(h*.31),small,palette["paper"])
     elif preset["layout"]=="terminal":
         label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
@@ -409,6 +412,9 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
     text=format_countdown(math.ceil(remaining),fmt)
+    if preset["layout"]=="jihanki" and preset["display"]=="analog" and (outro_progress>0 or finale_progress>0):
+        image=jihanki_sequence_overlay(image,"outro",max(outro_progress,finale_progress),target_label,custom)
+        d=ImageDraw.Draw(image)
     if preset["display"]=="analog":
         clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
         draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"],clock_seconds)
@@ -421,10 +427,6 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
             f"{(int(analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name))%3600)//60:02d}")
         date_font=fit_target_font(d,date_text,max(20,int(h*.032)),int(w*.82),custom,bold=True)
         d.text((w//2,int(h*.82)),date_text,font=date_font,fill=palette["paper"],anchor="mm")
-        if preset["layout"]=="jihanki" and show_target and target_datetime:
-            date_text=japanese_date_label(target_datetime,timezone_name)
-            date_font=fit_target_font(d,date_text,max(14,int(h*.022)),int(w*.78),custom,bold=True)
-            d.text((w//2,int(h*.82)),date_text,font=date_font,fill=palette["paper"],anchor="mm")
     elif show_target and target_label:
         target_font=fit_target_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
         d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*.80)),target_label,
@@ -432,9 +434,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
         label(d,"JIHANKI / 年越しサービス",w,int(h*.165),tiny,palette["accent"])
-        d.rounded_rectangle((int(w*.80),int(h*.70),int(w*.875),int(h*.725)),
-            radius=max(3,int(h*.006)),fill="#050505",outline=palette["accent"],width=2)
-        label(d,"INSERT / MEMORY / RECEIVE",w,int(h*.885),tiny,palette["secondary"])
+        label(d,"2027 / NEW YEAR SIGNAL",w,int(h*.885),tiny,palette["secondary"])
         d.line((int(w*.34),int(h*.905),int(w*.66),int(h*.905)),
             fill=rgba(palette["register"],palette["background"]),width=2)
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
