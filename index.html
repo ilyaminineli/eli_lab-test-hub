@@ -3402,8 +3402,9 @@
         }
         function drawAnalog(remaining,total,preset,p){
           const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
-          // Countdown hands must advance clockwise; derive their positions from elapsed time.
-          const elapsedSeconds=Math.max(0,total-remaining),sec=elapsedSeconds%60,mins=(elapsedSeconds/60)%60,hours=(elapsedSeconds/3600)%12;
+          // The dial follows local wall-clock time from target minus the countdown lead-in.
+          const elapsedSeconds=Math.max(0,total-remaining),targetEpoch=target.value?new Date(target.value).getTime():Date.now(),startEpoch=targetEpoch-total*1000;
+          const clockDate=new Date(startEpoch+Math.min(elapsedSeconds,total)*1000),sec=clockDate.getSeconds()+clockDate.getMilliseconds()/1000,mins=clockDate.getMinutes()+sec/60,hours=(clockDate.getHours()%12)+mins/60;
           c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
           c.strokeStyle=p.accent;c.lineWidth=Math.max(5,height*.006);c.lineCap="round";c.shadowColor=p.accent;c.shadowBlur=height*.018;
           c.beginPath();c.arc(cx,cy,r+height*.012,-Math.PI/2,-Math.PI/2+Math.PI*2*elapsed);c.stroke();c.shadowBlur=0;
@@ -3493,7 +3494,7 @@
           }
           const q=v=>'"'+String(v).replace(/"/g,'\\"')+'"';
           commandNode.textContent="python render/countdown_render.py --scene new-year-2027 --preset "+presetSelect.value+
-            " --label "+q(label.value||"COUNTDOWN")+" --target-utc "+q(targetUtc())+" --target-label "+q(showTarget.checked?targetLabel():"")+
+            " --label "+q(label.value||"COUNTDOWN")+" --target-utc "+q(targetUtc())+" --target-label "+q(showTarget.checked?targetLabel():"")+" --timezone "+q(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC")+
             " --countdown-seconds "+seconds+" --hold-seconds "+zeroHold+" --format "+format.value+" --aspect "+aspect.value+
             " --palette "+palette.value+" --fps "+fps.value+(showTarget.checked?"":" --hide-target");
           meta.textContent=dims[0]+" × "+dims[1]+" · "+fps.value+" FPS · "+(seconds+zeroHold)+" SEC · "+((seconds+zeroHold)*Number(fps.value))+" FRAMES";
