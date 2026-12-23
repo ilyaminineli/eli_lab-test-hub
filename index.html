@@ -3579,11 +3579,12 @@
             drawAnalog(remaining,parseDuration()||1,preset,p);
             const targetDate=parseLocalDateTime(target.value),duration=parseDuration()||1,phaseElapsed=countdownElapsed();
             const clockDate=new Date((targetDate?targetDate.getTime():Date.now())-duration*1000+Math.min(phaseElapsed,duration)*1000);
-            const dateLine=preset.layout==="jihanki"&&showTarget.checked?japaneseDateTimeLabel(clockDate):
+            const japaneseLine=preset.layout==="jihanki"&&showTarget.checked;
+            const dateLine=japaneseLine?japaneseDateTimeLabel(clockDate):
               String(clockDate.getHours()).padStart(2,"0")+":"+String(clockDate.getMinutes()).padStart(2,"0");
             c.save();c.fillStyle=p.paper;c.globalAlpha=.97;
-            c.font=(preset.layout==="jihanki"&&showTarget.checked?"500 ":"600 ")+Math.max(20,height*(preset.layout==="jihanki"&&showTarget.checked?.032:.039))+
-              (preset.layout==="jihanki"&&showTarget.checked?'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif':'px "DejaVu Sans Mono",Consolas,monospace');
+            c.font=(japaneseLine?"500 ":"600 ")+Math.max(20,height*(japaneseLine ? .032 : .039))+
+              (japaneseLine?'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif':'px "DejaVu Sans Mono",Consolas,monospace');
             c.textAlign="center";c.textBaseline="middle";c.fillText(dateLine,width*.5,height*.82,width*.82);c.restore();
           }else{
             drawDigits(formatTime(remaining,format.value),preset,p);
