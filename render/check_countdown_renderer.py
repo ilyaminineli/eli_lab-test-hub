@@ -38,7 +38,7 @@ def main():
     intro_frame=render_frame(30,1280,720,"NEW YEAR","令和9年1月1日（金曜日）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",intro_progress=.5)
     outro_frame=render_frame(0,1280,720,"NEW YEAR","令和9年1月1日（金曜日）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",outro_progress=1.0)
     assert intro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI opening sequence must visibly animate."
-    assert outro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI receipt outro must visibly alter the final frame."
+    assert outro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI fireworks outro must visibly alter the final frame."
     assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
     assert analog_clock_seconds(new_year_target,60,0,"Europe/London")==0
     try: parse_target_utc("2027-01-01T00:00:00")
