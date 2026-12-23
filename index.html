@@ -3499,6 +3499,7 @@
           c.textAlign="right";c.textBaseline="bottom";c.fillText(String(Math.round(progress*100)).padStart(3,"0")+"%",x+w,y-height*.012);
           c.restore();
         }
+        // Broadcast-film pass: warm halation, fine grain, scanlines and lens falloff.
         function analogFinish(preset,p){
           c.save();
           const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22);
