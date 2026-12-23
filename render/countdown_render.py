@@ -394,7 +394,7 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
                 alpha=int(255*envelope*(.68 if finale else (.34+(ray%5)*.075)))
                 d.line((fx+math.cos(angle)*inner,fy+math.sin(angle)*inner,
                         fx+math.cos(angle)*outer,fy+math.sin(angle)*outer),
-                       fill=(*color,alpha),width=max(1,int(unit*(.0028 if finale else (.0032 if ray%7==0 else .0018))))
+                       fill=(*color,alpha),width=max(1,int(unit*(.0028 if finale else (.0032 if ray%7==0 else .0018)))))
                 dot=max(1,int(unit*.0025)); ox,oy=fx+math.cos(angle)*outer,fy+math.sin(angle)*outer
                 d.ellipse((ox-dot,oy-dot,ox+dot,oy+dot),fill=(*paper,int(255*envelope*.72)))
             count=20 if finale else 9
