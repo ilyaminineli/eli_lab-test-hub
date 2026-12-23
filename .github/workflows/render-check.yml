@@ -30,6 +30,29 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate browser preview
         run: python render/check_preview.py
+      - name: Validate countdown renderer
+        run: python check_countdown_renderer.py
+        working-directory: render
+      - name: Render analog countdown smoke test
+        run: |
+          python render/countdown_render.py --preset analog-classic --palette mono --target-utc "2027-01-01T00:00:03Z" --timezone UTC --countdown-seconds 3 --hold-seconds 2 --width 640 --height 360 --fps 30 --output smoke-countdowns
+          python - <<'PY'
+          import json, pathlib, subprocess
+          path = next(pathlib.Path("smoke-countdowns").glob("*.mp4"))
+          data = json.loads(subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries",
+              "stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames",
+              "-show_entries", "format=duration", "-of", "json", str(path)
+          ]))
+          stream = data["streams"][0]
+          assert stream["codec_name"] == "h264"
+          assert (stream["width"], stream["height"]) == (640, 360)
+          assert stream["r_frame_rate"] == "30/1"
+          assert stream["pix_fmt"] == "yuv420p"
+          assert stream["nb_frames"] == "150"
+          assert abs(float(data["format"]["duration"]) - 5.0) < .02
+          print("verified analog countdown", json.dumps(data, sort_keys=True))
+          PY
       - name: Render smoke suite
         run: python render/render.py --mode all --width 640 --height 360 --fps 30 --duration 3 --output smoke-renders
       - name: Verify delivery files
