@@ -3005,16 +3005,16 @@
         const ctx=canvas.getContext("2d"), select=document.getElementById("personalRecipient");
         const status=document.getElementById("personalStatus"), play=document.getElementById("personalPlay");
         const scenes=[
-          {name:"Shared studio / workbench",place:"A WORKSPACE OF IDEAS",note:"A quiet workspace after the last experiment of the year.",who:"Данило",accent:"#d6f36a",sky:"#172019",detail:"EWP · DALY SYNDROME · PLEIIR"},
-          {name:"Home / warm window",place:"A PLACE TO RETURN TO",note:"Warm light in the windows; a slow evening shared together.",who:"Семья",accent:"#e6b77d",sky:"#211b18",detail:"HOME · WINTER EVENING"},
-          {name:"Northern station / boiler room",place:"KARELIA · WINTER SIGNAL",note:"A northern industrial landscape, warmed by a few impossible lights.",who:"Герман",accent:"#b7c6d5",sky:"#111c28",detail:"КОТЕЛЬНАЯ №6 · КАЛЕВАЛА"},
-          {name:"Japanese route / memory landscape",place:"JAPAN · MEMORY ARCHIVE",note:"A route assembled from photographs, sound, notes and imagined stories.",who:"Юля",accent:"#d7a9b8",sky:"#1c1923",detail:"JIHANKI · ROUTE / MEMORY"},
-          {name:"Long-distance signal / quiet room",place:"A SIGNAL KEPT OPEN",note:"A small light left on for someone whose signal is missed.",who:"Юджин",accent:"#c4b6e2",sky:"#171625",detail:"友人 / EUGENE"},
-          {name:"New York / time-zone window",place:"NEW YORK · DISTANT SIGNAL",note:"A signal crossing the ocean and several time zones.",who:"Eric",accent:"#9fc8c2",sky:"#121f27",detail:"MOSCOW ↔ NEW YORK"},
-          {name:"Material archive / artist studio",place:"PLAYROOM COLLECTIVE",note:"Material studies, unfinished surfaces and the trace of time.",who:"Василий",accent:"#d5b18b",sky:"#211b17",detail:"INVENTUS · ГАРДЕРОБ ПАМЯТИ"},
-          {name:"Archive theatre / five-year reel",place:"ALEXANDER ZALOOPIN · 5 YEARS",note:"A projection room holding five years of shared transformations.",who:"Олег",accent:"#d6c18a",sky:"#211d17",detail:"PARALLEL VIENNA · 2026"},
-          {name:"Night route / open horizon",place:"A ROUTE NOT YET TAKEN",note:"A distant road and a few lights appearing in the winter dark.",who:"Макс",accent:"#a8c1d7",sky:"#131c27",detail:"NEW ROUTES · 2027"},
-          {name:"First light / quiet morning",place:"A NEW DAY, UNHURRIED",note:"The first pale light of the year, arriving without a rush.",who:"Артём",accent:"#c7b8a4",sky:"#211e1a",detail:"2027 · NEW BEGINNINGS"}
+          {accent:"#d6f36a",sky:"#172019"},
+          {accent:"#e6b77d",sky:"#211b18"},
+          {accent:"#b7c6d5",sky:"#111c28"},
+          {accent:"#d7a9b8",sky:"#1c1923"},
+          {accent:"#c4b6e2",sky:"#171625"},
+          {accent:"#9fc8c2",sky:"#121f27"},
+          {accent:"#d5b18b",sky:"#211b17"},
+          {accent:"#d6c18a",sky:"#211d17"},
+          {accent:"#a8c1d7",sky:"#131c27"},
+          {accent:"#c7b8a4",sky:"#211e1a"}
         ];
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let index=0,paused=reduced,raf=0,start=performance.now();
