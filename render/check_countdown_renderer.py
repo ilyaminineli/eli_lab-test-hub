@@ -33,8 +33,10 @@ def main():
     assert analog_preview.mode=="RGB" and analog_preview.size==(1280,720), "Analog preview should render a full-size RGB frame."
     finished=analog_finish(analog_preview)
     assert finished.size==analog_preview.size and finished.mode=="RGB", "Analog finishing pass must preserve frame dimensions and RGB output."
-    intro_frame=render_frame(30,1280,720,"NEW YEAR","令和9年1月1日（金）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",intro_progress=.5)
-    outro_frame=render_frame(0,1280,720,"NEW YEAR","令和9年1月1日（金）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",outro_progress=1.0)
+    intro_first=render_frame(30,1280,720,"NEW YEAR","令和9年1月1日（金曜日）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",intro_progress=0.0)
+    assert intro_first.tobytes()!=analog_preview.tobytes(), "JIHANKI intro should begin with a fade-in frame."
+    intro_frame=render_frame(30,1280,720,"NEW YEAR","令和9年1月1日（金曜日）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",intro_progress=.5)
+    outro_frame=render_frame(0,1280,720,"NEW YEAR","令和9年1月1日（金曜日）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",outro_progress=1.0)
     assert intro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI opening sequence must visibly animate."
     assert outro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI receipt outro must visibly alter the final frame."
     assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
@@ -56,16 +58,16 @@ def main():
         assert image.size==(640,360)
         previews.append(image.tobytes())
     assert len(set(previews))==len(previews), "Countdown presets must produce distinct rendered frames."
-    jihanki=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
+    jihanki=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金曜日）午前0時00分","mmss",PRESETS["new-year-jihanki"],PALETTES["amber"],None,True)
     assert jihanki.size==(640,360)
     finale_plain=render_frame(0,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["analog-classic"],PALETTES["mono"],None,True,60)
     finale_active=render_frame(0,640,360,"NEW YEAR 2027","01 JAN 2027 / 00:00","mmss",PRESETS["analog-classic"],PALETTES["mono"],None,True,60,finale_progress=.5)
     assert finale_plain.tobytes()!=finale_active.tobytes(), "Finale animation must alter the zero frame."
     for name in ("analog-broadcast","analog-classic","new-year-jihanki-clock"):
-        clock=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金）午前0時00分","mmss",PRESETS[name],PALETTES[PRESETS[name]["palette"]],None,True,120)
+        clock=render_frame(60,640,360,"NEW YEAR 2027","令和9年1月1日（金曜日）午前0時00分","mmss",PRESETS[name],PALETTES[PRESETS[name]["palette"]],None,True,120)
         assert clock.size==(640,360) and clock.getbbox() is not None
     from PIL import Image, ImageDraw
-    target="令和9年1月1日（金）午前0時00分"
+    target="令和9年1月1日（金曜日）午前0時00分"
     target_draw=ImageDraw.Draw(Image.new("RGB",(1080,1920)))
     target_font=fit_target_font(target_draw,target,74,885,None,bold=True)
     assert target_draw.textbbox((0,0),target,font=target_font)[2] <= 885
