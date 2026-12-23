@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -245,7 +246,17 @@ def analog_hand_angles(elapsed_seconds: float):
     )
 
 
-def draw_analog(d,w,h,remaining,total,palette,layout="center"):
+def analog_clock_seconds(target_utc, countdown_seconds: int, remaining: float, timezone_name: str="UTC") -> float:
+    """Return local wall-clock seconds at this countdown frame."""
+    if target_utc is None:
+        return max(0.0, float(countdown_seconds)-float(remaining))
+    zone=ZoneInfo(timezone_name)
+    elapsed=max(0.0,min(float(countdown_seconds),float(countdown_seconds)-float(remaining)))
+    moment=(target_utc-timedelta(seconds=countdown_seconds)+timedelta(seconds=elapsed)).astimezone(zone)
+    return moment.hour*3600+moment.minute*60+moment.second+moment.microsecond/1_000_000
+
+
+def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None):
     cy_ratio=.52 if layout=="jihanki" else .485
     radius_ratio=.17 if layout=="jihanki" else .205
     cx,cy=w//2,int(h*cy_ratio); r=min(int(h*radius_ratio),int(w*.22))
@@ -264,7 +275,7 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center"):
         a=math.radians(i*30-90); d.text((cx+math.cos(a)*r*.63,cy+math.sin(a)*r*.63),str(i),font=f,fill=palette["paper"],anchor="mm")
     # Countdown hands still sweep clockwise: their positions follow elapsed time,
     # not the decreasing remaining-time value.
-    angles=analog_hand_angles(total-remaining)
+    angles=analog_hand_angles(total-remaining if clock_seconds is None else clock_seconds)
     hands=[(angles[0],r*.43,max(5,int(h*.008)),palette["paper"]),
            (angles[1],r*.62,max(4,int(h*.005)),palette["accent"]),
            (angles[2],r*.76,max(2,int(h*.002)),palette["secondary"])]
@@ -273,7 +284,7 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center"):
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
 
 
-def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None):
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC"):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
@@ -295,7 +306,9 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
     text=format_countdown(remaining,fmt)
-    if preset["display"]=="analog": draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"])
+    if preset["display"]=="analog":
+        clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
+        draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"],clock_seconds)
     elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if show_target and target_label:
@@ -323,6 +336,7 @@ def main():
     p.add_argument("--label",default=None)
     p.add_argument("--target-utc",default=None)
     p.add_argument("--target-label",default=None)
+    p.add_argument("--timezone",default="UTC",help="IANA timezone used by the target datetime and analog clock.")
     p.add_argument("--countdown-seconds",type=int,default=None)
     p.add_argument("--hold-seconds",type=int,default=None)
     p.add_argument("--format",dest="display_format",choices=FORMATS,default=None)
@@ -346,6 +360,7 @@ def main():
     if w<640 or h<360 or w%2 or h%2: raise ValueError("Dimensions must be even and at least 640x360.")
     custom=a.font; font(max(16,int(min(w,h)*.02)),custom)
     target=parse_target_utc(a.target_utc or base.get("target_utc"))
+    ZoneInfo(a.timezone)  # Fail early for unknown timezone identifiers.
     title=(a.label if a.label is not None else base["label"]).strip() or "COUNTDOWN"
     target_text=a.target_label if a.target_label is not None else base.get("target_label")
     fmt=a.display_format or preset["display_format"]
@@ -354,7 +369,7 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     if a.preview_only:
         for suffix,value in (("start",seconds),("middle",seconds//2),("zero",0)):
-            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds)
+            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone)
             path=a.output/f"{stem}-{suffix}.png"; img.save(path,optimize=True); print(path)
         return
     ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
@@ -363,10 +378,10 @@ def main():
         folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
         for value in range(seconds,0,-1):
             image_path=folder/f"frame-{value:06d}.png"
-            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds).save(image_path,optimize=True)
+            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
             entries.append((image_path,1))
         zero=folder/"frame-zero.png"
-        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds).save(zero,optimize=True)
+        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
         entries.append((zero,hold))
         with concat.open("w",encoding="utf-8") as stream:
             for image_path,duration in entries:
