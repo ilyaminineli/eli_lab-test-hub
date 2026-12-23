@@ -3388,26 +3388,23 @@
         }
         function targetUtc(){const d=parseLocalDateTime(target.value);return d?d.toISOString().replace(".000Z","Z"):"";}
         function localDateTimeValue(date){const pad=n=>String(n).padStart(2,"0");return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+pad(date.getHours())+":"+pad(date.getMinutes())+":"+pad(date.getSeconds());}
+        function formatDuration(seconds){return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(v=>String(v).padStart(2,"0")).join(":");}
         function syncDatePair(changed){
-          const seconds=parseDuration();if(seconds===null)return false;
-          const source=changed==="target"?target:changed==="start"?startDate:null;
-          if(source){
-            const instant=parseLocalDateTime(source.value);if(!instant)return false;
-            if(source===target)startDate.value=localDateTimeValue(new Date(instant.getTime()-seconds*1000));
-            else target.value=localDateTimeValue(new Date(instant.getTime()+seconds*1000));
-          }else if(startDate.value){
-            const instant=parseLocalDateTime(startDate.value);if(!instant)return false;
-            target.value=localDateTimeValue(new Date(instant.getTime()+seconds*1000));
-          }else if(target.value){
-            const instant=parseLocalDateTime(target.value);if(!instant)return false;
-            startDate.value=localDateTimeValue(new Date(instant.getTime()-seconds*1000));
-          }else return false;
+          const seconds=parseDuration(),targetInstant=parseLocalDateTime(target.value);
+          if(changed==="start"){
+            const startInstant=parseLocalDateTime(startDate.value);if(!startInstant||!targetInstant)return false;
+            const difference=Math.round((targetInstant.getTime()-startInstant.getTime())/1000);
+            if(difference<1||difference>86400)return false;
+            leadIn.value=formatDuration(difference);return true;
+          }
+          if(seconds===null||!targetInstant)return false;
+          startDate.value=localDateTimeValue(new Date(targetInstant.getTime()-seconds*1000));
           return true;
         }
         function commitSchedule(changed,committed=false){
           if(changed==="duration"){
             const n=parseDuration();if(n===null){if(committed)state.textContent="INVALID COUNTDOWN RANGE";return false;}
-            if(committed)leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");
+            leadIn.value=formatDuration(n);
           }
           if(!syncDatePair(changed)){if(committed)state.textContent="CHECK DATE / DURATION";return false;}
           elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();return true;
@@ -3442,7 +3439,7 @@
         function drawAnalog(remaining,total,preset,p){
           const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),progress=clamp((total-remaining)/Math.max(1,total),0,1);
           // The dial follows local wall-clock time from target minus the countdown lead-in.
-          const elapsedSeconds=clamp(elapsed,0,total),targetEpoch=target.value?new Date(target.value).getTime():Date.now(),startEpoch=targetEpoch-total*1000;
+          const elapsedSeconds=clamp(elapsed,0,total),parsedTarget=parseLocalDateTime(target.value),targetEpoch=parsedTarget?parsedTarget.getTime():Date.now(),startEpoch=targetEpoch-total*1000;
           const clockDate=new Date(startEpoch+Math.min(elapsedSeconds,total)*1000),phase=clockDate.getMilliseconds()/1000,sec=clockDate.getSeconds()+phase,mins=clockDate.getMinutes()+sec/60,hours=(clockDate.getHours()%12)+mins/60;
           const impulse=Math.exp(-9*phase)*Math.sin(14*phase),damped=1-Math.exp(-9*phase)*(Math.cos(14*phase)+(9/14)*Math.sin(14*phase)),secondAngle=Math.floor(sec)*Math.PI/30+damped*Math.PI/30-Math.PI/2;
           c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
@@ -3458,7 +3455,9 @@
            {a:(mins+sec/60)*Math.PI/30-Math.PI/2+impulse*.12*Math.PI/180,len:r*.62,w:Math.max(4,height*.005),col:p.accent},
            {a:secondAngle,len:r*.76,w:Math.max(2,height*.002),col:p.secondary}]
           .forEach(hand=>{c.strokeStyle=hand.col;c.lineWidth=hand.w;c.lineCap="round";c.beginPath();c.moveTo(cx-Math.cos(hand.a)*r*.10,cy-Math.sin(hand.a)*r*.10);c.lineTo(cx+Math.cos(hand.a)*hand.len,cy+Math.sin(hand.a)*hand.len);c.stroke();});
-          c.fillStyle=p.accent;c.beginPath();c.arc(cx,cy,Math.max(6,height*.008),0,Math.PI*2);c.fill();c.restore();
+          c.fillStyle=p.accent;c.beginPath();c.arc(cx,cy,Math.max(6,height*.008),0,Math.PI*2);c.fill();
+           c.fillStyle=p.accent;c.globalAlpha=.9;c.font="600 "+Math.max(18,height*.022)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";
+           c.fillText(String(clockDate.getHours()).padStart(2,"0")+":"+String(clockDate.getMinutes()).padStart(2,"0"),cx,height*(preset.layout==="jihanki"?.715:.735));c.restore();
         }
         function drawDigits(text,preset,p){
           if(preset.display==="flap"){
@@ -3541,7 +3540,7 @@
             " --countdown-seconds "+seconds+" --hold-seconds "+zeroHold+" --format "+format.value+" --aspect "+aspect.value+
             " --palette "+palette.value+" --fps "+fps.value+(showTarget.checked?"":" --hide-target");
           meta.textContent=dims[0]+" × "+dims[1]+" · "+fps.value+" FPS · "+(seconds+zeroHold)+" SEC · "+((seconds+zeroHold)*Number(fps.value))+" FRAMES";
-          const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time",offset=new Date(target.value).getTimezoneOffset();
+          const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time",parsedTarget=parseLocalDateTime(target.value),offset=parsedTarget?parsedTarget.getTimezoneOffset():0;
           zoneNode.textContent=zone+" / UTC"+(offset<=0?"+":"-")+String(Math.floor(Math.abs(offset)/60)).padStart(2,"0")+":"+String(Math.abs(offset)%60).padStart(2,"0");
           state.textContent="READY / FIXED TARGET SEQUENCE";draw(remaining());
         }
@@ -3564,7 +3563,7 @@
         presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;syncCommand();update();});
         copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
 
-        function setRange(n){leadIn.value=[Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,"0")).join(":");syncDatePair("duration");elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();}
+        function setRange(n){leadIn.value=formatDuration(n);if(!syncDatePair("duration")){state.textContent="CHECK TARGET / DURATION";return;}elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();}
         document.querySelectorAll("[data-countdown-range]").forEach(button=>button.addEventListener("click",()=>setRange(Number(button.dataset.countdownRange))));
         const rangeTray=document.querySelector(".countdown-quick-ranges"),saveRange=document.getElementById("countdownSaveRange");
         function renderSavedRanges(){let saved=[];try{saved=JSON.parse(localStorage.getItem("eli-countdown-ranges")||"[]");}catch(_){}
