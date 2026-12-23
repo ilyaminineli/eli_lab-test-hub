@@ -3569,9 +3569,8 @@
             c.fillText("JIHANKI / 年越し特別放送",cx,height*.285);
             c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("NEW YEAR SIGNAL / 2027",cx,height*.91);
           }else{
-            drawJihankiFireworks(q,p);
-            c.globalAlpha=Math.sin(Math.PI*q)*.82;c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";
-            c.font="500 "+Math.max(13,height*.016)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.globalAlpha=Math.sin(Math.PI*q)*.55;c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";
+            c.font="500 "+Math.max(12,height*.012)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
             c.fillText("謹賀新年",cx,height*.90);
           }
           c.restore();
@@ -3608,7 +3607,7 @@
           if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
           if(preset.screen_profile==="crt")crt(p);
-          drawProgress(remaining,parseDuration()||1,preset,p);if(preset.display==="analog")analogFinish(preset,p);if(remaining===0)drawFinale(finaleProgress,preset,p);if(preset.layout==="jihanki"&&introProgress>=0)drawJihankiSequence("intro",introProgress,japaneseDateTimeLabel(parseLocalDateTime(startDate.value)),p);if(preset.layout==="jihanki"&&outroProgress>0)drawJihankiSequence("outro",outroProgress,targetDateLabel(),p);
+          drawProgress(remaining,parseDuration()||1,preset,p);if(preset.display==="analog")analogFinish(preset,p);if(remaining===0)drawFinale(finaleProgress,preset,p);if(preset.layout==="jihanki"&&introProgress>=0)drawJihankiSequence("intro",introProgress,japaneseDateTimeLabel(parseLocalDateTime(startDate.value)),p);
         }
         function parseDuration(){
           const a=leadIn.value.trim().split(":").map(Number);if(![1,2,3].includes(a.length)||a.some(v=>!Number.isInteger(v)||v<0))return null;
