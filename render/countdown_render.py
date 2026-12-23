@@ -244,8 +244,8 @@ def analog_hand_angles(elapsed_seconds: float):
     impulse=math.exp(-9*phase)*math.sin(14*phase)
     second=(math.floor(elapsed)%60+response)*6
     return (
-        (hours+minutes/60)*30-90+impulse*.025,
-        (minutes+seconds/60)*6-90+impulse*.12,
+        hours*30-90+impulse*.025,
+        minutes*6-90+impulse*.12,
         second-90,
     )
 
