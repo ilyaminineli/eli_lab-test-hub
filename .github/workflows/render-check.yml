@@ -106,5 +106,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eli-lab-motion-smoke-renders
-          path: smoke-renders/
+          path: |
+            smoke-renders/
+            smoke-jihanki/
           if-no-files-found: error
