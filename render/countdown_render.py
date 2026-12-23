@@ -286,6 +286,11 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None
     for angle,length,width,color in hands:
         a=math.radians(angle); d.line((cx-math.cos(a)*r*.10,cy-math.sin(a)*r*.10,cx+math.cos(a)*length,cy+math.sin(a)*length),fill=color,width=width)
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
+     if clock_seconds is not None:
+         clock_seconds=int(clock_seconds)%86400
+         clock_text=f"{clock_seconds//3600:02d}:{(clock_seconds%3600)//60:02d}"
+         time_font=font(max(18,int(h*.022)),bold=True)
+         d.text((cx,int(h*(.715 if layout=="jihanki" else .735))),clock_text,font=time_font,fill=palette["accent"],anchor="mm")
 
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0):
