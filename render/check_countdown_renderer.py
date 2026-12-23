@@ -29,6 +29,10 @@ def main():
     assert analog_clock_seconds(new_year_target,60,60,"Europe/London")==23*3600+59*60
     assert analog_clock_seconds(new_year_target,120,120,"Europe/London")==23*3600+58*60
     assert analog_clock_seconds(new_year_target,30,30,"Europe/London")==23*3600+59*60+30
+    analog_preview=render_frame(30,1280,720,"NEW YEAR","Reiwa 9 January 1 Friday 00:00","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London")
+    assert analog_preview.mode=="RGB" and analog_preview.size==(1280,720), "Analog preview should render a full-size RGB frame."
+    finished=analog_finish(analog_preview)
+    assert finished.size==analog_preview.size and finished.mode=="RGB", "Analog finishing pass must preserve frame dimensions and RGB output."
     assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
     assert analog_clock_seconds(new_year_target,60,0,"Europe/London")==0
     try: parse_target_utc("2027-01-01T00:00:00")
