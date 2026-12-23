@@ -52,6 +52,9 @@ def main():
     at_midnight=countdown_datetime(new_year_target,60,0,"Europe/London")
     assert japanese_date_label(before_midnight,"Europe/London")=="令和8年12月31日木曜日 23:59"
     assert japanese_date_label(at_midnight,"Europe/London")=="令和9年1月1日金曜日 00:00"
+    date_before_frame=render_frame(1,1280,720,"NEW YEAR","令和9年1月1日金曜日 00:00","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,60,new_year_target,"Europe/London")
+    date_at_frame=render_frame(0,1280,720,"NEW YEAR","令和9年1月1日金曜日 00:00","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,60,new_year_target,"Europe/London")
+    assert date_before_frame.crop((100,560,1180,620)).tobytes()!=date_at_frame.crop((100,560,1180,620)).tobytes(), "Rendered Japanese date must change from 31 Dec to 1 Jan at countdown zero."
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
     assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
