@@ -6,7 +6,8 @@ Local-first render workspace with independent **Titles**, **Logo**, and **Countd
 
 - **Titles** — bilingual event title compositions, calendar date input, the built-in ELI_LAB SVG, custom SVG import, aspect ratio, palettes, composition presets and title/vector motion.
 - **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
-- **Countdown** — a separate module boundary for New Year countdowns and custom YouTube countdowns. The UI section is scaffolded; its dedicated renderer is the next implementation stage.
+- **Countdown** — a deterministic New Year / custom countdown renderer with analog clock presets, timezone-aware Japanese date labels, and an evolving 25-second fireworks finale for the New Year / JIHANKI Clock preset.
+- **Personal Scenes** — a second section in Countdown Studio with ten recipient-specific greeting screens. Each scene has its own location concept, palette, analog clock, restrained environmental motion and message text; the scene selector previews the set as one connected film sequence.
 
 ## Preset architecture
 
@@ -81,7 +82,7 @@ See `render/TITLES.md` for Title Studio and `render/README.md` for the standalon
 
 ## Countdown renderer
 
-The Countdown module is independent of the title renderer. Its default scene starts at 10:00, reaches zero, then holds for five seconds.
+The Countdown module is independent of the title renderer. Its default scene starts at 10:00, reaches zero, then holds for five seconds. The New Year / JIHANKI Clock preset adds a 6-second machine intro and a 25-second fireworks outro; the finale uses staggered volleys and a larger overlapping final shell while preserving the clock and date readout.
 
 ```bash
 python render/countdown_render.py --scene new-year-2027
