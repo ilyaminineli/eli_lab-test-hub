@@ -70,11 +70,29 @@ def main() -> None:
             assert analog_hash != digital_hash, "Analog clock should be visually distinct from digital."
             page.locator("#countdownPreset").select_option("new-year-jihanki-clock")
             assert page.locator("#countdownPalette").input_value() == "amber"
-            page.locator("#countdownStart").fill("2026-12-31T23:59:00")
-            page.locator("#countdownLeadIn").fill("00:01:00")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Start + one minute must roll over to New Year."
-            page.locator("#countdownTarget").fill("2027-01-01T00:00:00")
-            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59"), "Editing the target must back-calculate the start."
+            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Debug start must be 31 Dec 2026 23:59:30."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Debug target must be 1 Jan 2027 00:00:00."
+            assert page.locator("#countdownLeadIn").input_value() == "00:00:30", "Debug duration must be exactly 30 seconds."
+            assert page.locator("#countdownReadout").inner_text() == "00:30", "Digital readout must use the same 30-second interval."
+            assert "--countdown-seconds 30" in page.locator("#countdownExportCommand").inner_text(), "Export duration must match the date pair."
+            expected_target_utc = page.locator("#countdownTarget").evaluate("(el) => new Date(el.value).toISOString().replace('.000Z','Z')")
+            assert expected_target_utc in page.locator("#countdownExportCommand").inner_text(), "Export target must match the local target instant."
+            # A partially edited datetime must not rewrite the other endpoint until the edit is committed.
+            page.locator("#countdownTarget").evaluate("(el) => { el.value='2027-01-01T00:01:00'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Typing into target must not mutate start before commit."
+            page.locator("#countdownTarget").dispatch_event("change")
+            assert page.locator("#countdownStart").input_value().startswith("2027-01-01T00:00:30"), "Target edit must back-calculate start by exactly 30 seconds."
+            page.locator("#countdownStart").evaluate("(el) => { el.value='2026-12-31T23:59:30'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:01:00"), "Typing into start must not mutate target before commit."
+            page.locator("#countdownStart").dispatch_event("change")
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Start edit must recalculate target by exactly 30 seconds."
+            page.locator("#countdownLeadIn").fill("00:00:45")
+            page.locator("#countdownLeadIn").dispatch_event("change")
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:15"), "Duration edit must preserve start and recalculate target."
+            assert "--countdown-seconds 45" in page.locator("#countdownExportCommand").inner_text(), "Export duration must follow the edited range."
+            page.locator("#countdownLeadIn").fill("00:00:30")
+            page.locator("#countdownLeadIn").dispatch_event("change")
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Restored 30-second range must restore the exact New Year target."
             page.locator("#countdownPreset").select_option("analog-broadcast")
             before_clock = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.32,c.height*.30,c.width*.36,c.height*.36).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownPlay").click()
