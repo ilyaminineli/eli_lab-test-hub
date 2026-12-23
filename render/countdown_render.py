@@ -309,7 +309,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,"TEMPORAL ARCHIVE / COUNTDOWN",w,int(h*.135),tiny,palette["secondary"],"left")
         label(d,title,w,int(h*.26),small,palette["paper"],"left")
     else: label(d,title,w,int(h*.22),small,palette["secondary"])
-    text=format_countdown(remaining,fmt)
+    text=format_countdown(math.ceil(remaining),fmt)
     if preset["display"]=="analog":
         clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
         draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"],clock_seconds)
@@ -341,7 +341,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         fx.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,alpha),width=max(2,int(min(w,h)*.004)))
         if preset["layout"] not in {"jihanki","archive","terminal"}:
             fx.text((w//2,int(h*.87)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
-                    fill=(*paper,int(255*(1-progress*.72))),anchor="mm")
+                    fill=(*paper,int(255*(1-progress))),anchor="mm")
         image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
     return image
 
