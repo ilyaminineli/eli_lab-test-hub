@@ -3355,7 +3355,7 @@
         const state=document.getElementById("countdownState"),play=document.getElementById("countdownPlay");
         const restart=document.getElementById("countdownRestart"),label=document.getElementById("countdownLabel");
         const target=document.getElementById("countdownTarget"),startDate=document.getElementById("countdownStart"),leadIn=document.getElementById("countdownLeadIn");
-        const hold=document.getElementById("countdownHold"),format=document.getElementById("countdownFormat");
+        const hold=document.getElementById("countdownHold"),intro=document.getElementById("countdownIntro"),outro=document.getElementById("countdownOutro"),format=document.getElementById("countdownFormat");
         const presetSelect=document.getElementById("countdownPreset"),aspect=document.getElementById("countdownAspect");
         const palette=document.getElementById("countdownPalette"),fps=document.getElementById("countdownFps");
         const showTarget=document.getElementById("countdownShowTarget"),readout=document.getElementById("countdownReadout");
@@ -3600,7 +3600,7 @@
         function playPreview(){const n=parseDuration();if(n===null){state.textContent="INVALID LEAD-IN";return;}if(elapsed>=n+Number(hold.value))elapsed=0;paused=false;started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="PREVIEW PLAYING / FIXED SEQUENCE";}
         play.addEventListener("click",()=>{if(paused)playPreview();else{paused=true;play.textContent="▶ RESUME";state.textContent="PREVIEW PAUSED";}});
         restart.addEventListener("click",()=>{elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";state.textContent="PREVIEW RESET";update();});
-        [label,hold,format,aspect,palette,fps,showTarget].forEach(input=>{input.addEventListener("input",()=>{syncCommand();update();});input.addEventListener("change",()=>{syncCommand();update();});});
+        [label,hold,intro,outro,format,aspect,palette,fps,showTarget].forEach(input=>{input.addEventListener("input",()=>{syncCommand();update();});input.addEventListener("change",()=>{syncCommand();update();});});
         target.addEventListener("input",()=>commitSchedule("target"));
         target.addEventListener("change",()=>commitSchedule("target",true));
         startDate.addEventListener("input",()=>commitSchedule("start"));
