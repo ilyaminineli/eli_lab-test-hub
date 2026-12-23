@@ -364,39 +364,48 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
             dark=Image.new("RGB",(w,h),(0,0,0))
             image=Image.blend(dark,image,0.55+0.45*(p/.22))
     elif mode=="outro":
-        # Ten staggered volleys span the whole six-second outro.
-        bursts=((.16,.29,0,1.00),(.83,.25,.09,.94),(.29,.70,.18,.82),(.72,.69,.27,1.08),
-                (.49,.19,.38,.88),(.12,.55,.48,.78),(.88,.48,.58,.92),(.37,.34,.68,1.02),
-                (.64,.39,.79,.90),(.50,.72,.88,.84))
-        span=.34; unit=min(w,h)
+        # Eighteen staggered shells build across the full 24-second finale.
+        bursts=((.13,.32,.00,.78),(.84,.29,.055,.82),(.32,.68,.12,.68),(.70,.66,.18,.88),
+                (.48,.22,.25,.76),(.09,.55,.31,.66),(.91,.50,.37,.78),(.27,.39,.43,.92),
+                (.73,.37,.49,.82),(.50,.72,.55,.74),(.17,.22,.61,.92),(.82,.72,.66,.88),
+                (.40,.28,.70,1.02),(.62,.57,.74,.98),(.22,.70,.79,.94),(.79,.20,.83,1.04),
+                (.50,.36,.88,1.55),(.50,.36,.91,1.22))
+        unit=min(w,h)
         for index,(bx,by,delay,scale) in enumerate(bursts):
+            finale=index>=16
+            span=.30 if finale else .16
             age=(p-delay)/span
             if age<0 or age>1: continue
             envelope=math.sin(math.pi*age)**.72
-            radius=unit*(.025+.245*math.sin(math.pi*age*.72))*scale
+            radius=unit*(.025+(.30 if finale else .235)*math.sin(math.pi*age*.72))*scale
             fx,fy=w*bx,h*by; rotation=index*.173
+            ring_color=paper if finale else accent
             d.ellipse((fx-radius*.78,fy-radius*.78,fx+radius*.78,fy+radius*.78),
-                      outline=(*accent,int(255*envelope*.16)),width=max(2,int(unit*.012)))
+                      outline=(*ring_color,int(255*envelope*(.24 if finale else .16))),
+                      width=max(2,int(unit*(.016 if finale else .012))))
             d.ellipse((fx-radius*.12,fy-radius*.12,fx+radius*.12,fy+radius*.12),
                       outline=(*paper,int(255*envelope*.48)),width=max(1,int(unit*.002)))
-            for ray in range(44):
-                angle=ray*math.tau/44+rotation
+            rays=72 if finale else 44
+            for ray in range(rays):
+                angle=ray*math.tau/rays+rotation
                 variation=.78+((ray*17+index*11)%13)/28
                 inner=radius*(.10+(ray%4)*.018); outer=radius*variation
-                color=paper if ray%7==0 else secondary if ray%3==0 else accent
-                alpha=int(255*envelope*(.34+(ray%5)*.075))
+                color=paper if finale or ray%7==0 else secondary if ray%3==0 else accent
+                alpha=int(255*envelope*(.68 if finale else (.34+(ray%5)*.075)))
                 d.line((fx+math.cos(angle)*inner,fy+math.sin(angle)*inner,
                         fx+math.cos(angle)*outer,fy+math.sin(angle)*outer),
-                       fill=(*color,alpha),width=max(1,int(unit*(.0032 if ray%7==0 else .0018))))
+                       fill=(*color,alpha),width=max(1,int(unit*(.0028 if finale else (.0032 if ray%7==0 else .0018))))
                 dot=max(1,int(unit*.0025)); ox,oy=fx+math.cos(angle)*outer,fy+math.sin(angle)*outer
                 d.ellipse((ox-dot,oy-dot,ox+dot,oy+dot),fill=(*paper,int(255*envelope*.72)))
-            for ember in range(9):
-                angle=ember*math.tau/9+rotation+.12
-                fall=age*unit*.10*(.6+(ember%4)*.16)
+            count=20 if finale else 9
+            for ember in range(count):
+                angle=ember*math.tau/count+rotation+.12
+                fall=age*unit*(.14 if finale else .10)*(.6+(ember%4)*.16)
                 ex=fx+math.cos(angle)*radius*.42+math.sin(angle)*fall
                 ey=fy+math.sin(angle)*radius*.42+fall
-                dot=max(1,int(unit*.0022)); alpha=int(255*envelope*.55)
-                d.ellipse((ex-dot,ey-dot,ex+dot,ey+dot),fill=(*(paper if ember%3==0 else accent),alpha))
+                dot=max(1,int(unit*.0022)); alpha=int(255*envelope*.58)
+                ember_color=paper if ember%3==0 else accent
+                d.ellipse((ex-dot,ey-dot,ex+dot,ey+dot),fill=(*ember_color,alpha))
         greeting="あけましておめでとうございます"
         greeting_font=fit_target_font(d,greeting,max(13,int(h*.016)),int(w*.72),custom,bold=True)
         d.text((cx,int(h*.90)),greeting,font=greeting_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
