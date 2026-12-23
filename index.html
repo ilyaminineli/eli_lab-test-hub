@@ -3583,6 +3583,7 @@
           background(p);frame(preset.layout,p);if(preset.layout==="jihanki"&&preset.display==="analog")drawJihankiFireworks(outroProgress>0?outroProgress:finaleProgress,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
           if(preset.layout==="terminal"){labelText("ELI_LAB / TEMPORAL SIGNAL",height*.115,p,"left",Math.max(11,height*.012));labelText(title,height*.22,p,"left",Math.max(13,height*.02));}
           else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
+          else if(preset.layout==="jihanki"){labelText("JIHANKI / 年越し特別放送",height*.165,p,"center",Math.max(11,height*.012));labelText(title,height*.31,p,"center",Math.max(13,height*.02));}
           else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
           if(preset.display==="analog"){
             drawAnalog(remaining,parseDuration()||1,preset,p);
