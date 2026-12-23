@@ -3414,14 +3414,14 @@
           return size;
         }
         function drawAnalog(remaining,total,preset,p){
-          const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),elapsed=clamp((total-remaining)/Math.max(1,total),0,1);
+          const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),progress=clamp((total-remaining)/Math.max(1,total),0,1);
           // The dial follows local wall-clock time from target minus the countdown lead-in.
           const elapsedSeconds=clamp(elapsed,0,total),targetEpoch=target.value?new Date(target.value).getTime():Date.now(),startEpoch=targetEpoch-total*1000;
           const clockDate=new Date(startEpoch+Math.min(elapsedSeconds,total)*1000),phase=clockDate.getMilliseconds()/1000,sec=clockDate.getSeconds()+phase,mins=clockDate.getMinutes()+sec/60,hours=(clockDate.getHours()%12)+mins/60;
           const impulse=Math.exp(-9*phase)*Math.sin(14*phase),damped=1-Math.exp(-9*phase)*(Math.cos(14*phase)+(9/14)*Math.sin(14*phase)),secondAngle=Math.floor(sec)*Math.PI/30+damped*Math.PI/30-Math.PI/2;
           c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
           c.strokeStyle=p.accent;c.lineWidth=Math.max(5,height*.006);c.lineCap="round";c.shadowColor=p.accent;c.shadowBlur=height*.018;
-          c.beginPath();c.arc(cx,cy,r+height*.012,-Math.PI/2,-Math.PI/2+Math.PI*2*elapsed);c.stroke();c.shadowBlur=0;
+          c.beginPath();c.arc(cx,cy,r+height*.012,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);c.stroke();c.shadowBlur=0;
           c.fillStyle=p.shade;c.beginPath();c.arc(cx,cy,r*.91,0,Math.PI*2);c.fill();
           for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,major=i%5===0,ro=r*(major?.84:.88),ri=r*(major?.73:.82);
             c.strokeStyle=major?p.paper:p.secondary;c.globalAlpha=major?.9:.48;c.lineWidth=major?Math.max(3,height*.003):Math.max(1,height*.0012);
