@@ -239,10 +239,13 @@ def analog_hand_angles(elapsed_seconds: float):
     seconds=elapsed%60
     minutes=(elapsed/60)%60
     hours=(elapsed/3600)%12
+    phase=elapsed%1.0
+    response=1-math.exp(-9*phase)*(math.cos(14*phase)+(9/14)*math.sin(14*phase))
+    second=(math.floor(elapsed)%60+response)*6
     return (
         (hours+minutes/60)*30-90,
         (minutes+seconds/60)*6-90,
-        seconds*6-90,
+        second-90,
     )
 
 
@@ -284,7 +287,7 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
 
 
-def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC"):
+def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0):
     image=background(w,h,palette); layout_frame(image,preset,palette); d=ImageDraw.Draw(image)
     small=font(max(12,int(min(w,h)*.012)),custom)
     tiny=font(max(10,int(min(w,h)*.009)),custom)
@@ -326,6 +329,18 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
     draw_progress(image,remaining,countdown_total if countdown_total is not None else max(1,remaining),preset,palette)
+    if finale_progress>0:
+        progress=max(0.0,min(1.0,float(finale_progress)))
+        overlay=Image.new("RGBA",image.size,(0,0,0,0)); fx=ImageDraw.Draw(overlay)
+        cx,cy=w//2,int(h*(.52 if preset["layout"]=="jihanki" else .485))
+        radius=int(min(w,h)*(.055+.25*progress))
+        alpha=int(190*(1-progress))
+        accent=tuple(int(palette["accent"].lstrip("#")[i:i+2],16) for i in (0,2,4))
+        paper=tuple(int(palette["paper"].lstrip("#")[i:i+2],16) for i in (0,2,4))
+        fx.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,alpha),width=max(2,int(min(w,h)*.004)))
+        fx.text((w//2,int(h*.91)),"TARGET REACHED",font=font(max(12,int(h*.016)),custom,bold=True),
+                fill=(*paper,int(255*(1-progress*.72))),anchor="mm")
+        image=Image.alpha_composite(image.convert("RGBA"),overlay).convert("RGB")
     return image
 
 
@@ -369,7 +384,7 @@ def main():
     a.output.mkdir(parents=True,exist_ok=True)
     if a.preview_only:
         for suffix,value in (("start",seconds),("middle",seconds//2),("zero",0)):
-            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone)
+            img=render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,1.0 if suffix=="zero" else 0.0)
             path=a.output/f"{stem}-{suffix}.png"; img.save(path,optimize=True); print(path)
         return
     ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
@@ -380,9 +395,17 @@ def main():
             image_path=folder/f"frame-{value:06d}.png"
             render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
             entries.append((image_path,1))
-        zero=folder/"frame-zero.png"
-        render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
-        entries.append((zero,hold))
+        animation_seconds=min(1.2,float(hold)); animation_frames=max(1,round(animation_seconds*fps))
+        for frame_index in range(animation_frames):
+            progress=frame_index/max(1,animation_frames-1)
+            image_path=folder/f"finale-{frame_index:06d}.png"
+            render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,progress).save(image_path,optimize=True)
+            entries.append((image_path,1/fps))
+        remaining_hold=max(0.0,hold-animation_frames/fps)
+        if remaining_hold>0:
+            zero=folder/"frame-zero.png"
+            render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
+            entries.append((zero,remaining_hold))
         with concat.open("w",encoding="utf-8") as stream:
             for image_path,duration in entries:
                 path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
