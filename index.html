@@ -2473,6 +2473,16 @@
               <small>Keep the final zero visible.</small>
             </div>
             <div class="countdown-field">
+              <label for="countdownIntro">Intro · seconds</label>
+              <input id="countdownIntro" type="number" value="0" min="0" max="60" step="1" />
+              <small>Machine wake-up before the countdown.</small>
+            </div>
+            <div class="countdown-field">
+              <label for="countdownOutro">Outro · seconds</label>
+              <input id="countdownOutro" type="number" value="0" min="0" max="60" step="1" />
+              <small>Receipt and closing hold after zero.</small>
+            </div>
+            <div class="countdown-field">
               <label for="countdownFormat">Time display</label>
               <select id="countdownFormat">
                 <option value="auto" selected>Automatic</option>
@@ -3413,6 +3423,10 @@
           const d=parseLocalDateTime(target.value);if(!d)return "";
           return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
         }
+        function targetDateLabel(){
+          const d=parseLocalDateTime(target.value);if(!d)return "";
+          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"short"}).format(d);
+        }
         function background(p){
           c.fillStyle=p.background;c.fillRect(0,0,width,height);
           const g=c.createRadialGradient(width*.5,height*.48,0,width*.5,height*.48,Math.max(width,height)*.78);
@@ -3533,6 +3547,10 @@
             const clockText=String(clockDate.getHours()).padStart(2,"0")+":"+String(clockDate.getMinutes()).padStart(2,"0");
             c.save();c.fillStyle=p.paper;c.globalAlpha=.98;c.font="600 "+Math.max(30,height*.039)+'px "DejaVu Sans Mono",Consolas,monospace';
             c.textAlign="center";c.textBaseline="middle";c.fillText(clockText,width*.5,height*(preset.layout==="jihanki"?.76:.82));c.restore();
+            if(preset.layout==="jihanki"&&showTarget.checked&&targetDateLabel()){
+              c.save();c.fillStyle=p.paper;c.globalAlpha=.92;c.font="500 "+Math.max(13,height*.022)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+              c.textAlign="center";c.textBaseline="middle";c.fillText(targetDateLabel(),width*.5,height*.82,width*.78);c.restore();
+            }
           }else{
             drawDigits(formatTime(remaining,format.value),preset,p);
             if(showTarget.checked&&targetLabel()){
@@ -3556,15 +3574,17 @@
         function syncCommand(){
           const seconds=parseDuration(),zeroHold=Number(hold.value),dims=dimensions[aspect.value]||dimensions["16:9"];
           monitor.dataset.aspect=aspect.value;canvas.width=dims[0];canvas.height=dims[1];width=dims[0];height=dims[1];
-          if(seconds===null||!Number.isInteger(zeroHold)||zeroHold<1||zeroHold>120||!target.value||!targetUtc()||!startDate.value){
+          const introSeconds=Number(intro.value),outroSeconds=Number(outro.value);
+          if(seconds===null||!Number.isInteger(zeroHold)||zeroHold<1||zeroHold>120||!Number.isInteger(introSeconds)||introSeconds<0||introSeconds>60||!Number.isInteger(outroSeconds)||outroSeconds<0||outroSeconds>60||!target.value||!targetUtc()||!startDate.value){
             state.textContent="CHECK DATE / DURATION / HOLD";commandNode.textContent="Correct the countdown inputs to produce a render command.";meta.textContent="INVALID CONFIGURATION";draw(0);return;
           }
           const q=v=>'"'+String(v).replace(/"/g,'\\"')+'"';
           commandNode.textContent="python render/countdown_render.py --scene new-year-2027 --preset "+presetSelect.value+
             " --label "+q(label.value||"COUNTDOWN")+" --target-utc "+q(targetUtc())+" --target-label "+q(showTarget.checked?targetLabel():"")+" --timezone "+q(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC")+
-            " --countdown-seconds "+seconds+" --hold-seconds "+zeroHold+" --format "+format.value+" --aspect "+aspect.value+
+            " --countdown-seconds "+seconds+" --hold-seconds "+zeroHold+" --intro-seconds "+introSeconds+" --outro-seconds "+outroSeconds+" --format "+format.value+" --aspect "+aspect.value+
             " --palette "+palette.value+" --fps "+fps.value+(showTarget.checked?"":" --hide-target");
-          meta.textContent=dims[0]+" × "+dims[1]+" · "+fps.value+" FPS · "+(seconds+zeroHold)+" SEC · "+((seconds+zeroHold)*Number(fps.value))+" FRAMES";
+          const fullDuration=seconds+zeroHold+introSeconds+outroSeconds;
+          meta.textContent=dims[0]+" × "+dims[1]+" · "+fps.value+" FPS · "+fullDuration+" SEC · "+(fullDuration*Number(fps.value))+" FRAMES";
           const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time",parsedTarget=parseLocalDateTime(target.value),offset=parsedTarget?parsedTarget.getTimezoneOffset():0;
           zoneNode.textContent=zone+" / UTC"+(offset<=0?"+":"-")+String(Math.floor(Math.abs(offset)/60)).padStart(2,"0")+":"+String(Math.abs(offset)%60).padStart(2,"0");
           state.textContent="READY / FIXED TARGET SEQUENCE";draw(remaining());
@@ -3585,7 +3605,8 @@
         startDate.addEventListener("change",()=>commitSchedule("start",true));
         leadIn.addEventListener("input",()=>commitSchedule("duration"));
         leadIn.addEventListener("change",()=>commitSchedule("duration",true));
-        presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;syncCommand();update();});
+        presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;
+          const jihanki=presetSelect.value==="new-year-jihanki-clock";intro.value=jihanki?"6":"0";outro.value=jihanki?"6":"0";syncCommand();update();});
         copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
 
         function setRange(n){leadIn.value=formatDuration(n);if(!syncDatePair("duration")){state.textContent="CHECK TARGET / DURATION";return;}elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();}
