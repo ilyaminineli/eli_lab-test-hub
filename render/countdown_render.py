@@ -261,7 +261,7 @@ def analog_clock_seconds(target_utc, countdown_seconds: int, remaining: float, t
 
 
 def countdown_datetime(target_datetime,countdown_seconds,remaining,timezone_name="UTC"):
-    """Return the simulated local datetime at this countdown frame."""
+    """Return the simulated local datetime at this countdown frame, including era rollover."""
     if target_datetime is None:
         return None
     elapsed=max(0.0,min(float(countdown_seconds),float(countdown_seconds)-float(remaining)))
