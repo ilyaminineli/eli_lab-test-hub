@@ -390,41 +390,57 @@ def main():
         return
     ffmpeg=shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
     out=a.output/f"{stem}.mp4"; spec_path=a.output/f"{stem}-spec.json"
-    with tempfile.TemporaryDirectory(prefix=".countdown-frames-",dir=a.output) as tmp:
-        folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
-        if preset["display"]=="analog":
-            for frame_index in range(seconds*fps):
-                remaining=max(0.0,seconds-frame_index/fps)
-                image_path=folder/f"frame-{frame_index:08d}.png"
-                render_frame(remaining,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
-                entries.append((image_path,1/fps))
-        else:
+    animation_seconds=min(1.2,float(hold)); animation_frames=max(1,round(animation_seconds*fps))
+    if preset["display"]=="analog":
+        command=[ffmpeg,"-y","-hide_banner","-loglevel","error",
+            "-f","rawvideo","-pixel_format","rgb24","-video_size",f"{w}x{h}","-framerate",str(fps),"-i","pipe:0",
+            "-frames:v",str(frames),"-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
+            "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)]
+        process=subprocess.Popen(command,stdin=subprocess.PIPE)
+        try:
+            for frame_index in range(frames):
+                if frame_index<seconds*fps:
+                    remaining=max(0.0,seconds-frame_index/fps); finale_progress=0.0
+                else:
+                    hold_frame=frame_index-seconds*fps
+                    remaining=0
+                    finale_progress=hold_frame/max(1,animation_frames-1) if hold_frame<animation_frames else 0.0
+                image=render_frame(remaining,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,finale_progress)
+                process.stdin.write(image.convert("RGB").tobytes())
+            process.stdin.close()
+            if process.wait()!=0: raise subprocess.CalledProcessError(process.returncode,command)
+        except Exception:
+            if process.stdin and not process.stdin.closed: process.stdin.close()
+            process.kill(); process.wait()
+            raise
+    else:
+        with tempfile.TemporaryDirectory(prefix=".countdown-frames-",dir=a.output) as tmp:
+            folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
             for value in range(seconds,0,-1):
                 image_path=folder/f"frame-{value:06d}.png"
                 render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
                 entries.append((image_path,1))
-        animation_seconds=min(1.2,float(hold)); animation_frames=max(1,round(animation_seconds*fps))
-        for frame_index in range(animation_frames):
-            progress=frame_index/max(1,animation_frames-1)
-            image_path=folder/f"finale-{frame_index:06d}.png"
-            render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,progress).save(image_path,optimize=True)
-            entries.append((image_path,1/fps))
-        remaining_hold=max(0.0,hold-animation_frames/fps)
-        if remaining_hold>0:
-            zero=folder/"frame-zero.png"
-            render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
-            entries.append((zero,remaining_hold))
-        with concat.open("w",encoding="utf-8") as stream:
-            for image_path,duration in entries:
-                path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
-                stream.write(f"file '{path}'\nduration {duration}\n")
-            path=str(zero.resolve()).replace("\\","/").replace("'","'\\''")
-            stream.write(f"file '{path}'\n")
-        subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
-            "-f","concat","-safe","0","-i",str(concat),
-            "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
-            "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
-            "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
+            for frame_index in range(animation_frames):
+                progress=frame_index/max(1,animation_frames-1)
+                image_path=folder/f"finale-{frame_index:06d}.png"
+                render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone,progress).save(image_path,optimize=True)
+                entries.append((image_path,1/fps))
+            remaining_hold=max(0.0,hold-animation_frames/fps)
+            if remaining_hold>0:
+                zero=folder/"frame-zero.png"
+                render_frame(0,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(zero,optimize=True)
+                entries.append((zero,remaining_hold))
+            with concat.open("w",encoding="utf-8") as stream:
+                for image_path,duration in entries:
+                    path=str(image_path.resolve()).replace("\\","/").replace("'","'\\''")
+                    stream.write(f"file '{path}'\\nduration {duration}\\n")
+                path=str(entries[-1][0].resolve()).replace("\\","/").replace("'","'\\''")
+                stream.write(f"file '{path}'\\n")
+            subprocess.run([ffmpeg,"-y","-hide_banner","-loglevel","error",
+                "-f","concat","-safe","0","-i",str(concat),
+                "-vf",f"fps={fps},format=yuv420p","-frames:v",str(frames),
+                "-an","-c:v","libx264","-preset","medium","-crf","17","-profile:v","high",
+                "-pix_fmt","yuv420p","-color_range","tv","-movflags","+faststart",str(out)],check=True)
     start=target-timedelta(seconds=seconds) if target else None
     spec={"scene":a.scene,"label":title,"target_utc":target.isoformat().replace("+00:00","Z") if target else None,
           "target_label":target_text,"countdown_seconds":seconds,"zero_hold_seconds":hold,
