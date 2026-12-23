@@ -3009,8 +3009,8 @@
           {name:"Night route / open horizon",place:"A ROUTE NOT YET TAKEN",note:"A distant road and a few lights appearing in the winter dark.",who:"Макс",accent:"#a8c1d7",sky:"#131c27",detail:"NEW ROUTES · 2027",message:"Желаю тебе яркого и свободного года — с новыми маршрутами, хорошими людьми и идеями, которые хочется доводить до конца. Пусть будет больше поводов смеяться, пробовать незнакомое и сохранять то, что действительно важно."},
           {name:"First light / quiet morning",place:"A NEW DAY, UNHURRIED",note:"The first pale light of the year, arriving without a rush.",who:"Артём",accent:"#c7b8a4",sky:"#211e1a",detail:"2027 · NEW BEGINNINGS",message:"Желаю тебе, чтобы в новом году было больше ясности в планах, хороших новостей, интересных возможностей и людей, рядом с которыми можно оставаться собой. Пусть получается то, на что давно хотелось решиться, и находится время не только для обязательств, но и для себя."}
         ];
-        let index=0,paused=false,raf=0,start=performance.now();
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let index=0,paused=reduced,raf=0,start=performance.now();
         const palette=s=>{ctx.fillStyle=s;};
         function wrap(text,x,y,maxWidth,lineHeight,maxLines=4){
           const words=text.split(/\s+/);let line="",lines=[];
@@ -3057,7 +3057,7 @@
         document.getElementById("personalNext").addEventListener("click",()=>selectScene(index+1));
         play.addEventListener("click",()=>{paused=!paused;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";if(!paused){start=performance.now();raf=requestAnimationFrame(draw)}else cancelAnimationFrame(raf)});
         selectScene(0);
-        if(!reduced)raf=requestAnimationFrame(draw);else{paused=true;play.textContent="▶ RESUME"}
+        if(reduced)play.textContent="▶ RESUME";
       })();
     </script>
     <script>
