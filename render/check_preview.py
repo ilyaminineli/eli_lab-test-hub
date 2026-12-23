@@ -50,7 +50,7 @@ def main() -> None:
             page.locator('[data-tool-tab="countdown"]').click()
             assert page.locator("#panel-countdown").is_visible()
             page.wait_for_function("document.querySelector('#countdownState').textContent.startsWith('READY')", timeout=10000)
-            assert page.locator("#countdownReadout").inner_text() == "10:00"
+            assert page.locator("#countdownReadout").inner_text() == "00:30"
             page.locator("#countdownPreset").select_option("jihanki-terminal")
             assert page.locator("#countdownPalette").input_value() == "amber"
             assert "--preset jihanki-terminal" in page.locator("#countdownExportCommand").inner_text()
