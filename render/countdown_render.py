@@ -391,10 +391,17 @@ def main():
     out=a.output/f"{stem}.mp4"; spec_path=a.output/f"{stem}-spec.json"
     with tempfile.TemporaryDirectory(prefix=".countdown-frames-",dir=a.output) as tmp:
         folder=Path(tmp); concat=folder/"sequence.txt"; entries=[]
-        for value in range(seconds,0,-1):
-            image_path=folder/f"frame-{value:06d}.png"
-            render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
-            entries.append((image_path,1))
+        if preset["display"]=="analog":
+            for frame_index in range(seconds*fps):
+                remaining=max(0.0,seconds-frame_index/fps)
+                image_path=folder/f"frame-{frame_index:08d}.png"
+                render_frame(remaining,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
+                entries.append((image_path,1/fps))
+        else:
+            for value in range(seconds,0,-1):
+                image_path=folder/f"frame-{value:06d}.png"
+                render_frame(value,w,h,title,target_text,fmt,preset,palette,custom,not a.hide_target,seconds,target,a.timezone).save(image_path,optimize=True)
+                entries.append((image_path,1))
         animation_seconds=min(1.2,float(hold)); animation_frames=max(1,round(animation_seconds*fps))
         for frame_index in range(animation_frames):
             progress=frame_index/max(1,animation_frames-1)
