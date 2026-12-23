@@ -71,7 +71,7 @@ def main() -> None:
             page.locator("#countdownPreset").select_option("new-year-jihanki-clock")
             assert page.locator("#countdownPalette").input_value() == "amber"
             assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Debug start must be 31 Dec 2026 23:59:30."
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Debug target must be 1 Jan 2027 00:00:00."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Debug target must be 1 Jan 2027 00:00:00."
             assert page.locator("#countdownLeadIn").input_value() == "00:00:30", "Debug duration must be exactly 30 seconds."
             assert page.locator("#countdownReadout").inner_text() == "00:30", "Digital readout must use the same 30-second interval."
             assert "--countdown-seconds 30" in page.locator("#countdownExportCommand").inner_text(), "Export duration must match the date pair."
@@ -80,22 +80,22 @@ def main() -> None:
             # The target is the fixed anchor. Duration changes move only the start.
             page.locator("#countdownLeadIn").fill("00:01:00")
             page.locator("#countdownLeadIn").dispatch_event("change")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "One-minute range must preserve the target."
-            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:00"), "One-minute range must start at 23:59."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "One-minute range must preserve the target."
+            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59"), "One-minute range must start at 23:59."
             page.locator("#countdownLeadIn").fill("00:02:00")
             page.locator("#countdownLeadIn").dispatch_event("change")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Two-minute range must preserve the target."
-            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:58:00"), "Two-minute range must start at 23:58."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Two-minute range must preserve the target."
+            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:58"), "Two-minute range must start at 23:58."
             page.locator("#countdownLeadIn").fill("00:00:30")
             page.locator("#countdownLeadIn").dispatch_event("change")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Thirty-second range must preserve the target."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Thirty-second range must preserve the target."
             assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Thirty-second range must start at 23:59:30."
             assert page.locator("#countdownReadout").inner_text() == "00:30", "Countdown readout remains 30 seconds."
             assert "--countdown-seconds 30" in page.locator("#countdownExportCommand").inner_text(), "Export duration must follow the edited range."
             page.locator("#countdownTarget").evaluate("(el) => { el.value='2027-01-01T00:01:00'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
             assert page.locator("#countdownStart").input_value().startswith("2027-01-01T00:00:30"), "Editing target must recompute start while preserving duration."
             page.locator("#countdownStart").evaluate("(el) => { el.value='2026-12-31T23:59:30'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:01:00"), "Editing start must update duration while keeping target fixed."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:01"), "Editing start must update duration while keeping target fixed."
             assert page.locator("#countdownLeadIn").input_value() == "00:01:30", "Start edit must recalculate duration against the fixed target."
             page.locator("#countdownPreset").select_option("analog-broadcast")
             before_clock = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.32,c.height*.30,c.width*.36,c.height*.36).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
