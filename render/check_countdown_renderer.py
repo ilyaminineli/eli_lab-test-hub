@@ -24,6 +24,8 @@ def main():
     assert parse_target_utc("2027-01-01T00:00:00+03:00").isoformat()=="2026-12-31T21:00:00+00:00"
     new_year_target=parse_target_utc("2027-01-01T00:00:00Z")
     assert analog_clock_seconds(new_year_target,60,60,"Europe/London")==23*3600+59*60
+    assert analog_clock_seconds(new_year_target,120,120,"Europe/London")==23*3600+58*60
+    assert analog_clock_seconds(new_year_target,30,30,"Europe/London")==23*3600+59*60+30
     assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
     assert analog_clock_seconds(new_year_target,60,0,"Europe/London")==0
     try: parse_target_utc("2027-01-01T00:00:00")
