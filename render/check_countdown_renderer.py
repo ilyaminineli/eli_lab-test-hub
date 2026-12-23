@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_finish, analog_hand_angles, fit_target_font, format_countdown, japanese_date_label, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_finish, analog_hand_angles, countdown_datetime, fit_target_font, format_countdown, japanese_date_label, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -47,7 +47,11 @@ def main():
     assert {"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode","analog-broadcast","analog-classic","new-year-jihanki-clock"} <= set(PRESETS)
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
     assert PRESETS["new-year-jihanki-clock"]["intro_seconds"]==6 and PRESETS["new-year-jihanki-clock"]["outro_seconds"]==6
-    assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日（金曜日）"
+    assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日金曜日 00:00"
+    before_midnight=countdown_datetime(new_year_target,60,1,"Europe/London")
+    at_midnight=countdown_datetime(new_year_target,60,0,"Europe/London")
+    assert japanese_date_label(before_midnight,"Europe/London")=="令和8年12月31日木曜日 23:59"
+    assert japanese_date_label(at_midnight,"Europe/London")=="令和9年1月1日金曜日 00:00"
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
     assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
