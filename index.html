@@ -1789,52 +1789,298 @@
         }
       }
 
-      .tool-nav { display:flex; gap:6px; flex-wrap:wrap; margin:18px 0 0; border-bottom:1px solid var(--line); }
-      .tool-tab { appearance:none; border:1px solid var(--line); border-bottom:0; background:#101411; color:var(--muted); cursor:pointer; padding:12px 17px; font:9px var(--mono); letter-spacing:.14em; }
-      .tool-tab[aria-selected="true"] { background:#171d18; color:var(--acid); border-color:#65734a; }
-      .tool-panel[hidden] { display:none !important; }
-      .countdown-placeholder { margin:22px 0 54px; border:1px solid var(--line); background:#0d100e; padding:clamp(22px,4vw,44px); min-height:360px; display:flex; flex-direction:column; justify-content:space-between; gap:26px; }
-      .countdown-placeholder h2 { margin:10px 0; font:500 clamp(28px,4vw,48px)/1 var(--display); letter-spacing:-.06em; }
-      .countdown-placeholder h2 span { color:var(--acid); }
-      .countdown-placeholder p { max-width:650px; color:#a5aea7; line-height:1.8; }
-      .countdown-contract { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
-      .countdown-contract div { padding:15px; background:#111613; color:var(--muted); line-height:1.6; font-size:9px; }
-      .countdown-contract strong { display:block; color:var(--ink); font-weight:400; margin-top:7px; font-size:10px; }
-      .countdown-state { color:var(--acid); letter-spacing:.14em; font-size:8px; }
-      .title-date-preview { color:var(--acid); font-size:8px; letter-spacing:.08em; }
+      .tool-nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 18px 0 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .tool-tab {
+        appearance: none;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        background: #101411;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 12px 17px;
+        font: 9px var(--mono);
+        letter-spacing: 0.14em;
+      }
+      .tool-tab[aria-selected="true"] {
+        background: #171d18;
+        color: var(--acid);
+        border-color: #65734a;
+      }
+      .tool-panel[hidden] {
+        display: none !important;
+      }
+      .countdown-placeholder {
+        margin: 22px 0 54px;
+        border: 1px solid var(--line);
+        background: #0d100e;
+        padding: clamp(22px, 4vw, 44px);
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 26px;
+      }
+      .countdown-placeholder h2 {
+        margin: 10px 0;
+        font: 500 clamp(28px, 4vw, 48px)/1 var(--display);
+        letter-spacing: -0.06em;
+      }
+      .countdown-placeholder h2 span {
+        color: var(--acid);
+      }
+      .countdown-placeholder p {
+        max-width: 650px;
+        color: #a5aea7;
+        line-height: 1.8;
+      }
+      .countdown-contract {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+      }
+      .countdown-contract div {
+        padding: 15px;
+        background: #111613;
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 9px;
+      }
+      .countdown-contract strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 400;
+        margin-top: 7px;
+        font-size: 10px;
+      }
+      .countdown-state {
+        color: var(--acid);
+        letter-spacing: 0.14em;
+        font-size: 8px;
+      }
+      .title-date-preview {
+        color: var(--acid);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
 
-      .countdown-studio { margin:22px 0 54px; border:1px solid var(--line); background:#0d100e; box-shadow:0 24px 70px #0004; }
-      .countdown-studio-head { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding:21px 22px 18px; border-bottom:1px solid var(--line); background:#111613; }
-      .countdown-studio-head h2 { font:500 clamp(25px,3.2vw,39px)/1 var(--display); letter-spacing:-.065em; margin:8px 0 7px; }
-      .countdown-studio-head h2 span { color:var(--acid); }
-      .countdown-studio-head p { margin:0; max-width:620px; color:#9ba59d; font-size:10px; line-height:1.7; }
-      .countdown-state { color:var(--acid); font:8px var(--mono); letter-spacing:.14em; }
-      .countdown-monitor { position:relative; width:100%; max-width:1155px; aspect-ratio:16/9; margin:0 auto; overflow:hidden; background:#090b0a; }
-      .countdown-monitor[data-aspect="4:3"] { aspect-ratio:4/3; max-width:900px; }
-      .countdown-monitor[data-aspect="9:16"] { aspect-ratio:9/16; max-width:540px; }
-      .countdown-monitor canvas { display:block; width:100%; height:100%; }
-      .countdown-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; padding:11px 14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:#111613; }
-      .countdown-toolbar-group { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
-      .countdown-controls { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:17px 18px 18px; }
-      .countdown-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
-      .countdown-field label { color:var(--muted); font-size:8px; letter-spacing:.13em; text-transform:uppercase; }
-      .countdown-field input,.countdown-field select { width:100%; min-width:0; border:1px solid #303a33; border-radius:0; background:#0b0f0c; color:var(--ink); padding:10px 11px; font:11px var(--mono); color-scheme:dark; }
-      .countdown-field input:focus,.countdown-field select:focus { outline:1px solid var(--acid); border-color:var(--acid); }
-      .countdown-field small { color:var(--muted); font:8px/1.4 var(--mono); }
-      .countdown-quick-ranges { display:flex; flex-wrap:wrap; gap:4px; }
-      .countdown-quick-ranges button { border:1px solid var(--line); background:#111613; color:var(--muted); padding:5px 7px; cursor:pointer; font:8px var(--mono); }
-      .countdown-quick-ranges button:hover,.countdown-quick-ranges button:focus-visible { border-color:var(--acid); color:var(--acid); }
-      .countdown-check { display:flex; align-items:center; gap:9px; align-self:end; padding:10px 0; color:#aab4ab; font:9px var(--mono); }
-      .countdown-check input { accent-color:var(--acid); }
-      .countdown-render-help { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; padding:14px 18px 16px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; line-height:1.7; }
-      .countdown-render-help strong { display:block; margin-bottom:4px; color:#8b978d; font-size:8px; letter-spacing:.13em; }
-      .countdown-render-help code { display:block; color:var(--acid); font-size:9px; white-space:normal; overflow-wrap:anywhere; }
-      .countdown-render-meta { color:#a5aea7; font:8px var(--mono); }
-      .countdown-note { border-top:1px solid var(--line); padding:12px 18px 14px; color:#7f8a81; font:8px/1.7 var(--mono); }
-      @media(max-width:900px) { .countdown-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-      @media(max-width:560px) { .countdown-studio-head { align-items:flex-start; flex-direction:column; } .countdown-toolbar { align-items:flex-start; flex-direction:column; } .countdown-controls { grid-template-columns:1fr; } }
-      .title-field input[type="date"] { color-scheme:dark; accent-color:var(--acid); }
-      @media (max-width:700px) { .tool-tab { flex:1; padding:11px 8px; } .countdown-contract { grid-template-columns:1fr; } }
+      .countdown-studio {
+        margin: 22px 0 54px;
+        border: 1px solid var(--line);
+        background: #0d100e;
+        box-shadow: 0 24px 70px #0004;
+      }
+      .countdown-studio-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        padding: 21px 22px 18px;
+        border-bottom: 1px solid var(--line);
+        background: #111613;
+      }
+      .countdown-studio-head h2 {
+        font: 500 clamp(25px, 3.2vw, 39px)/1 var(--display);
+        letter-spacing: -0.065em;
+        margin: 8px 0 7px;
+      }
+      .countdown-studio-head h2 span {
+        color: var(--acid);
+      }
+      .countdown-studio-head p {
+        margin: 0;
+        max-width: 620px;
+        color: #9ba59d;
+        font-size: 10px;
+        line-height: 1.7;
+      }
+      .countdown-state {
+        color: var(--acid);
+        font: 8px var(--mono);
+        letter-spacing: 0.14em;
+      }
+      .countdown-monitor {
+        position: relative;
+        width: 100%;
+        max-width: 1155px;
+        aspect-ratio: 16/9;
+        margin: 0 auto;
+        overflow: hidden;
+        background: #090b0a;
+      }
+      .countdown-monitor[data-aspect="4:3"] {
+        aspect-ratio: 4/3;
+        max-width: 900px;
+      }
+      .countdown-monitor[data-aspect="9:16"] {
+        aspect-ratio: 9/16;
+        max-width: 540px;
+      }
+      .countdown-monitor canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .countdown-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 11px 14px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        background: #111613;
+      }
+      .countdown-toolbar-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .countdown-controls {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        padding: 17px 18px 18px;
+      }
+      .countdown-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+      }
+      .countdown-field label {
+        color: var(--muted);
+        font-size: 8px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+      .countdown-field input,
+      .countdown-field select {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #303a33;
+        border-radius: 0;
+        background: #0b0f0c;
+        color: var(--ink);
+        padding: 10px 11px;
+        font: 11px var(--mono);
+        color-scheme: dark;
+      }
+      .countdown-field input:focus,
+      .countdown-field select:focus {
+        outline: 1px solid var(--acid);
+        border-color: var(--acid);
+      }
+      .countdown-field small {
+        color: var(--muted);
+        font: 8px/1.4 var(--mono);
+      }
+      .countdown-quick-ranges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .countdown-quick-ranges button {
+        border: 1px solid var(--line);
+        background: #111613;
+        color: var(--muted);
+        padding: 5px 7px;
+        cursor: pointer;
+        font: 8px var(--mono);
+      }
+      .countdown-quick-ranges button:hover,
+      .countdown-quick-ranges button:focus-visible {
+        border-color: var(--acid);
+        color: var(--acid);
+      }
+      .countdown-check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        align-self: end;
+        padding: 10px 0;
+        color: #aab4ab;
+        font: 9px var(--mono);
+      }
+      .countdown-check input {
+        accent-color: var(--acid);
+      }
+      .countdown-render-help {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 14px 18px 16px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.7;
+      }
+      .countdown-render-help strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #8b978d;
+        font-size: 8px;
+        letter-spacing: 0.13em;
+      }
+      .countdown-render-help code {
+        display: block;
+        color: var(--acid);
+        font-size: 9px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .countdown-render-meta {
+        color: #a5aea7;
+        font: 8px var(--mono);
+      }
+      .countdown-note {
+        border-top: 1px solid var(--line);
+        padding: 12px 18px 14px;
+        color: #7f8a81;
+        font: 8px/1.7 var(--mono);
+      }
+      @media (max-width: 900px) {
+        .countdown-controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .countdown-studio-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .countdown-toolbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .countdown-controls {
+          grid-template-columns: 1fr;
+        }
+      }
+      .title-field input[type="date"] {
+        color-scheme: dark;
+        accent-color: var(--acid);
+      }
+      @media (max-width: 700px) {
+        .tool-tab {
+          flex: 1;
+          padding: 11px 8px;
+        }
+        .countdown-contract {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1853,570 +2099,664 @@
       </section>
 
       <nav class="tool-nav" role="tablist" aria-label="Studio sections">
-        <button class="tool-tab" type="button" role="tab" data-tool-tab="titles" aria-controls="panel-titles" aria-selected="true">01 / TITLES</button>
-        <button class="tool-tab" type="button" role="tab" data-tool-tab="logo" aria-controls="panel-logo" aria-selected="false">02 / LOGO</button>
-        <button class="tool-tab" type="button" role="tab" data-tool-tab="countdown" aria-controls="panel-countdown" aria-selected="false">03 / COUNTDOWN</button>
+        <button
+          class="tool-tab"
+          type="button"
+          role="tab"
+          data-tool-tab="titles"
+          aria-controls="panel-titles"
+          aria-selected="true"
+        >
+          01 / TITLES
+        </button>
+        <button
+          class="tool-tab"
+          type="button"
+          role="tab"
+          data-tool-tab="logo"
+          aria-controls="panel-logo"
+          aria-selected="false"
+        >
+          02 / LOGO
+        </button>
+        <button
+          class="tool-tab"
+          type="button"
+          role="tab"
+          data-tool-tab="countdown"
+          aria-controls="panel-countdown"
+          aria-selected="false"
+        >
+          03 / COUNTDOWN
+        </button>
       </nav>
-      <section class="tool-panel" id="panel-titles" data-tool-panel="titles" role="tabpanel">
       <section
-        class="title-studio"
-        id="title-studio"
-        aria-label="Event title studio"
+        class="tool-panel"
+        id="panel-titles"
+        data-tool-panel="titles"
+        role="tabpanel"
       >
-        <div class="title-studio-head">
-          <div>
-            <div class="kicker">00 / ELI_LAB • EVENT GRAPHICS</div>
-            <h2>Title <span>Studio</span> / 2027</h2>
-            <p>
-              Editable bilingual title composition with optional ELI_LAB or
-              custom SVG artwork. Typography, vector motion, aspect ratio and
-              palette render together in one master.
-            </p>
+        <section
+          class="title-studio"
+          id="title-studio"
+          aria-label="Event title studio"
+        >
+          <div class="title-studio-head">
+            <div>
+              <div class="kicker">00 / ELI_LAB • EVENT GRAPHICS</div>
+              <h2>Title <span>Studio</span> / 2027</h2>
+              <p>
+                Editable bilingual title composition with optional ELI_LAB or
+                custom SVG artwork. Typography, vector motion, aspect ratio and
+                palette render together in one master.
+              </p>
+            </div>
           </div>
-        </div>
-        <div class="title-monitor">
-          <canvas
-            id="titleCanvas"
-            width="1920"
-            height="1080"
-            aria-label="Animated preview of Новогоднее Обращение / New Year Address 2027"
-          ></canvas>
-        </div>
-        <div class="title-toolbar">
-          <div class="title-toolbar-left">
-            <button class="title-btn primary" id="titlePlay">
-              Ⅱ &nbsp; PAUSE
-            </button>
-            <button class="title-btn" id="titleReplay">↻ &nbsp; RESTART</button>
-            <span class="title-status" id="titleStatus"
-              >PLAYING / 8 SEC LOOP</span
-            >
+          <div class="title-monitor">
+            <canvas
+              id="titleCanvas"
+              width="1920"
+              height="1080"
+              aria-label="Animated preview of Новогоднее Обращение / New Year Address 2027"
+            ></canvas>
           </div>
-          <div class="title-toolbar-right">
-            <label class="title-status" for="titlePreset">PRESET</label>
-            <select id="titlePreset" aria-label="Title composition preset" class="title-select">
-              <option value="broadcast-slate" selected>Broadcast / Center</option>
-              <option value="jihanki-terminal">JIHANKI CRT / Terminal</option>
+          <div class="title-toolbar">
+            <div class="title-toolbar-left">
+              <button class="title-btn primary" id="titlePlay">
+                Ⅱ &nbsp; PAUSE
+              </button>
+              <button class="title-btn" id="titleReplay">
+                ↻ &nbsp; RESTART
+              </button>
+              <span class="title-status" id="titleStatus"
+                >PLAYING / 8 SEC LOOP</span
+              >
+            </div>
+            <div class="title-toolbar-right">
+              <label class="title-status" for="titlePreset">PRESET</label>
+              <select
+                id="titlePreset"
+                aria-label="Title composition preset"
+                class="title-select"
+              >
+                <option value="broadcast-slate" selected>
+                  Broadcast / Center
+                </option>
+                <option value="jihanki-terminal">JIHANKI CRT / Terminal</option>
                 <option value="new-year-jihanki">New Year / JIHANKI</option>
-              <option value="archive-plate">Archive Plate</option>
-              <option value="identity-signal">Identity Signal</option>
-            </select>
-            <label class="title-status" for="titleMotion">TITLE MOTION</label>
-            <select
-              id="titleMotion"
-              aria-label="Title motion preset"
-              class="title-select"
-            >
-              <option value="signal">SIGNAL REVEAL</option>
-              <option value="trace">TRACE DRAW</option>
-              <option value="raster">RASTER ETCH</option>
-              <option value="orbit">ORBITAL REGISTER</option>
-            </select>
-            <label class="title-status" for="titleAspect">RATIO</label>
-            <select
-              id="titleAspect"
-              aria-label="Output aspect ratio"
-              class="title-select"
-            >
-              <option value="16:9" selected>16:9</option>
-              <option value="4:3">4:3</option>
-            </select>
-            <label class="title-status" for="titlePalette">PALETTE</label>
-            <select
-              id="titlePalette"
-              aria-label="Title colour palette"
-              class="title-select"
-            >
-              <option value="signal" selected>Signal lime</option>
-              <option value="paper">Paper</option>
-              <option value="oxide">Oxide</option>
-              <option value="mono">Monochrome</option>
-              <option value="cobalt">Cobalt</option>
-              <option value="amber">Amber</option>
-              <option value="nonbinary">Nonbinary</option>
-            </select>
+                <option value="archive-plate">Archive Plate</option>
+                <option value="identity-signal">Identity Signal</option>
+              </select>
+              <label class="title-status" for="titleMotion">TITLE MOTION</label>
+              <select
+                id="titleMotion"
+                aria-label="Title motion preset"
+                class="title-select"
+              >
+                <option value="signal">SIGNAL REVEAL</option>
+                <option value="trace">TRACE DRAW</option>
+                <option value="raster">RASTER ETCH</option>
+                <option value="orbit">ORBITAL REGISTER</option>
+              </select>
+              <label class="title-status" for="titleAspect">RATIO</label>
+              <select
+                id="titleAspect"
+                aria-label="Output aspect ratio"
+                class="title-select"
+              >
+                <option value="16:9" selected>16:9</option>
+                <option value="4:3">4:3</option>
+              </select>
+              <label class="title-status" for="titlePalette">PALETTE</label>
+              <select
+                id="titlePalette"
+                aria-label="Title colour palette"
+                class="title-select"
+              >
+                <option value="signal" selected>Signal lime</option>
+                <option value="paper">Paper</option>
+                <option value="oxide">Oxide</option>
+                <option value="mono">Monochrome</option>
+                <option value="cobalt">Cobalt</option>
+                <option value="amber">Amber</option>
+                <option value="nonbinary">Nonbinary</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div class="title-edit">
-          <div class="title-field">
-            <label for="titleRu">Russian title</label
-            ><input
-              id="titleRu"
-              type="text"
-              value="Новогоднее Обращение"
-              maxlength="64"
-            />
+          <div class="title-edit">
+            <div class="title-field">
+              <label for="titleRu">Russian title</label
+              ><input
+                id="titleRu"
+                type="text"
+                value="Новогоднее Обращение"
+                maxlength="64"
+              />
+            </div>
+            <div class="title-field">
+              <label for="titleEn">English title</label
+              ><input
+                id="titleEn"
+                type="text"
+                value="New Year Address"
+                maxlength="64"
+              />
+            </div>
+            <div class="title-field">
+              <label for="titleYear">Year</label
+              ><input
+                id="titleYear"
+                type="text"
+                value="2027"
+                maxlength="4"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="title-field">
+              <label for="titleEyebrow">Date / calendar</label
+              ><input
+                id="titleEyebrow"
+                type="date"
+                value="2026-12-31"
+                min="2019-05-01"
+                required
+              />
+              <span class="title-date-preview" id="titleDatePreview"
+                >令和8年12月31日</span
+              >
+            </div>
           </div>
-          <div class="title-field">
-            <label for="titleEn">English title</label
-            ><input
-              id="titleEn"
-              type="text"
-              value="New Year Address"
-              maxlength="64"
-            />
+          <div class="title-svg-tools">
+            <div class="title-svg-source">
+              <label for="titleSvgSource">SVG ARTWORK</label>
+              <select
+                id="titleSvgSource"
+                class="title-select"
+                aria-label="SVG artwork source"
+              >
+                <option value="eli_lab" selected>ELI_LAB LOGO</option>
+                <option value="none">NO SVG LAYER</option>
+                <option value="custom">CUSTOM SVG</option>
+              </select>
+              <button class="title-btn" id="titleSvgUploadButton" type="button">
+                LOAD SVG
+              </button>
+              <input
+                id="titleSvgFile"
+                type="file"
+                accept=".svg,image/svg+xml"
+                hidden
+              />
+              <span id="titleSvgStatus" class="title-status">NO ARTWORK</span>
+            </div>
+            <div class="title-svg-motion">
+              <label for="titleSvgMotion">SVG MOTION</label>
+              <select
+                id="titleSvgMotion"
+                class="title-select"
+                aria-label="SVG animation preset"
+              >
+                <option value="lock">01 / VECTOR LOCK</option>
+                <option value="trace">02 / TRACE REVEAL</option>
+                <option value="phase">03 / PHASE SHIFT</option>
+                <option value="drift">04 / SIGNAL DRIFT</option>
+                <option value="orbit">05 / ORBIT TRACE</option>
+                <option value="comet">06 / COMET TRACE</option>
+                <option value="raster">07 / RASTER ETCH</option>
+                <option value="fragment">08 / FRAGMENT PULSE</option>
+                <option value="cascade">09 / CASCADE TRACE</option>
+              </select>
+            </div>
+            <div class="title-svg-scale">
+              <label for="titleSvgScale">SVG SCALE</label>
+              <input
+                id="titleSvgScale"
+                type="range"
+                min="0.2"
+                max="1.5"
+                step="0.05"
+                value="0.78"
+              />
+            </div>
           </div>
-          <div class="title-field">
-            <label for="titleYear">Year</label
-            ><input
-              id="titleYear"
-              type="text"
-              value="2027"
-              maxlength="4"
-              inputmode="numeric"
-            />
+          <div class="title-render-help">
+            <div>
+              MASTER EXPORT /
+              <span id="titleOutputSpec"
+                >1920 × 1080 · 30 FPS · 8 SEC · H.264 MP4</span
+              ><br /><code id="titleExportCommand"
+                >python render/title_render.py --scene new-year-address-2027
+                --aspect 16:9 --palette signal</code
+              >
+            </div>
+            <div>
+              <a href="render/TITLES.md">RENDER DOCUMENTATION ↗</a> &nbsp; /
+              &nbsp; <a href="render/requirements.txt">DEPENDENCIES ↗</a>
+            </div>
           </div>
-          <div class="title-field">
-            <label for="titleEyebrow">Date / calendar</label
-            ><input id="titleEyebrow" type="date" value="2026-12-31" min="2019-05-01" required />
-            <span class="title-date-preview" id="titleDatePreview">令和8年12月31日</span>
-          </div>
-        </div>
-        <div class="title-svg-tools">
-          <div class="title-svg-source">
-            <label for="titleSvgSource">SVG ARTWORK</label>
-            <select
-              id="titleSvgSource"
-              class="title-select"
-              aria-label="SVG artwork source"
-            >
-              <option value="eli_lab" selected>ELI_LAB LOGO</option>
-              <option value="none">NO SVG LAYER</option>
-              <option value="custom">CUSTOM SVG</option>
-            </select>
-            <button class="title-btn" id="titleSvgUploadButton" type="button">
-              LOAD SVG
-            </button>
-            <input
-              id="titleSvgFile"
-              type="file"
-              accept=".svg,image/svg+xml"
-              hidden
-            />
-            <span id="titleSvgStatus" class="title-status">NO ARTWORK</span>
-          </div>
-          <div class="title-svg-motion">
-            <label for="titleSvgMotion">SVG MOTION</label>
-            <select
-              id="titleSvgMotion"
-              class="title-select"
-              aria-label="SVG animation preset"
-            >
-              <option value="lock">01 / VECTOR LOCK</option>
-              <option value="trace">02 / TRACE REVEAL</option>
-              <option value="phase">03 / PHASE SHIFT</option>
-              <option value="drift">04 / SIGNAL DRIFT</option>
-              <option value="orbit">05 / ORBIT TRACE</option>
-              <option value="comet">06 / COMET TRACE</option>
-              <option value="raster">07 / RASTER ETCH</option>
-              <option value="fragment">08 / FRAGMENT PULSE</option>
-              <option value="cascade">09 / CASCADE TRACE</option>
-            </select>
-          </div>
-          <div class="title-svg-scale">
-            <label for="titleSvgScale">SVG SCALE</label>
-            <input
-              id="titleSvgScale"
-              type="range"
-              min="0.2"
-              max="1.5"
-              step="0.05"
-              value="0.78"
-            />
-          </div>
-        </div>
-        <div class="title-render-help">
-          <div>
-            MASTER EXPORT /
-            <span id="titleOutputSpec"
-              >1920 × 1080 · 30 FPS · 8 SEC · H.264 MP4</span
-            ><br /><code id="titleExportCommand"
-              >python render/title_render.py --scene new-year-address-2027
-              --aspect 16:9 --palette signal</code
-            >
-          </div>
-          <div>
-            <a href="render/TITLES.md">RENDER DOCUMENTATION ↗</a> &nbsp; /
-            &nbsp; <a href="render/requirements.txt">DEPENDENCIES ↗</a>
-          </div>
-        </div>
-      </section>
+        </section>
       </section>
 
-      <section class="tool-panel" id="panel-logo" data-tool-panel="logo" role="tabpanel" hidden>
-      <section class="studio" aria-label="Logo animation studio">
-        <div class="stage-head">
-          <span>01 / Output monitor</span
-          ><span class="right"
-            ><span id="monitorMode">VECTOR LOCK</span><span>16:9 / PREVIEW</span
-            ><span>00:00:00:00</span></span
-          >
-        </div>
-        <div
-          class="stage"
-          id="stage"
-          data-mode="lock"
-          data-palette="paper"
-          aria-label="Animated ELI LAB logo"
-        >
-          <div class="ambient"></div>
-          <div class="orbit"></div>
-          <div class="axis"></div>
-          <div class="crosshair a"></div>
-          <div class="crosshair b"></div>
-          <div class="crosshair c"></div>
-          <div class="crosshair d"></div>
-          <div class="grid-label g-tl">SIGNAL / FORM</div>
-          <div class="grid-label g-tr">1375.25 × 745.83</div>
-          <div class="grid-label g-bl">ELI_LAB — MARK 001</div>
-          <div class="grid-label g-br">MOTION STUDY / 003</div>
-          <div class="scan-columns"></div>
-          <div class="scan-beam"></div>
-          <div class="logo-wrap">
-            <svg
-              class="logo"
-              viewBox="0 0 1375.25 745.83"
-              role="img"
-              aria-label="Original ELI LAB geometric mark"
+      <section
+        class="tool-panel"
+        id="panel-logo"
+        data-tool-panel="logo"
+        role="tabpanel"
+        hidden
+      >
+        <section class="studio" aria-label="Logo animation studio">
+          <div class="stage-head">
+            <span>01 / Output monitor</span
+            ><span class="right"
+              ><span id="monitorMode">VECTOR LOCK</span
+              ><span>16:9 / PREVIEW</span><span>00:00:00:00</span></span
             >
-              <g class="solid-layer">
+          </div>
+          <div
+            class="stage"
+            id="stage"
+            data-mode="lock"
+            data-palette="paper"
+            aria-label="Animated ELI LAB logo"
+          >
+            <div class="ambient"></div>
+            <div class="orbit"></div>
+            <div class="axis"></div>
+            <div class="crosshair a"></div>
+            <div class="crosshair b"></div>
+            <div class="crosshair c"></div>
+            <div class="crosshair d"></div>
+            <div class="grid-label g-tl">SIGNAL / FORM</div>
+            <div class="grid-label g-tr">1375.25 × 745.83</div>
+            <div class="grid-label g-bl">ELI_LAB — MARK 001</div>
+            <div class="grid-label g-br">MOTION STUDY / 003</div>
+            <div class="scan-columns"></div>
+            <div class="scan-beam"></div>
+            <div class="logo-wrap">
+              <svg
+                class="logo"
+                viewBox="0 0 1375.25 745.83"
+                role="img"
+                aria-label="Original ELI LAB geometric mark"
+              >
+                <g class="solid-layer">
+                  <path
+                    class="mark-path p0"
+                    style="--i: 0"
+                    d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
+                  />
+                  <path
+                    class="mark-path p1"
+                    style="--i: 1"
+                    d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
+                  />
+                  <path
+                    class="mark-path p2"
+                    style="--i: 2"
+                    d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
+                  />
+                  <path
+                    class="mark-path p3"
+                    style="--i: 3"
+                    d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
+                  />
+                  <path
+                    class="mark-path p4"
+                    style="--i: 4"
+                    d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
+                  />
+                  <path
+                    class="mark-path p5"
+                    style="--i: 5"
+                    d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
+                  />
+                </g>
+                <g class="echo cyan" aria-hidden="true">
+                  <path
+                    d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
+                  />
+                  <path
+                    d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
+                  />
+                  <path
+                    d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
+                  />
+                  <path
+                    d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
+                  />
+                  <path
+                    d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
+                  />
+                  <path
+                    d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
+                  />
+                </g>
+                <g class="echo magenta" aria-hidden="true">
+                  <path
+                    d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
+                  />
+                  <path
+                    d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
+                  />
+                  <path
+                    d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
+                  />
+                  <path
+                    d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
+                  />
+                  <path
+                    d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
+                  />
+                  <path
+                    d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
+                  />
+                </g>
+              </svg>
+              <svg
+                class="trace-layer"
+                viewBox="0 0 1375.25 745.83"
+                aria-hidden="true"
+              >
                 <path
-                  class="mark-path p0"
                   style="--i: 0"
                   d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
                 />
                 <path
-                  class="mark-path p1"
                   style="--i: 1"
                   d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
                 />
                 <path
-                  class="mark-path p2"
                   style="--i: 2"
                   d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
                 />
                 <path
-                  class="mark-path p3"
                   style="--i: 3"
                   d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
                 />
                 <path
-                  class="mark-path p4"
                   style="--i: 4"
                   d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
                 />
                 <path
-                  class="mark-path p5"
                   style="--i: 5"
                   d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
                 />
-              </g>
-              <g class="echo cyan" aria-hidden="true">
-                <path
-                  d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
-                />
-                <path
-                  d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
-                />
-                <path
-                  d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
-                />
-                <path
-                  d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
-                />
-                <path
-                  d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
-                />
-                <path
-                  d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
-                />
-              </g>
-              <g class="echo magenta" aria-hidden="true">
-                <path
-                  d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
-                />
-                <path
-                  d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
-                />
-                <path
-                  d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
-                />
-                <path
-                  d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
-                />
-                <path
-                  d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
-                />
-                <path
-                  d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
-                />
-              </g>
-            </svg>
-            <svg
-              class="trace-layer"
-              viewBox="0 0 1375.25 745.83"
-              aria-hidden="true"
-            >
-              <path
-                style="--i: 0"
-                d="M1057,627.21,716.37,286.6Q580.07,422.91,444.6,558.37l-133.4-133c10-10,20.14-20.13,30.6-30.6L445.06,498.05,716.2,226.34l371.59,371.59Z"
-              />
-              <path
-                style="--i: 1"
-                d="M904.32,30.08,934.42,0q127.29,127.31,255.82,255.82c0-70.95,93.81-102.81,145-60.23,66.69,44.19,47.23,162.65-37.85,167.23l12.13,12.46-30,30Zm427.93,246.86c.67-70.12-104.56-78.62-108.07-5.6C1227.73,344.82,1331.69,343.61,1332.25,276.94Z"
-              />
-              <path
-                style="--i: 2"
-                d="M399,600l-29.13,29.13L0,259.22c9.46-9.47,19.5-19.5,29.13-29.13Z"
-              />
-              <path
-                style="--i: 3"
-                d="M1100.44,345.5l-12.66-12.89,26-26,131.9,133.05-25.48,25.42L1206,450.89c-6.68,69.43-75.87,100-130.62,76.41-88.38-37.03-72.59-174.37,25.06-181.8Zm67.14,95.18c-.41-31.09-28.75-57.79-59.7-56.42-25.71,1.32-57,29.22-46.52,65.89C1074.88,494.26,1164.62,496.68,1167.58,440.68Z"
-              />
-              <path
-                style="--i: 4"
-                d="M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z"
-              />
-              <path
-                style="--i: 5"
-                d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
-              />
-            </svg>
-          </div>
-          <div class="mode-readout">
-            <span class="read-dot"></span
-            ><span id="readout">01 / VECTOR LOCK — COMPONENT ASSEMBLY</span>
-          </div>
-        </div>
-        <div class="control-deck">
-          <div class="mode-panel">
-            <div class="panel-label">
-              02 / Motion language — nine behaviours
+              </svg>
             </div>
-            <div class="mode-grid">
-              <button class="mode-btn" data-mode="lock" aria-pressed="true">
-                <span class="mode-num">01</span
-                ><span class="mode-name">Vector lock</span>
-              </button>
-              <button class="mode-btn" data-mode="trace" aria-pressed="false">
-                <span class="mode-num">02</span
-                ><span class="mode-name">Trace / reveal</span>
-              </button>
-              <button class="mode-btn" data-mode="phase" aria-pressed="false">
-                <span class="mode-num">03</span
-                ><span class="mode-name">Phase shift</span>
-              </button>
-              <button class="mode-btn" data-mode="drift" aria-pressed="false">
-                <span class="mode-num">04</span
-                ><span class="mode-name">Signal drift</span>
-              </button>
-              <button class="mode-btn" data-mode="orbit" aria-pressed="false">
-                <span class="mode-num">05</span
-                ><span class="mode-name">Orbit trace</span>
-              </button>
-              <button class="mode-btn" data-mode="comet" aria-pressed="false">
-                <span class="mode-num">06</span
-                ><span class="mode-name">Comet trace</span>
-              </button>
-              <button class="mode-btn" data-mode="raster" aria-pressed="false">
-                <span class="mode-num">07</span
-                ><span class="mode-name">Raster etch</span>
-              </button>
-              <button
-                class="mode-btn"
-                data-mode="fragment"
-                aria-pressed="false"
+            <div class="mode-readout">
+              <span class="read-dot"></span
+              ><span id="readout">01 / VECTOR LOCK — COMPONENT ASSEMBLY</span>
+            </div>
+          </div>
+          <div class="control-deck">
+            <div class="mode-panel">
+              <div class="panel-label">
+                02 / Motion language — nine behaviours
+              </div>
+              <div class="mode-grid">
+                <button class="mode-btn" data-mode="lock" aria-pressed="true">
+                  <span class="mode-num">01</span
+                  ><span class="mode-name">Vector lock</span>
+                </button>
+                <button class="mode-btn" data-mode="trace" aria-pressed="false">
+                  <span class="mode-num">02</span
+                  ><span class="mode-name">Trace / reveal</span>
+                </button>
+                <button class="mode-btn" data-mode="phase" aria-pressed="false">
+                  <span class="mode-num">03</span
+                  ><span class="mode-name">Phase shift</span>
+                </button>
+                <button class="mode-btn" data-mode="drift" aria-pressed="false">
+                  <span class="mode-num">04</span
+                  ><span class="mode-name">Signal drift</span>
+                </button>
+                <button class="mode-btn" data-mode="orbit" aria-pressed="false">
+                  <span class="mode-num">05</span
+                  ><span class="mode-name">Orbit trace</span>
+                </button>
+                <button class="mode-btn" data-mode="comet" aria-pressed="false">
+                  <span class="mode-num">06</span
+                  ><span class="mode-name">Comet trace</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="raster"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">07</span
+                  ><span class="mode-name">Raster etch</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="fragment"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">08</span
+                  ><span class="mode-name">Fragment pulse</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="cascade"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">09</span
+                  ><span class="mode-name">Cascade trace</span>
+                </button>
+              </div>
+            </div>
+            <div class="param-panel">
+              <div>
+                <div class="panel-label">03 / Performance parameters</div>
+                <div class="param-row">
+                  <label class="param-name" for="tempo">Tempo</label
+                  ><input
+                    class="range"
+                    id="tempo"
+                    type="range"
+                    min="0.55"
+                    max="1.7"
+                    step="0.05"
+                    value="1"
+                  /><output class="param-value" id="tempoValue">1.00×</output>
+                </div>
+                <div class="param-row" style="margin-top: 13px">
+                  <label class="param-name" for="energy">Displacement</label
+                  ><input
+                    class="range"
+                    id="energy"
+                    type="range"
+                    min="0.35"
+                    max="1.8"
+                    step="0.05"
+                    value="1"
+                  /><output class="param-value" id="energyValue">1.00×</output>
+                </div>
+              </div>
+              <div class="palette-row">
+                <span class="palette-label">Mark colour</span
+                ><button
+                  class="swatch paper"
+                  data-palette="paper"
+                  aria-label="Paper white"
+                  aria-pressed="true"
+                ></button
+                ><button
+                  class="swatch signal"
+                  data-palette="signal"
+                  aria-label="Signal lime"
+                  aria-pressed="false"
+                ></button
+                ><button
+                  class="swatch oxide"
+                  data-palette="oxide"
+                  aria-label="Oxide"
+                  aria-pressed="false"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <div class="action-bar">
+            <div class="playback">
+              <button class="action" id="playPause">Ⅱ &nbsp; PAUSE</button
+              ><button class="action primary" id="replay">
+                ↻ &nbsp; RESTART</button
+              ><span class="transport-status" id="transport"
+                >PLAYING / LOOP OFF</span
               >
-                <span class="mode-num">08</span
-                ><span class="mode-name">Fragment pulse</span>
-              </button>
-              <button class="mode-btn" data-mode="cascade" aria-pressed="false">
-                <span class="mode-num">09</span
-                ><span class="mode-name">Cascade trace</span>
-              </button>
             </div>
-          </div>
-          <div class="param-panel">
-            <div>
-              <div class="panel-label">03 / Performance parameters</div>
-              <div class="param-row">
-                <label class="param-name" for="tempo">Tempo</label
-                ><input
-                  class="range"
-                  id="tempo"
-                  type="range"
-                  min="0.55"
-                  max="1.7"
-                  step="0.05"
-                  value="1"
-                /><output class="param-value" id="tempoValue">1.00×</output>
-              </div>
-              <div class="param-row" style="margin-top: 13px">
-                <label class="param-name" for="energy">Displacement</label
-                ><input
-                  class="range"
-                  id="energy"
-                  type="range"
-                  min="0.35"
-                  max="1.8"
-                  step="0.05"
-                  value="1"
-                /><output class="param-value" id="energyValue">1.00×</output>
-              </div>
+            <div class="timeline" aria-hidden="true">
+              <div class="timeline-fill" id="timelineFill"></div>
             </div>
-            <div class="palette-row">
-              <span class="palette-label">Mark colour</span
-              ><button
-                class="swatch paper"
-                data-palette="paper"
-                aria-label="Paper white"
-                aria-pressed="true"
-              ></button
-              ><button
-                class="swatch signal"
-                data-palette="signal"
-                aria-label="Signal lime"
-                aria-pressed="false"
-              ></button
-              ><button
-                class="swatch oxide"
-                data-palette="oxide"
-                aria-label="Oxide"
-                aria-pressed="false"
-              ></button>
-            </div>
+            <span class="transport-status">LIVE / 001</span>
           </div>
-        </div>
-        <div class="action-bar">
-          <div class="playback">
-            <button class="action" id="playPause">Ⅱ &nbsp; PAUSE</button
-            ><button class="action primary" id="replay">↻ &nbsp; RESTART</button
-            ><span class="transport-status" id="transport"
-              >PLAYING / LOOP OFF</span
-            >
-          </div>
-          <div class="timeline" aria-hidden="true">
-            <div class="timeline-fill" id="timelineFill"></div>
-          </div>
-          <span class="transport-status">LIVE / 001</span>
-        </div>
-      </section>
-      <section class="notes">
-        <article class="note">
-          <h2>01 / Vector lock</h2>
-          <p>
-            Six independent components travel on opposing vectors, then
-            <strong>snap to the original registration</strong>. The final mark
-            is stable, not elastic.
-          </p>
-        </article>
-        <article class="note">
-          <h2>02 / Trace / reveal</h2>
-          <p>
-            The contours are drawn first. A narrow calibration pass hands over
-            to the filled mark.
-          </p>
-        </article>
-        <article class="note">
-          <h2>03 / Phase shift</h2>
-          <p>
-            Two delayed chromatic registrations briefly separate, then collapse
-            into one signal.
-          </p>
-        </article>
-      </section>
-      <section class="notes">
-        <article class="note">
-          <h2>05 / Orbit trace</h2>
-          <p>
-            Contours draw in sequence while fine orbital registration marks
-            rotate around the symbol. The mark feels like a calibrated
-            instrument.
-          </p>
-        </article>
-        <article class="note">
-          <h2>06 / Comet trace</h2>
-          <p>
-            A bright travelling head moves along each contour with a soft
-            luminous tail before the solid geometry resolves.
-          </p>
-        </article>
-        <article class="note">
-          <h2>07 / Raster etch</h2>
-          <p>
-            A top-to-bottom engraving pass reveals the form through a narrow
-            scan boundary, like a physical display being exposed.
-          </p>
-        </article>
-        <article class="note">
-          <h2>08 / Fragment pulse</h2>
-          <p>
-            The contour begins as moving broken segments. The gaps compress and
-            the vector closes into a continuous surface.
-          </p>
-        </article>
-        <article class="note">
-          <h2>09 / Cascade trace</h2>
-          <p>
-            The small dot and separate structural strokes arrive in a deliberate
-            sequence, then register as one mark.
-          </p>
-        </article>
-      </section>
+        </section>
+        <section class="notes">
+          <article class="note">
+            <h2>01 / Vector lock</h2>
+            <p>
+              Six independent components travel on opposing vectors, then
+              <strong>snap to the original registration</strong>. The final mark
+              is stable, not elastic.
+            </p>
+          </article>
+          <article class="note">
+            <h2>02 / Trace / reveal</h2>
+            <p>
+              The contours are drawn first. A narrow calibration pass hands over
+              to the filled mark.
+            </p>
+          </article>
+          <article class="note">
+            <h2>03 / Phase shift</h2>
+            <p>
+              Two delayed chromatic registrations briefly separate, then
+              collapse into one signal.
+            </p>
+          </article>
+        </section>
+        <section class="notes">
+          <article class="note">
+            <h2>05 / Orbit trace</h2>
+            <p>
+              Contours draw in sequence while fine orbital registration marks
+              rotate around the symbol. The mark feels like a calibrated
+              instrument.
+            </p>
+          </article>
+          <article class="note">
+            <h2>06 / Comet trace</h2>
+            <p>
+              A bright travelling head moves along each contour with a soft
+              luminous tail before the solid geometry resolves.
+            </p>
+          </article>
+          <article class="note">
+            <h2>07 / Raster etch</h2>
+            <p>
+              A top-to-bottom engraving pass reveals the form through a narrow
+              scan boundary, like a physical display being exposed.
+            </p>
+          </article>
+          <article class="note">
+            <h2>08 / Fragment pulse</h2>
+            <p>
+              The contour begins as moving broken segments. The gaps compress
+              and the vector closes into a continuous surface.
+            </p>
+          </article>
+          <article class="note">
+            <h2>09 / Cascade trace</h2>
+            <p>
+              The small dot and separate structural strokes arrive in a
+              deliberate sequence, then register as one mark.
+            </p>
+          </article>
+        </section>
 
+        <section
+          class="render-ready"
+          aria-label="Production render specifications"
+        >
+          <div class="render-copy">
+            <h2>04 / Production render</h2>
+            <p>
+              The nine motion directions have a deterministic export path. The
+              renderer validates all six SVG parts against the supplied combined
+              mark, then generates frame-controlled video and encodes it to
+              H.264.
+            </p>
+            <code>python render/render.py --mode new</code>
+          </div>
+          <div class="render-spec">
+            <div class="spec-line">
+              <span>Master frame</span><span>1920 × 1080</span>
+            </div>
+            <div class="spec-line">
+              <span>Frame rate</span><span>30 fps / 180 frames</span>
+            </div>
+            <div class="spec-line">
+              <span>Duration</span><span>00:06:00 per direction</span>
+            </div>
+            <div class="spec-line">
+              <span>Codec</span><span>H.264 / yuv420p / MP4</span>
+            </div>
+            <div class="spec-line">
+              <span>Audio</span><span>None / clean visual master</span>
+            </div>
+          </div>
+        </section>
+      </section>
       <section
-        class="render-ready"
-        aria-label="Production render specifications"
+        class="tool-panel"
+        id="panel-countdown"
+        data-tool-panel="countdown"
+        role="tabpanel"
+        hidden
       >
-        <div class="render-copy">
-          <h2>04 / Production render</h2>
-          <p>
-            The nine motion directions have a deterministic export path. The
-            renderer validates all six SVG parts against the supplied combined
-            mark, then generates frame-controlled video and encodes it to H.264.
-          </p>
-          <code>python render/render.py --mode new</code>
-        </div>
-        <div class="render-spec">
-          <div class="spec-line">
-            <span>Master frame</span><span>1920 × 1080</span>
-          </div>
-          <div class="spec-line">
-            <span>Frame rate</span><span>30 fps / 180 frames</span>
-          </div>
-          <div class="spec-line">
-            <span>Duration</span><span>00:06:00 per direction</span>
-          </div>
-          <div class="spec-line">
-            <span>Codec</span><span>H.264 / yuv420p / MP4</span>
-          </div>
-          <div class="spec-line">
-            <span>Audio</span><span>None / clean visual master</span>
-          </div>
-        </div>
-      </section>
-      </section>
-      <section class="tool-panel" id="panel-countdown" data-tool-panel="countdown" role="tabpanel" hidden>
-        <section class="countdown-studio" id="countdown-studio" aria-label="Countdown renderer">
+        <section
+          class="countdown-studio"
+          id="countdown-studio"
+          aria-label="Countdown renderer"
+        >
           <div class="countdown-studio-head">
             <div>
               <div class="kicker">03 / TEMPORAL GRAPHICS</div>
               <h2>Countdown <span>Studio</span></h2>
               <p>
                 A deterministic countdown sequence anchored to a target moment.
-                The exported video starts at the configured lead-in, reaches zero
-                on the intended second, and holds the zero frame for the selected duration.
+                The exported video starts at the configured lead-in, reaches
+                zero on the intended second, and holds the zero frame for the
+                selected duration.
               </p>
             </div>
-            <div class="countdown-state" id="countdownState">LOADING PRESET REGISTRY</div>
+            <div class="countdown-state" id="countdownState">
+              LOADING PRESET REGISTRY
+            </div>
           </div>
-          <div class="countdown-monitor" id="countdownMonitor" data-aspect="16:9">
-            <canvas id="countdownCanvas" width="1920" height="1080" aria-label="Countdown frame preview"></canvas>
+          <div
+            class="countdown-monitor"
+            id="countdownMonitor"
+            data-aspect="16:9"
+          >
+            <canvas
+              id="countdownCanvas"
+              width="1920"
+              height="1080"
+              aria-label="Countdown frame preview"
+            ></canvas>
           </div>
           <div class="countdown-toolbar">
             <div class="countdown-toolbar-group">
-              <button class="title-btn primary" id="countdownPlay" type="button">▶ PLAY PREVIEW</button>
-              <button class="title-btn" id="countdownRestart" type="button">↻ RESTART</button>
+              <button
+                class="title-btn primary"
+                id="countdownPlay"
+                type="button"
+              >
+                ▶ PLAY PREVIEW
+              </button>
+              <button class="title-btn" id="countdownRestart" type="button">
+                ↻ RESTART
+              </button>
               <span class="title-status" id="countdownReadout">10:00</span>
             </div>
             <div class="countdown-toolbar-group">
@@ -2427,9 +2767,13 @@
                 <option value="new-year-jihanki">New Year / JIHANKI</option>
                 <option value="split-flap">Split-Flap / Mechanical</option>
                 <option value="archive-timecode">Archive / Timecode</option>
-                <option value="analog-broadcast">Analog / Broadcast Clock</option>
+                <option value="analog-broadcast">
+                  Analog / Broadcast Clock
+                </option>
                 <option value="analog-classic">Analog / Classic Dial</option>
-                <option value="new-year-jihanki-clock">New Year / JIHANKI Clock</option>
+                <option value="new-year-jihanki-clock">
+                  New Year / JIHANKI Clock
+                </option>
               </select>
               <label class="title-status" for="countdownAspect">RATIO</label>
               <select class="title-select" id="countdownAspect">
@@ -2442,44 +2786,98 @@
           <div class="countdown-controls">
             <div class="countdown-field">
               <label for="countdownLabel">Event label</label>
-              <input id="countdownLabel" type="text" value="NEW YEAR 2027" maxlength="48" />
+              <input
+                id="countdownLabel"
+                type="text"
+                value="NEW YEAR 2027"
+                maxlength="48"
+              />
             </div>
             <div class="countdown-field">
               <label for="countdownStart">Start date / time · local</label>
-              <input id="countdownStart" type="datetime-local" value="2026-12-31T23:59:30" step="1" />
-              <small>Changing the start recalculates the range. The target stays fixed.</small>
+              <input
+                id="countdownStart"
+                type="datetime-local"
+                value="2026-12-31T23:59:30"
+                step="1"
+              />
+              <small
+                >Changing the start recalculates the range. The target stays
+                fixed.</small
+              >
             </div>
             <div class="countdown-field">
               <label for="countdownTarget">Target date / time · local</label>
-              <input id="countdownTarget" type="datetime-local" value="2027-01-01T00:00:00" step="1" />
-              <small id="countdownTimezone">Fixed endpoint · changing this recalculates the start</small>
+              <input
+                id="countdownTarget"
+                type="datetime-local"
+                value="2027-01-01T00:00:00"
+                step="1"
+              />
+              <small id="countdownTimezone"
+                >Fixed endpoint · changing this recalculates the start</small
+              >
             </div>
             <div class="countdown-field">
-              <label for="countdownLeadIn">Countdown range · HH:MM:SS / MM:SS / SS</label>
-              <input id="countdownLeadIn" type="text" value="00:00:30" inputmode="numeric" maxlength="8" />
+              <label for="countdownLeadIn"
+                >Countdown range · HH:MM:SS / MM:SS / SS</label
+              >
+              <input
+                id="countdownLeadIn"
+                type="text"
+                value="00:00:30"
+                inputmode="numeric"
+                maxlength="8"
+              />
               <small>Use any duration from 1 second to 24 hours.</small>
-              <div class="countdown-quick-ranges" aria-label="Quick countdown ranges">
+              <div
+                class="countdown-quick-ranges"
+                aria-label="Quick countdown ranges"
+              >
                 <button type="button" data-countdown-range="30">30 SEC</button>
                 <button type="button" data-countdown-range="60">1 MIN</button>
                 <button type="button" data-countdown-range="120">2 MIN</button>
                 <button type="button" data-countdown-range="300">5 MIN</button>
                 <button type="button" data-countdown-range="600">10 MIN</button>
-                <button type="button" id="countdownSaveRange">＋ SAVE CUSTOM RANGE</button>
+                <button type="button" id="countdownSaveRange">
+                  ＋ SAVE CUSTOM RANGE
+                </button>
               </div>
             </div>
             <div class="countdown-field">
               <label for="countdownHold">Hold at zero · seconds</label>
-              <input id="countdownHold" type="number" value="5" min="1" max="120" step="1" />
+              <input
+                id="countdownHold"
+                type="number"
+                value="5"
+                min="1"
+                max="120"
+                step="1"
+              />
               <small>Keep the final zero visible.</small>
             </div>
             <div class="countdown-field">
               <label for="countdownIntro">Intro · seconds</label>
-              <input id="countdownIntro" type="number" value="0" min="0" max="60" step="1" />
+              <input
+                id="countdownIntro"
+                type="number"
+                value="0"
+                min="0"
+                max="60"
+                step="1"
+              />
               <small>Machine wake-up before the countdown.</small>
             </div>
             <div class="countdown-field">
               <label for="countdownOutro">Outro · seconds</label>
-              <input id="countdownOutro" type="number" value="0" min="0" max="60" step="1" />
+              <input
+                id="countdownOutro"
+                type="number"
+                value="0"
+                min="0"
+                max="60"
+                step="1"
+              />
               <small>Receipt and closing hold after zero.</small>
             </div>
             <div class="countdown-field">
@@ -2494,17 +2892,22 @@
             <div class="countdown-field">
               <label for="countdownPalette">Palette</label>
               <select id="countdownPalette">
-                <option value="signal">Signal</option><option value="paper">Paper</option>
-                <option value="oxide">Oxide</option><option value="mono">Monochrome</option>
-                <option value="cobalt">Cobalt</option><option value="amber">Amber</option>
+                <option value="signal">Signal</option>
+                <option value="paper">Paper</option>
+                <option value="oxide">Oxide</option>
+                <option value="mono">Monochrome</option>
+                <option value="cobalt">Cobalt</option>
+                <option value="amber">Amber</option>
                 <option value="nonbinary">Nonbinary</option>
               </select>
             </div>
             <div class="countdown-field">
               <label for="countdownFps">Frame rate</label>
               <select id="countdownFps">
-                <option value="24">24 fps</option><option value="25">25 fps</option>
-                <option value="30" selected>30 fps</option><option value="50">50 fps</option>
+                <option value="24">24 fps</option>
+                <option value="25">25 fps</option>
+                <option value="30" selected>30 fps</option>
+                <option value="50">50 fps</option>
                 <option value="60">60 fps</option>
               </select>
             </div>
@@ -2516,14 +2919,22 @@
           <div class="countdown-render-help">
             <div>
               <strong>RENDER COMMAND</strong>
-              <code id="countdownExportCommand">python render/countdown_render.py --scene new-year-2027</code>
+              <code id="countdownExportCommand"
+                >python render/countdown_render.py --scene new-year-2027</code
+              >
             </div>
-            <div class="countdown-render-meta" id="countdownRenderMeta">1920 × 1080 · 30 FPS · 10:05 TOTAL</div>
-            <button class="title-btn" id="countdownCopyCommand" type="button">COPY COMMAND</button>
+            <div class="countdown-render-meta" id="countdownRenderMeta">
+              1920 × 1080 · 30 FPS · 10:05 TOTAL
+            </div>
+            <button class="title-btn" id="countdownCopyCommand" type="button">
+              COPY COMMAND
+            </button>
           </div>
           <div class="countdown-note">
-            Fixed sequence: edit either local start or target time; the selected duration keeps both endpoints synchronized.
-            The final target is timezone-aware, and the zero-point animation is included in the export.
+            Fixed sequence: edit either local start or target time; the selected
+            duration keeps both endpoints synchronized. The final target is
+            timezone-aware, and the zero-point animation is included in the
+            export.
           </div>
         </section>
       </section>
@@ -2692,7 +3103,15 @@
           const parts = iso.split("-").map(Number);
           if (!parts[0] || !parts[1] || !parts[2]) return "";
           const eraYear = parts[0] - 2018;
-          return "令和" + (eraYear === 1 ? "元" : String(eraYear)) + "年" + parts[1] + "月" + parts[2] + "日";
+          return (
+            "令和" +
+            (eraYear === 1 ? "元" : String(eraYear)) +
+            "年" +
+            parts[1] +
+            "月" +
+            parts[2] +
+            "日"
+          );
         }
         const PALETTES = {
           signal: {
@@ -2897,18 +3316,41 @@
           loadSvg(await response.text(), "ELI_LAB LOGO");
         }
         function syncExport() {
-          const ratio = aspect.value, pal = palette.value;
+          const ratio = aspect.value,
+            pal = palette.value;
           const dims = ratio === "4:3" ? [1440, 1080] : [1920, 1080];
-          outputSpec.textContent = dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · H.264 MP4";
-          const quoted = (value) => '"' + String(value).replace(/"/g, '\\"') + '"';
-          let command = "python render/title_render.py --scene new-year-address-2027 --preset " +
-            titlePreset.value + " --title-ru " + quoted(ru.value) + " --title-en " + quoted(en.value) +
-            " --year " + quoted(year.value) + " --date-iso " + quoted(date.value) +
-            " --aspect " + ratio + " --palette " + pal + " --title-motion " + titleMotion.value;
+          outputSpec.textContent =
+            dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · H.264 MP4";
+          const quoted = (value) =>
+            '"' + String(value).replace(/"/g, '\\"') + '"';
+          let command =
+            "python render/title_render.py --scene new-year-address-2027 --preset " +
+            titlePreset.value +
+            " --title-ru " +
+            quoted(ru.value) +
+            " --title-en " +
+            quoted(en.value) +
+            " --year " +
+            quoted(year.value) +
+            " --date-iso " +
+            quoted(date.value) +
+            " --aspect " +
+            ratio +
+            " --palette " +
+            pal +
+            " --title-motion " +
+            titleMotion.value;
           if (svgSource.value === "eli_lab") command += " --svg eli_lab";
           else if (svgSource.value === "none") command += " --svg none";
-          if (svgSource.value === "custom") command += " --svg " + quoted("./" + (customSvgName || "your-artwork.svg"));
-          if (svgSource.value !== "none") command += " --svg-motion " + svgMotion.value + " --svg-scale " + Number(svgScale.value).toFixed(2);
+          if (svgSource.value === "custom")
+            command +=
+              " --svg " + quoted("./" + (customSvgName || "your-artwork.svg"));
+          if (svgSource.value !== "none")
+            command +=
+              " --svg-motion " +
+              svgMotion.value +
+              " --svg-scale " +
+              Number(svgScale.value).toFixed(2);
           exportCommand.textContent = command;
         }
         function setAspect() {
@@ -2978,10 +3420,18 @@
         }
         function drawSvg(sec, theme) {
           if (!svgImage || !svgImage.complete || !svgImage.naturalWidth) return;
-          const layout = (TITLE_PRESETS[titlePreset.value] || {}).layout || "center",
+          const layout =
+              (TITLE_PRESETS[titlePreset.value] || {}).layout || "center",
             ratio = svgImage.naturalWidth / svgImage.naturalHeight,
             scale = Number(svgScale.value),
-            boxW = W * (layout === "terminal" ? 0.22 : layout === "archive" ? 0.24 : 0.34) * scale,
+            boxW =
+              W *
+              (layout === "terminal"
+                ? 0.22
+                : layout === "archive"
+                  ? 0.24
+                  : 0.34) *
+              scale,
             boxH = H * 0.19 * scale;
           let w = boxW,
             h = w / ratio;
@@ -2989,7 +3439,12 @@
             h = boxH;
             w = h * ratio;
           }
-          const x = layout === "terminal" ? W * 0.76 - w / 2 : layout === "archive" ? W * 0.14 : (W - w) / 2,
+          const x =
+              layout === "terminal"
+                ? W * 0.76 - w / 2
+                : layout === "archive"
+                  ? W * 0.14
+                  : (W - w) / 2,
             y = H * 0.205 + (boxH - h) / 2,
             p = clamp((sec - 0.08) / 1.25),
             settled = smooth(p),
@@ -3148,87 +3603,219 @@
         }
         function drawLayoutFrame(layout, theme) {
           if (layout === "center") return;
-          c.save(); c.strokeStyle = theme.register; c.lineWidth = 1;
-          const x = W * 0.055, y = H * 0.06, w = W * 0.89, h = H * 0.88;
-          c.strokeRect(x, y, w, h); c.beginPath();
+          c.save();
+          c.strokeStyle = theme.register;
+          c.lineWidth = 1;
+          const x = W * 0.055,
+            y = H * 0.06,
+            w = W * 0.89,
+            h = H * 0.88;
+          c.strokeRect(x, y, w, h);
+          c.beginPath();
           if (layout === "terminal") {
-            c.moveTo(x, y + H * 0.105); c.lineTo(x + w, y + H * 0.105);
-            c.moveTo(x, y + h - H * 0.105); c.lineTo(x + w, y + h - H * 0.105);
-          } else { c.moveTo(x, y + H * 0.15); c.lineTo(x + w, y + H * 0.15); }
-          const k = Math.min(W, H) * 0.018;
-          for (const [cx,cy,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]) {
-            c.moveTo(cx,cy+sy*k); c.lineTo(cx,cy); c.lineTo(cx+sx*k,cy);
+            c.moveTo(x, y + H * 0.105);
+            c.lineTo(x + w, y + H * 0.105);
+            c.moveTo(x, y + h - H * 0.105);
+            c.lineTo(x + w, y + h - H * 0.105);
+          } else {
+            c.moveTo(x, y + H * 0.15);
+            c.lineTo(x + w, y + H * 0.15);
           }
-          c.stroke(); c.restore();
+          const k = Math.min(W, H) * 0.018;
+          for (const [cx, cy, sx, sy] of [
+            [x, y, 1, 1],
+            [x + w, y, -1, 1],
+            [x, y + h, 1, -1],
+            [x + w, y + h, -1, -1],
+          ]) {
+            c.moveTo(cx, cy + sy * k);
+            c.lineTo(cx, cy);
+            c.lineTo(cx + sx * k, cy);
+          }
+          c.stroke();
+          c.restore();
         }
         function drawScreenFinish(sec, preset) {
           if (!preset || preset.screen_profile !== "crt") return;
-          c.save(); c.fillStyle = "rgba(0,0,0,.15)";
+          c.save();
+          c.fillStyle = "rgba(0,0,0,.15)";
           for (let y = 0; y < H; y += 4) c.fillRect(0, y, W, 1);
-          const reflection = c.createLinearGradient(W*.08,0,W*.82,H);
-          reflection.addColorStop(0,"rgba(255,255,255,.035)");
-          reflection.addColorStop(.32,"rgba(255,255,255,.006)");
-          reflection.addColorStop(1,"rgba(255,255,255,0)");
-          c.fillStyle = reflection; c.fillRect(0,0,W,H);
-          const vignette = c.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
-          vignette.addColorStop(0,"rgba(0,0,0,0)");
-          vignette.addColorStop(1,"rgba(0,0,0,.4)");
-          c.fillStyle = vignette; c.fillRect(0,0,W,H);
-          c.globalAlpha = .012 + .006 * (.5 + .5 * Math.sin(sec * 38));
-          c.fillStyle = "#fff"; c.fillRect(0,H*.32,W,H*.12); c.restore();
+          const reflection = c.createLinearGradient(W * 0.08, 0, W * 0.82, H);
+          reflection.addColorStop(0, "rgba(255,255,255,.035)");
+          reflection.addColorStop(0.32, "rgba(255,255,255,.006)");
+          reflection.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = reflection;
+          c.fillRect(0, 0, W, H);
+          const vignette = c.createRadialGradient(
+            W * 0.5,
+            H * 0.48,
+            Math.min(W, H) * 0.18,
+            W * 0.5,
+            H * 0.48,
+            Math.max(W, H) * 0.76,
+          );
+          vignette.addColorStop(0, "rgba(0,0,0,0)");
+          vignette.addColorStop(1, "rgba(0,0,0,.4)");
+          c.fillStyle = vignette;
+          c.fillRect(0, 0, W, H);
+          c.globalAlpha = 0.012 + 0.006 * (0.5 + 0.5 * Math.sin(sec * 38));
+          c.fillStyle = "#fff";
+          c.fillRect(0, H * 0.32, W, H * 0.12);
+          c.restore();
         }
 
         function draw(sec) {
           const theme = PALETTES[palette.value] || PALETTES.signal;
           const preset = TITLE_PRESETS[titlePreset.value] || {};
-          const layout = preset.layout || "center", centered = layout === "center";
-          drawBackground(theme); drawLayoutFrame(layout, theme);
-          const enter = out((sec-.05)/.7), leave = 1-smooth((sec-(DURATION-.8))/.8), alpha = enter*leave;
-          const hasSvg = !!(svgImage && svgImage.complete && svgImage.naturalWidth);
-          const titleX = centered ? W*.5 : W*.13, align = centered ? "center" : "left";
-          const maxWidth = centered ? W*.84 : W*.68, left = centered ? W*.08 : W*.13;
-          const titleY = hasSvg ? H*(centered?.555:.57) : H*(centered?.445:.47);
-          const dateX = layout === "archive" ? W*.86 : (centered ? W*.5 : W*.13);
+          const layout = preset.layout || "center",
+            centered = layout === "center";
+          drawBackground(theme);
+          drawLayoutFrame(layout, theme);
+          const enter = out((sec - 0.05) / 0.7),
+            leave = 1 - smooth((sec - (DURATION - 0.8)) / 0.8),
+            alpha = enter * leave;
+          const hasSvg = !!(
+            svgImage &&
+            svgImage.complete &&
+            svgImage.naturalWidth
+          );
+          const titleX = centered ? W * 0.5 : W * 0.13,
+            align = centered ? "center" : "left";
+          const maxWidth = centered ? W * 0.84 : W * 0.68,
+            left = centered ? W * 0.08 : W * 0.13;
+          const titleY = hasSvg
+            ? H * (centered ? 0.555 : 0.57)
+            : H * (centered ? 0.445 : 0.47);
+          const dateX =
+            layout === "archive" ? W * 0.86 : centered ? W * 0.5 : W * 0.13;
           const dateAlign = layout === "archive" ? "right" : align;
-          const yearX = centered ? W*.5 : W*.86, yearAlign = centered ? "center" : "right";
-          if (hasSvg) drawSvg(sec,theme);
-          c.save(); c.globalAlpha=.78*alpha; c.fillStyle=theme.accent; c.textAlign=dateAlign; c.textBaseline="middle";
-          c.font='500 '+Math.min(W*.014,H*.024)+'px "Noto Sans JP","Yu Gothic",sans-serif';
-          c.fillText(formatReiwaDate(date.value),dateX,H*.135); c.restore();
-          const russian=ru.value||" ", ruSize=fit(russian,Math.min(W*.061,H*.122),maxWidth,'"Space Grotesk","Noto Sans",Arial,sans-serif',"600");
-          const mode=titleMotion.value;
-          c.save(); c.textAlign=align; c.textBaseline="middle"; c.font="600 "+ruSize+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
-          if(mode==="trace"){
-            c.save(); c.globalAlpha=.8*alpha*(1-smooth((sec-1.7)/.4)); c.strokeStyle=theme.accent; c.lineWidth=2;
-            const width=c.measureText(russian).width; c.setLineDash([width,width]); c.lineDashOffset=width*(1-out((sec-.1)/1.5));
-            c.strokeText(russian,titleX,titleY,maxWidth); c.restore();
-            c.save(); c.globalAlpha=alpha*smooth((sec-1.35)/.45); c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
-          }else if(mode==="raster"){
-            const scan=smooth((sec-.08)/1.65);
-            c.save(); c.globalAlpha=alpha; c.beginPath(); c.rect(left,titleY-H*.08,maxWidth,H*.16*scan); c.clip();
-            c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
-            if(scan<1){c.fillStyle=theme.accent;c.globalAlpha=.8;c.fillRect(left,titleY-H*.08+H*.16*scan,maxWidth,2)}
-          }else if(mode==="orbit"){
-            const reveal=smooth((sec-.16)/1.15);
-            c.save(); c.globalAlpha=alpha*reveal; c.translate(titleX,titleY); c.rotate((1-reveal)*-.04);
-            c.fillStyle=theme.paper; c.fillText(russian,0,0,maxWidth); c.restore();
-          }else{
-            c.save(); c.globalAlpha=alpha; c.beginPath(); c.rect(left,titleY-H*.075,maxWidth,H*.15*smooth((sec-.15)/.8)); c.clip();
-            c.fillStyle=theme.paper; c.fillText(russian,titleX,titleY,maxWidth); c.restore();
+          const yearX = centered ? W * 0.5 : W * 0.86,
+            yearAlign = centered ? "center" : "right";
+          if (hasSvg) drawSvg(sec, theme);
+          c.save();
+          c.globalAlpha = 0.78 * alpha;
+          c.fillStyle = theme.accent;
+          c.textAlign = dateAlign;
+          c.textBaseline = "middle";
+          c.font =
+            "500 " +
+            Math.min(W * 0.014, H * 0.024) +
+            'px "Noto Sans JP","Yu Gothic",sans-serif';
+          c.fillText(formatReiwaDate(date.value), dateX, H * 0.135);
+          c.restore();
+          const russian = ru.value || " ",
+            ruSize = fit(
+              russian,
+              Math.min(W * 0.061, H * 0.122),
+              maxWidth,
+              '"Space Grotesk","Noto Sans",Arial,sans-serif',
+              "600",
+            );
+          const mode = titleMotion.value;
+          c.save();
+          c.textAlign = align;
+          c.textBaseline = "middle";
+          c.font =
+            "600 " + ruSize + 'px "Space Grotesk","Noto Sans",Arial,sans-serif';
+          if (mode === "trace") {
+            c.save();
+            c.globalAlpha = 0.8 * alpha * (1 - smooth((sec - 1.7) / 0.4));
+            c.strokeStyle = theme.accent;
+            c.lineWidth = 2;
+            const width = c.measureText(russian).width;
+            c.setLineDash([width, width]);
+            c.lineDashOffset = width * (1 - out((sec - 0.1) / 1.5));
+            c.strokeText(russian, titleX, titleY, maxWidth);
+            c.restore();
+            c.save();
+            c.globalAlpha = alpha * smooth((sec - 1.35) / 0.45);
+            c.fillStyle = theme.paper;
+            c.fillText(russian, titleX, titleY, maxWidth);
+            c.restore();
+          } else if (mode === "raster") {
+            const scan = smooth((sec - 0.08) / 1.65);
+            c.save();
+            c.globalAlpha = alpha;
+            c.beginPath();
+            c.rect(left, titleY - H * 0.08, maxWidth, H * 0.16 * scan);
+            c.clip();
+            c.fillStyle = theme.paper;
+            c.fillText(russian, titleX, titleY, maxWidth);
+            c.restore();
+            if (scan < 1) {
+              c.fillStyle = theme.accent;
+              c.globalAlpha = 0.8;
+              c.fillRect(
+                left,
+                titleY - H * 0.08 + H * 0.16 * scan,
+                maxWidth,
+                2,
+              );
+            }
+          } else if (mode === "orbit") {
+            const reveal = smooth((sec - 0.16) / 1.15);
+            c.save();
+            c.globalAlpha = alpha * reveal;
+            c.translate(titleX, titleY);
+            c.rotate((1 - reveal) * -0.04);
+            c.fillStyle = theme.paper;
+            c.fillText(russian, 0, 0, maxWidth);
+            c.restore();
+          } else {
+            c.save();
+            c.globalAlpha = alpha;
+            c.beginPath();
+            c.rect(
+              left,
+              titleY - H * 0.075,
+              maxWidth,
+              H * 0.15 * smooth((sec - 0.15) / 0.8),
+            );
+            c.clip();
+            c.fillStyle = theme.paper;
+            c.fillText(russian, titleX, titleY, maxWidth);
+            c.restore();
           }
           c.restore();
-          const enIn=smooth((sec-.58)/.76), english=en.value||" ";
-          c.save(); c.globalAlpha=.82*enIn*leave; c.fillStyle=theme.secondary; c.textAlign=align; c.textBaseline="middle";
-          const enSize=fit(english,Math.min(W*.023,H*.046),maxWidth,'"Space Grotesk",Arial,sans-serif',"400");
-          c.font='400 '+enSize+'px "Space Grotesk",Arial,sans-serif';
-          c.fillText(english,titleX,titleY+H*.105,maxWidth); c.restore();
-          const line=smooth((sec-.48)/.9), lineStart=centered?W*.22:W*.13;
-          c.save(); c.globalAlpha=alpha; c.fillStyle=theme.accent; c.fillRect(lineStart,titleY+H*.17,W*.56*line,2); c.restore();
-          const yearIn=out((sec-1)/.8);
-          c.save(); c.globalAlpha=yearIn*leave; c.fillStyle=theme.accent; c.textAlign=yearAlign; c.textBaseline="middle";
-          c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
-          c.fillText(year.value||"2027",yearX,titleY+H*.265+(1-yearIn)*H*.025); c.restore();
-          drawScreenFinish(sec,preset);
+          const enIn = smooth((sec - 0.58) / 0.76),
+            english = en.value || " ";
+          c.save();
+          c.globalAlpha = 0.82 * enIn * leave;
+          c.fillStyle = theme.secondary;
+          c.textAlign = align;
+          c.textBaseline = "middle";
+          const enSize = fit(
+            english,
+            Math.min(W * 0.023, H * 0.046),
+            maxWidth,
+            '"Space Grotesk",Arial,sans-serif',
+            "400",
+          );
+          c.font = "400 " + enSize + 'px "Space Grotesk",Arial,sans-serif';
+          c.fillText(english, titleX, titleY + H * 0.105, maxWidth);
+          c.restore();
+          const line = smooth((sec - 0.48) / 0.9),
+            lineStart = centered ? W * 0.22 : W * 0.13;
+          c.save();
+          c.globalAlpha = alpha;
+          c.fillStyle = theme.accent;
+          c.fillRect(lineStart, titleY + H * 0.17, W * 0.56 * line, 2);
+          c.restore();
+          const yearIn = out((sec - 1) / 0.8);
+          c.save();
+          c.globalAlpha = yearIn * leave;
+          c.fillStyle = theme.accent;
+          c.textAlign = yearAlign;
+          c.textBaseline = "middle";
+          c.font =
+            "500 " + Math.min(W * 0.054, H * 0.098) + 'px "DM Mono",monospace';
+          c.fillText(
+            year.value || "2027",
+            yearX,
+            titleY + H * 0.265 + (1 - yearIn) * H * 0.025,
+          );
+          c.restore();
+          drawScreenFinish(sec, preset);
         }
         function tick(now) {
           if (!paused) elapsed = (now - started) / 1000;
@@ -3260,10 +3847,13 @@
           }
           svgUploadButton.click();
         }
-        [ru, en, year].forEach((input) => input.addEventListener("input", () => draw(elapsed % DURATION)));
+        [ru, en, year].forEach((input) =>
+          input.addEventListener("input", () => draw(elapsed % DURATION)),
+        );
         date.addEventListener("change", () => {
           datePreview.textContent = formatReiwaDate(date.value);
-          syncExport(); draw(elapsed % DURATION);
+          syncExport();
+          draw(elapsed % DURATION);
         });
         datePreview.textContent = formatReiwaDate(date.value);
         [titleMotion, svgMotion, svgScale].forEach((input) =>
@@ -3292,11 +3882,14 @@
           svgMotion.value = preset.svg_motion;
           svgScale.value = String(preset.svg_scale);
           svgSource.value = preset.svg_source;
-          if (svgSource.value === "eli_lab") loadBuiltin().catch((e) => {
-            svgStatus.textContent = "SVG LOAD FAILED"; console.error(e);
-          });
+          if (svgSource.value === "eli_lab")
+            loadBuiltin().catch((e) => {
+              svgStatus.textContent = "SVG LOAD FAILED";
+              console.error(e);
+            });
           else if (svgSource.value === "none") clearSvg();
-          syncExport(); draw(elapsed % DURATION);
+          syncExport();
+          draw(elapsed % DURATION);
         });
         svgSource.addEventListener("change", changeSvgSource);
         svgUploadButton.addEventListener("click", () => svgFile.click());
@@ -3333,373 +3926,1441 @@
           .addEventListener("click", restart);
         syncExport();
         setAspect();
-        fetch("render/title_presets.json").then((response) => {
-          if (!response.ok) throw new Error("Could not load the title preset registry.");
-          return response.json();
-        }).then((registry) => {
-          TITLE_PRESETS = registry.presets || {};
-          if (!TITLE_PRESETS[titlePreset.value]) throw new Error("Default title preset is missing.");
-          if (svgSource.value === "eli_lab") return loadBuiltin();
-        }).catch((error) => {
-          svgStatus.textContent = "PRESET / SVG LOAD FAILED";
-          console.error(error);
-        });
+        fetch("render/title_presets.json")
+          .then((response) => {
+            if (!response.ok)
+              throw new Error("Could not load the title preset registry.");
+            return response.json();
+          })
+          .then((registry) => {
+            TITLE_PRESETS = registry.presets || {};
+            if (!TITLE_PRESETS[titlePreset.value])
+              throw new Error("Default title preset is missing.");
+            if (svgSource.value === "eli_lab") return loadBuiltin();
+          })
+          .catch((error) => {
+            svgStatus.textContent = "PRESET / SVG LOAD FAILED";
+            console.error(error);
+          });
         raf = requestAnimationFrame(tick);
       })();
     </script>
-        <script>
+    <script>
       (() => {
-        const canvas=document.getElementById("countdownCanvas");
-        if(!canvas)return;
-        const c=canvas.getContext("2d",{alpha:false}),monitor=document.getElementById("countdownMonitor");
-        const state=document.getElementById("countdownState"),play=document.getElementById("countdownPlay");
-        const restart=document.getElementById("countdownRestart"),label=document.getElementById("countdownLabel");
-        const target=document.getElementById("countdownTarget"),startDate=document.getElementById("countdownStart"),leadIn=document.getElementById("countdownLeadIn");
-        const hold=document.getElementById("countdownHold"),intro=document.getElementById("countdownIntro"),outro=document.getElementById("countdownOutro"),format=document.getElementById("countdownFormat");
-        const presetSelect=document.getElementById("countdownPreset"),aspect=document.getElementById("countdownAspect");
-        const palette=document.getElementById("countdownPalette"),fps=document.getElementById("countdownFps");
-        const showTarget=document.getElementById("countdownShowTarget"),readout=document.getElementById("countdownReadout");
-        const meta=document.getElementById("countdownRenderMeta"),commandNode=document.getElementById("countdownExportCommand");
-        const zoneNode=document.getElementById("countdownTimezone"),copyButton=document.getElementById("countdownCopyCommand");
-        const PALETTES={
-          signal:{background:"#090b0a",glow:"#17201a",shade:"#101511",accent:"#d6f36a",paper:"#edf1eb",secondary:"#c7d0c8",grid:"rgba(160,178,164,.055)",register:"rgba(160,178,164,.22)"},
-          paper:{background:"#111311",glow:"#252b26",shade:"#171b18",accent:"#edf1eb",paper:"#f4f5ef",secondary:"#c9d0c8",grid:"rgba(213,223,214,.07)",register:"rgba(213,223,214,.25)"},
-          oxide:{background:"#100d0d",glow:"#291b19",shade:"#160f0e",accent:"#e4a18e",paper:"#f1e9e4",secondary:"#cbbab3",grid:"rgba(213,170,158,.065)",register:"rgba(213,170,158,.22)"},
-          mono:{background:"#080a0b",glow:"#1a1e20",shade:"#101416",accent:"#dce3e6",paper:"#f0f2f3",secondary:"#bfc8cc",grid:"rgba(190,205,212,.07)",register:"rgba(190,205,212,.23)"},
-          cobalt:{background:"#090d15",glow:"#17233a",shade:"#0e1522",accent:"#8fb7ff",paper:"#eff3ff",secondary:"#bdcce2",grid:"rgba(143,183,255,.07)",register:"rgba(143,183,255,.24)"},
-          amber:{background:"#100d08",glow:"#2a2010",shade:"#181208",accent:"#e6b66d",paper:"#f2eddf",secondary:"#d5c6a5",grid:"rgba(230,182,109,.065)",register:"rgba(230,182,109,.22)"},
-          nonbinary:{background:"#09080D",glow:"#342044",shade:"#17131C",accent:"#FCF434",paper:"#FFFFFF",secondary:"#B98AE0",grid:"rgba(185,138,224,.13)",register:"rgba(185,138,224,.30)",orbit:"rgba(252,244,52,.18)"}
+        const canvas = document.getElementById("countdownCanvas");
+        if (!canvas) return;
+        const c = canvas.getContext("2d", { alpha: false }),
+          monitor = document.getElementById("countdownMonitor");
+        const state = document.getElementById("countdownState"),
+          play = document.getElementById("countdownPlay");
+        const restart = document.getElementById("countdownRestart"),
+          label = document.getElementById("countdownLabel");
+        const target = document.getElementById("countdownTarget"),
+          startDate = document.getElementById("countdownStart"),
+          leadIn = document.getElementById("countdownLeadIn");
+        const hold = document.getElementById("countdownHold"),
+          intro = document.getElementById("countdownIntro"),
+          outro = document.getElementById("countdownOutro"),
+          format = document.getElementById("countdownFormat");
+        const presetSelect = document.getElementById("countdownPreset"),
+          aspect = document.getElementById("countdownAspect");
+        const palette = document.getElementById("countdownPalette"),
+          fps = document.getElementById("countdownFps");
+        const showTarget = document.getElementById("countdownShowTarget"),
+          readout = document.getElementById("countdownReadout");
+        const meta = document.getElementById("countdownRenderMeta"),
+          commandNode = document.getElementById("countdownExportCommand");
+        const zoneNode = document.getElementById("countdownTimezone"),
+          copyButton = document.getElementById("countdownCopyCommand");
+        const PALETTES = {
+          signal: {
+            background: "#090b0a",
+            glow: "#17201a",
+            shade: "#101511",
+            accent: "#d6f36a",
+            paper: "#edf1eb",
+            secondary: "#c7d0c8",
+            grid: "rgba(160,178,164,.055)",
+            register: "rgba(160,178,164,.22)",
+          },
+          paper: {
+            background: "#111311",
+            glow: "#252b26",
+            shade: "#171b18",
+            accent: "#edf1eb",
+            paper: "#f4f5ef",
+            secondary: "#c9d0c8",
+            grid: "rgba(213,223,214,.07)",
+            register: "rgba(213,223,214,.25)",
+          },
+          oxide: {
+            background: "#100d0d",
+            glow: "#291b19",
+            shade: "#160f0e",
+            accent: "#e4a18e",
+            paper: "#f1e9e4",
+            secondary: "#cbbab3",
+            grid: "rgba(213,170,158,.065)",
+            register: "rgba(213,170,158,.22)",
+          },
+          mono: {
+            background: "#080a0b",
+            glow: "#1a1e20",
+            shade: "#101416",
+            accent: "#dce3e6",
+            paper: "#f0f2f3",
+            secondary: "#bfc8cc",
+            grid: "rgba(190,205,212,.07)",
+            register: "rgba(190,205,212,.23)",
+          },
+          cobalt: {
+            background: "#090d15",
+            glow: "#17233a",
+            shade: "#0e1522",
+            accent: "#8fb7ff",
+            paper: "#eff3ff",
+            secondary: "#bdcce2",
+            grid: "rgba(143,183,255,.07)",
+            register: "rgba(143,183,255,.24)",
+          },
+          amber: {
+            background: "#100d08",
+            glow: "#2a2010",
+            shade: "#181208",
+            accent: "#e6b66d",
+            paper: "#f2eddf",
+            secondary: "#d5c6a5",
+            grid: "rgba(230,182,109,.065)",
+            register: "rgba(230,182,109,.22)",
+          },
+          nonbinary: {
+            background: "#09080D",
+            glow: "#342044",
+            shade: "#17131C",
+            accent: "#FCF434",
+            paper: "#FFFFFF",
+            secondary: "#B98AE0",
+            grid: "rgba(185,138,224,.13)",
+            register: "rgba(185,138,224,.30)",
+            orbit: "rgba(252,244,52,.18)",
+          },
         };
-        const dimensions={"16:9":[1920,1080],"4:3":[1440,1080],"9:16":[1080,1920]};
-        let presets={},width=1920,height=1080,elapsed=0,started=0,paused=true,raf=0;
-        function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-        function parseDuration(){
-          const a=leadIn.value.trim().split(":").map(Number);
-          if(![1,2,3].includes(a.length)||a.some(v=>!Number.isInteger(v)||v<0))return null;
-          if(a.length===2&&a[1]>59)return null;
-          if(a.length===3&&(a[1]>59||a[2]>59))return null;
-          const n=a.length===1?a[0]:a.length===2?a[0]*60+a[1]:a[0]*3600+a[1]*60+a[2];
-          return n>=1&&n<=86400?n:null;
+        const dimensions = {
+          "16:9": [1920, 1080],
+          "4:3": [1440, 1080],
+          "9:16": [1080, 1920],
+        };
+        let presets = {},
+          width = 1920,
+          height = 1080,
+          elapsed = 0,
+          started = 0,
+          paused = true,
+          raf = 0;
+        function clamp(v, a, b) {
+          return Math.max(a, Math.min(b, v));
         }
-        function formatTime(s,mode){
-          let m=mode;if(m==="auto")m=s>=86400?"ddhhmmss":s>=3600?"hhmmss":"mmss";
-          if(m==="mmss")return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-          if(m==="hhmmss")return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
-          return [Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
+        function parseDuration() {
+          const a = leadIn.value.trim().split(":").map(Number);
+          if (
+            ![1, 2, 3].includes(a.length) ||
+            a.some((v) => !Number.isInteger(v) || v < 0)
+          )
+            return null;
+          if (a.length === 2 && a[1] > 59) return null;
+          if (a.length === 3 && (a[1] > 59 || a[2] > 59)) return null;
+          const n =
+            a.length === 1
+              ? a[0]
+              : a.length === 2
+                ? a[0] * 60 + a[1]
+                : a[0] * 3600 + a[1] * 60 + a[2];
+          return n >= 1 && n <= 86400 ? n : null;
         }
-        function parseLocalDateTime(value){
-          const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(value||"");
-          if(!match)return null;
-          const [,year,month,day,hour,minute,second="0",fraction="0"]=match;
-          const parts=[Number(year),Number(month),Number(day),Number(hour),Number(minute),Number(second)];
-          const date=new Date(parts[0],parts[1]-1,parts[2],parts[3],parts[4],parts[5],Number(fraction.padEnd(3,"0")));
-          if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2]||date.getHours()!==parts[3]||date.getMinutes()!==parts[4]||date.getSeconds()!==parts[5])return null;
+        function formatTime(s, mode) {
+          let m = mode;
+          if (m === "auto")
+            m = s >= 86400 ? "ddhhmmss" : s >= 3600 ? "hhmmss" : "mmss";
+          if (m === "mmss")
+            return (
+              String(Math.floor(s / 60)).padStart(2, "0") +
+              ":" +
+              String(s % 60).padStart(2, "0")
+            );
+          if (m === "hhmmss")
+            return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+              .map((v) => String(v).padStart(2, "0"))
+              .join(":");
+          return [
+            Math.floor(s / 86400),
+            Math.floor((s % 86400) / 3600),
+            Math.floor((s % 3600) / 60),
+            s % 60,
+          ]
+            .map((v) => String(v).padStart(2, "0"))
+            .join(":");
+        }
+        function parseLocalDateTime(value) {
+          const match =
+            /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(
+              value || "",
+            );
+          if (!match) return null;
+          const [
+            ,
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second = "0",
+            fraction = "0",
+          ] = match;
+          const parts = [
+            Number(year),
+            Number(month),
+            Number(day),
+            Number(hour),
+            Number(minute),
+            Number(second),
+          ];
+          const date = new Date(
+            parts[0],
+            parts[1] - 1,
+            parts[2],
+            parts[3],
+            parts[4],
+            parts[5],
+            Number(fraction.padEnd(3, "0")),
+          );
+          if (
+            date.getFullYear() !== parts[0] ||
+            date.getMonth() !== parts[1] - 1 ||
+            date.getDate() !== parts[2] ||
+            date.getHours() !== parts[3] ||
+            date.getMinutes() !== parts[4] ||
+            date.getSeconds() !== parts[5]
+          )
+            return null;
           return date;
         }
-        function targetUtc(){const d=parseLocalDateTime(target.value);return d?d.toISOString().replace(".000Z","Z"):"";}
-        function localDateTimeValue(date){const pad=n=>String(n).padStart(2,"0");return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate())+"T"+pad(date.getHours())+":"+pad(date.getMinutes())+":"+pad(date.getSeconds());}
-        function formatDuration(seconds){return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(v=>String(v).padStart(2,"0")).join(":");}
-        function syncDatePair(changed){
-          const seconds=parseDuration(),targetInstant=parseLocalDateTime(target.value);
-          if(changed==="start"){
-            const startInstant=parseLocalDateTime(startDate.value);if(!startInstant||!targetInstant)return false;
-            const difference=Math.round((targetInstant.getTime()-startInstant.getTime())/1000);
-            if(difference<1||difference>86400)return false;
-            leadIn.value=formatDuration(difference);return true;
+        function targetUtc() {
+          const d = parseLocalDateTime(target.value);
+          return d ? d.toISOString().replace(".000Z", "Z") : "";
+        }
+        function localDateTimeValue(date) {
+          const pad = (n) => String(n).padStart(2, "0");
+          return (
+            date.getFullYear() +
+            "-" +
+            pad(date.getMonth() + 1) +
+            "-" +
+            pad(date.getDate()) +
+            "T" +
+            pad(date.getHours()) +
+            ":" +
+            pad(date.getMinutes()) +
+            ":" +
+            pad(date.getSeconds())
+          );
+        }
+        function formatDuration(seconds) {
+          return [
+            Math.floor(seconds / 3600),
+            Math.floor((seconds % 3600) / 60),
+            seconds % 60,
+          ]
+            .map((v) => String(v).padStart(2, "0"))
+            .join(":");
+        }
+        function syncDatePair(changed) {
+          const seconds = parseDuration(),
+            targetInstant = parseLocalDateTime(target.value);
+          if (changed === "start") {
+            const startInstant = parseLocalDateTime(startDate.value);
+            if (!startInstant || !targetInstant) return false;
+            const difference = Math.round(
+              (targetInstant.getTime() - startInstant.getTime()) / 1000,
+            );
+            if (difference < 1 || difference > 86400) return false;
+            leadIn.value = formatDuration(difference);
+            return true;
           }
-          if(seconds===null||!targetInstant)return false;
-          startDate.value=localDateTimeValue(new Date(targetInstant.getTime()-seconds*1000));
+          if (seconds === null || !targetInstant) return false;
+          startDate.value = localDateTimeValue(
+            new Date(targetInstant.getTime() - seconds * 1000),
+          );
           return true;
         }
-        function commitSchedule(changed,committed=false){
-          if(changed==="duration"){
-            const n=parseDuration();if(n===null){if(committed)state.textContent="INVALID COUNTDOWN RANGE";return false;}
-            leadIn.value=formatDuration(n);
+        function commitSchedule(changed, committed = false) {
+          if (changed === "duration") {
+            const n = parseDuration();
+            if (n === null) {
+              if (committed) state.textContent = "INVALID COUNTDOWN RANGE";
+              return false;
+            }
+            leadIn.value = formatDuration(n);
           }
-          if(!syncDatePair(changed)){if(committed)state.textContent="CHECK DATE / DURATION";return false;}
-          elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();return true;
+          if (!syncDatePair(changed)) {
+            if (committed) state.textContent = "CHECK DATE / DURATION";
+            return false;
+          }
+          elapsed = 0;
+          paused = true;
+          play.textContent = "▶ PLAY PREVIEW";
+          syncCommand();
+          update();
+          return true;
         }
-        function targetLabel(){
-          const d=parseLocalDateTime(target.value);if(!d)return "";
-          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
+        function targetLabel() {
+          const d = parseLocalDateTime(target.value);
+          if (!d) return "";
+          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese", {
+            era: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).format(d);
         }
-        function japaneseDateTimeLabel(d){
-          if(!d)return "";
-          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese",{era:"long",year:"numeric",month:"long",day:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d);
+        function japaneseDateTimeLabel(d) {
+          if (!d) return "";
+          return new Intl.DateTimeFormat("ja-JP-u-ca-japanese", {
+            era: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            weekday: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).format(d);
         }
-        function targetDateLabel(){return japaneseDateTimeLabel(parseLocalDateTime(target.value));}
-        function countdownElapsed(){
-          const n=parseDuration()||0;
-          return clamp(elapsed-Number(intro.value||0),0,n);
+        function targetDateLabel() {
+          return japaneseDateTimeLabel(parseLocalDateTime(target.value));
         }
-        function background(p){
-          c.fillStyle=p.background;c.fillRect(0,0,width,height);
-          const g=c.createRadialGradient(width*.5,height*.48,0,width*.5,height*.48,Math.max(width,height)*.78);
-          g.addColorStop(0,p.glow);g.addColorStop(.56,p.shade);g.addColorStop(1,p.background);c.fillStyle=g;c.fillRect(0,0,width,height);
-          c.save();c.strokeStyle=p.grid;c.lineWidth=1;const step=Math.max(32,Math.round(width/40));
-          for(let x=0;x<width;x+=step){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,height);c.stroke();}
-          for(let y=0;y<height;y+=step){c.beginPath();c.moveTo(0,y+.5);c.lineTo(width,y+.5);c.stroke();}c.restore();
+        function countdownElapsed() {
+          const n = parseDuration() || 0;
+          return clamp(elapsed - Number(intro.value || 0), 0, n);
         }
-        function frame(layout,p){
-          if(layout==="center")return;const x=width*.055,y=height*.06,w=width*.89,h=height*.88;
-          c.save();c.strokeStyle=p.register;c.strokeRect(x,y,w,h);c.beginPath();
-          if(layout==="terminal"){c.moveTo(x,y+height*.165);c.lineTo(x+w,y+height*.165);c.moveTo(x,y+h-height*.105);c.lineTo(x+w,y+h-height*.105);}
-          else{c.moveTo(x,y+height*.20);c.lineTo(x+w,y+height*.20);}c.stroke();c.restore();
+        function background(p) {
+          c.fillStyle = p.background;
+          c.fillRect(0, 0, width, height);
+          const g = c.createRadialGradient(
+            width * 0.5,
+            height * 0.48,
+            0,
+            width * 0.5,
+            height * 0.48,
+            Math.max(width, height) * 0.78,
+          );
+          g.addColorStop(0, p.glow);
+          g.addColorStop(0.56, p.shade);
+          g.addColorStop(1, p.background);
+          c.fillStyle = g;
+          c.fillRect(0, 0, width, height);
+          c.save();
+          c.strokeStyle = p.grid;
+          c.lineWidth = 1;
+          const step = Math.max(32, Math.round(width / 40));
+          for (let x = 0; x < width; x += step) {
+            c.beginPath();
+            c.moveTo(x + 0.5, 0);
+            c.lineTo(x + 0.5, height);
+            c.stroke();
+          }
+          for (let y = 0; y < height; y += step) {
+            c.beginPath();
+            c.moveTo(0, y + 0.5);
+            c.lineTo(width, y + 0.5);
+            c.stroke();
+          }
+          c.restore();
         }
-        function labelText(text,y,p,align,size){
-          c.save();c.fillStyle=p.secondary;c.globalAlpha=.88;c.font="400 "+size+'px "DejaVu Sans Mono",Consolas,monospace';
-          c.textAlign=align||"center";c.textBaseline="middle";c.fillText(text,align==="left"?width*.11:align==="right"?width*.89:width*.5,y);c.restore();
+        function frame(layout, p) {
+          if (layout === "center") return;
+          const x = width * 0.055,
+            y = height * 0.06,
+            w = width * 0.89,
+            h = height * 0.88;
+          c.save();
+          c.strokeStyle = p.register;
+          c.strokeRect(x, y, w, h);
+          c.beginPath();
+          if (layout === "terminal") {
+            c.moveTo(x, y + height * 0.165);
+            c.lineTo(x + w, y + height * 0.165);
+            c.moveTo(x, y + h - height * 0.105);
+            c.lineTo(x + w, y + h - height * 0.105);
+          } else {
+            c.moveTo(x, y + height * 0.2);
+            c.lineTo(x + w, y + height * 0.2);
+          }
+          c.stroke();
+          c.restore();
         }
-        function fitFont(text,start,maxWidth){
-          let size=start;c.font="700 "+size+'px "DejaVu Sans Mono",Consolas,monospace';
-          while(c.measureText(text).width>maxWidth&&size>18){size-=3;c.font="700 "+size+'px "DejaVu Sans Mono",Consolas,monospace';}
+        function labelText(text, y, p, align, size) {
+          c.save();
+          c.fillStyle = p.secondary;
+          c.globalAlpha = 0.88;
+          c.font = "400 " + size + 'px "DejaVu Sans Mono",Consolas,monospace';
+          c.textAlign = align || "center";
+          c.textBaseline = "middle";
+          c.fillText(
+            text,
+            align === "left"
+              ? width * 0.11
+              : align === "right"
+                ? width * 0.89
+                : width * 0.5,
+            y,
+          );
+          c.restore();
+        }
+        function fitFont(text, start, maxWidth) {
+          let size = start;
+          c.font = "700 " + size + 'px "DejaVu Sans Mono",Consolas,monospace';
+          while (c.measureText(text).width > maxWidth && size > 18) {
+            size -= 3;
+            c.font = "700 " + size + 'px "DejaVu Sans Mono",Consolas,monospace';
+          }
           return size;
         }
-        function drawAnalog(remaining,total,preset,p){
-          const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22),progress=clamp((total-remaining)/Math.max(1,total),0,1);
+        function drawAnalog(remaining, total, preset, p) {
+          const cx = width * 0.5,
+            cy = height * (preset.layout === "jihanki" ? 0.52 : 0.485),
+            r = Math.min(
+              height * (preset.layout === "jihanki" ? 0.17 : 0.205),
+              width * 0.22,
+            ),
+            progress = clamp((total - remaining) / Math.max(1, total), 0, 1);
           // The dial follows local wall-clock time from target minus the countdown lead-in.
-          const elapsedSeconds=clamp(elapsed-Number(intro.value||0),0,total),parsedTarget=parseLocalDateTime(target.value),targetEpoch=parsedTarget?parsedTarget.getTime():Date.now(),startEpoch=targetEpoch-total*1000;
-          const clockDate=new Date(startEpoch+Math.min(elapsedSeconds,total)*1000),phase=clockDate.getMilliseconds()/1000,sec=clockDate.getSeconds()+phase,mins=clockDate.getMinutes()+sec/60,hours=(clockDate.getHours()%12)+mins/60;
-          const impulse=Math.exp(-9*phase)*Math.sin(14*phase),damped=1-Math.exp(-9*phase)*(Math.cos(14*phase)+(9/14)*Math.sin(14*phase)),secondAngle=Math.floor(sec)*Math.PI/30+damped*Math.PI/30-Math.PI/2;
-          c.save();c.strokeStyle=p.register;c.lineWidth=Math.max(3,height*.003);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
-          c.strokeStyle=p.accent;c.lineWidth=Math.max(5,height*.006);c.lineCap="round";c.shadowColor=p.accent;c.shadowBlur=height*.018;
-          c.beginPath();c.arc(cx,cy,r+height*.012,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);c.stroke();c.shadowBlur=0;
-          c.fillStyle=p.shade;c.beginPath();c.arc(cx,cy,r*.91,0,Math.PI*2);c.fill();
-          for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,major=i%5===0,ro=r*(major?.84:.88),ri=r*(major?.73:.82);
-            c.strokeStyle=major?p.paper:p.secondary;c.globalAlpha=major?.9:.48;c.lineWidth=major?Math.max(3,height*.003):Math.max(1,height*.0012);
-            c.beginPath();c.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);c.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro);c.stroke();}
-          c.globalAlpha=1;c.fillStyle=p.paper;c.font="500 "+Math.max(16,r*.13)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";
-          for(let i=1;i<=12;i++){const a=i*Math.PI/6-Math.PI/2;c.fillText(String(i),cx+Math.cos(a)*r*.63,cy+Math.sin(a)*r*.63);}
-          [{a:hours*Math.PI/6-Math.PI/2+impulse*.025*Math.PI/180,len:r*.43,w:Math.max(5,height*.008),col:p.paper},
-           {a:mins*Math.PI/30-Math.PI/2+impulse*.12*Math.PI/180,len:r*.62,w:Math.max(4,height*.005),col:p.accent},
-           {a:secondAngle,len:r*.76,w:Math.max(2,height*.002),col:p.secondary}]
-          .forEach(hand=>{c.strokeStyle=hand.col;c.lineWidth=hand.w;c.lineCap="round";c.beginPath();c.moveTo(cx-Math.cos(hand.a)*r*.10,cy-Math.sin(hand.a)*r*.10);c.lineTo(cx+Math.cos(hand.a)*hand.len,cy+Math.sin(hand.a)*hand.len);c.stroke();});
-          c.fillStyle=p.accent;c.beginPath();c.arc(cx,cy,Math.max(6,height*.008),0,Math.PI*2);c.fill();
-           c.restore();
-        }
-        function drawDigits(text,preset,p){
-          if(preset.display==="flap"){
-            const chars=[...text],digits=chars.filter(ch=>ch!==":").length,seps=chars.length-digits;
-            const rawW=Math.min(height*.118,width*.105),rawH=height*.205,rawColon=rawW*.46,gap=Math.max(4,rawW*.055);
-            const scale=Math.min(1,width*.82/(digits*rawW+seps*rawColon+(chars.length-1)*gap));
-            const cw=rawW*scale,ch=rawH*scale,colon=rawColon*scale,g=gap*scale;
-            const total=digits*cw+seps*colon+(chars.length-1)*g;let x=(width-total)/2;const y=height*.39-ch/2;
-            chars.forEach(char=>{
-              if(char===":"){c.fillStyle=p.accent;c.font="700 "+(ch*.48)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(":",x+colon/2,y+ch/2);x+=colon+g;return;}
-              c.fillStyle="rgba(0,0,0,.55)";c.fillRect(x+4,y+6,cw,ch);c.fillStyle=p.shade;c.fillRect(x,y,cw,ch);
-              c.strokeStyle=p.register;c.lineWidth=2;c.strokeRect(x,y,cw,ch);c.fillStyle="rgba(255,255,255,.035)";c.fillRect(x+2,y+2,cw-4,ch/2-2);
-              c.fillStyle=p.paper;c.font="700 "+fitFont(char,ch*.7,cw*.82)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign="center";c.textBaseline="middle";c.fillText(char,x+cw/2,y+ch/2);
-              c.fillStyle=p.background;c.fillRect(x+2,y+ch/2-1,cw-4,3);c.strokeStyle=p.register;c.beginPath();c.moveTo(x+4,y+ch/2);c.lineTo(x+cw-4,y+ch/2);c.stroke();x+=cw+g;
-            });return;
+          const elapsedSeconds = clamp(
+              elapsed - Number(intro.value || 0),
+              0,
+              total,
+            ),
+            parsedTarget = parseLocalDateTime(target.value),
+            targetEpoch = parsedTarget ? parsedTarget.getTime() : Date.now(),
+            startEpoch = targetEpoch - total * 1000;
+          const clockDate = new Date(
+              startEpoch + Math.min(elapsedSeconds, total) * 1000,
+            ),
+            phase = clockDate.getMilliseconds() / 1000,
+            sec = clockDate.getSeconds() + phase,
+            mins = clockDate.getMinutes() + sec / 60,
+            hours = (clockDate.getHours() % 12) + mins / 60;
+          const impulse = Math.exp(-9 * phase) * Math.sin(14 * phase),
+            damped =
+              1 -
+              Math.exp(-9 * phase) *
+                (Math.cos(14 * phase) + (9 / 14) * Math.sin(14 * phase)),
+            secondAngle =
+              (Math.floor(sec) * Math.PI) / 30 +
+              (damped * Math.PI) / 30 -
+              Math.PI / 2;
+          c.save();
+          c.strokeStyle = p.register;
+          c.lineWidth = Math.max(3, height * 0.003);
+          c.beginPath();
+          c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.stroke();
+          c.strokeStyle = p.accent;
+          c.lineWidth = Math.max(5, height * 0.006);
+          c.lineCap = "round";
+          c.shadowColor = p.accent;
+          c.shadowBlur = height * 0.018;
+          c.beginPath();
+          c.arc(
+            cx,
+            cy,
+            r + height * 0.012,
+            -Math.PI / 2,
+            -Math.PI / 2 + Math.PI * 2 * progress,
+          );
+          c.stroke();
+          c.shadowBlur = 0;
+          c.fillStyle = p.shade;
+          c.beginPath();
+          c.arc(cx, cy, r * 0.91, 0, Math.PI * 2);
+          c.fill();
+          for (let i = 0; i < 60; i++) {
+            const a = (i * Math.PI) / 30 - Math.PI / 2,
+              major = i % 5 === 0,
+              ro = r * (major ? 0.84 : 0.88),
+              ri = r * (major ? 0.73 : 0.82);
+            c.strokeStyle = major ? p.paper : p.secondary;
+            c.globalAlpha = major ? 0.9 : 0.48;
+            c.lineWidth = major
+              ? Math.max(3, height * 0.003)
+              : Math.max(1, height * 0.0012);
+            c.beginPath();
+            c.moveTo(cx + Math.cos(a) * ri, cy + Math.sin(a) * ri);
+            c.lineTo(cx + Math.cos(a) * ro, cy + Math.sin(a) * ro);
+            c.stroke();
           }
-          let size=height*.205,align="center",x=width*.5;
-          if(preset.layout==="terminal"){size=height*.17;align="left";x=width*.11;}
-          if(preset.layout==="archive"){size=height*.155;align="left";x=width*.11;}
-          c.font="700 "+fitFont(text,size,width*.78)+'px "DejaVu Sans Mono",Consolas,monospace';c.textAlign=align;c.textBaseline="middle";c.fillStyle=p.paper;
-          c.fillText(text,x,height*(preset.layout==="terminal"?.50:.49),width*.78);
-          c.strokeStyle=p.register;c.beginPath();c.moveTo(width*.12,height*.64);c.lineTo(width*.88,height*.64);c.stroke();c.fillStyle=p.accent;c.fillRect(width*.12,height*.64,width*.22,2);
+          c.globalAlpha = 1;
+          c.fillStyle = p.paper;
+          c.font =
+            "500 " +
+            Math.max(16, r * 0.13) +
+            'px "DejaVu Sans Mono",Consolas,monospace';
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          for (let i = 1; i <= 12; i++) {
+            const a = (i * Math.PI) / 6 - Math.PI / 2;
+            c.fillText(
+              String(i),
+              cx + Math.cos(a) * r * 0.63,
+              cy + Math.sin(a) * r * 0.63,
+            );
+          }
+          [
+            {
+              a:
+                (hours * Math.PI) / 6 -
+                Math.PI / 2 +
+                (impulse * 0.025 * Math.PI) / 180,
+              len: r * 0.43,
+              w: Math.max(5, height * 0.008),
+              col: p.paper,
+            },
+            {
+              a:
+                (mins * Math.PI) / 30 -
+                Math.PI / 2 +
+                (impulse * 0.12 * Math.PI) / 180,
+              len: r * 0.62,
+              w: Math.max(4, height * 0.005),
+              col: p.accent,
+            },
+            {
+              a: secondAngle,
+              len: r * 0.76,
+              w: Math.max(2, height * 0.002),
+              col: p.secondary,
+            },
+          ].forEach((hand) => {
+            c.strokeStyle = hand.col;
+            c.lineWidth = hand.w;
+            c.lineCap = "round";
+            c.beginPath();
+            c.moveTo(
+              cx - Math.cos(hand.a) * r * 0.1,
+              cy - Math.sin(hand.a) * r * 0.1,
+            );
+            c.lineTo(
+              cx + Math.cos(hand.a) * hand.len,
+              cy + Math.sin(hand.a) * hand.len,
+            );
+            c.stroke();
+          });
+          c.fillStyle = p.accent;
+          c.beginPath();
+          c.arc(cx, cy, Math.max(6, height * 0.008), 0, Math.PI * 2);
+          c.fill();
+          c.restore();
         }
-        function crt(p){
-          c.save();c.fillStyle="rgba(0,0,0,.15)";for(let y=0;y<height;y+=4)c.fillRect(0,y,width,1);
-          const s=c.createLinearGradient(width*.08,0,width*.82,height);s.addColorStop(0,"rgba(255,255,255,.035)");s.addColorStop(.32,"rgba(255,255,255,.006)");s.addColorStop(1,"rgba(255,255,255,0)");
-          c.fillStyle=s;c.fillRect(0,0,width,height);
-          const v=c.createRadialGradient(width*.5,height*.48,Math.min(width,height)*.18,width*.5,height*.48,Math.max(width,height)*.76);
-          v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.38)");c.fillStyle=v;c.fillRect(0,0,width,height);c.restore();
+        function drawDigits(text, preset, p) {
+          if (preset.display === "flap") {
+            const chars = [...text],
+              digits = chars.filter((ch) => ch !== ":").length,
+              seps = chars.length - digits;
+            const rawW = Math.min(height * 0.118, width * 0.105),
+              rawH = height * 0.205,
+              rawColon = rawW * 0.46,
+              gap = Math.max(4, rawW * 0.055);
+            const scale = Math.min(
+              1,
+              (width * 0.82) /
+                (digits * rawW + seps * rawColon + (chars.length - 1) * gap),
+            );
+            const cw = rawW * scale,
+              ch = rawH * scale,
+              colon = rawColon * scale,
+              g = gap * scale;
+            const total = digits * cw + seps * colon + (chars.length - 1) * g;
+            let x = (width - total) / 2;
+            const y = height * 0.39 - ch / 2;
+            chars.forEach((char) => {
+              if (char === ":") {
+                c.fillStyle = p.accent;
+                c.font =
+                  "700 " +
+                  ch * 0.48 +
+                  'px "DejaVu Sans Mono",Consolas,monospace';
+                c.textAlign = "center";
+                c.textBaseline = "middle";
+                c.fillText(":", x + colon / 2, y + ch / 2);
+                x += colon + g;
+                return;
+              }
+              c.fillStyle = "rgba(0,0,0,.55)";
+              c.fillRect(x + 4, y + 6, cw, ch);
+              c.fillStyle = p.shade;
+              c.fillRect(x, y, cw, ch);
+              c.strokeStyle = p.register;
+              c.lineWidth = 2;
+              c.strokeRect(x, y, cw, ch);
+              c.fillStyle = "rgba(255,255,255,.035)";
+              c.fillRect(x + 2, y + 2, cw - 4, ch / 2 - 2);
+              c.fillStyle = p.paper;
+              c.font =
+                "700 " +
+                fitFont(char, ch * 0.7, cw * 0.82) +
+                'px "DejaVu Sans Mono",Consolas,monospace';
+              c.textAlign = "center";
+              c.textBaseline = "middle";
+              c.fillText(char, x + cw / 2, y + ch / 2);
+              c.fillStyle = p.background;
+              c.fillRect(x + 2, y + ch / 2 - 1, cw - 4, 3);
+              c.strokeStyle = p.register;
+              c.beginPath();
+              c.moveTo(x + 4, y + ch / 2);
+              c.lineTo(x + cw - 4, y + ch / 2);
+              c.stroke();
+              x += cw + g;
+            });
+            return;
+          }
+          let size = height * 0.205,
+            align = "center",
+            x = width * 0.5;
+          if (preset.layout === "terminal") {
+            size = height * 0.17;
+            align = "left";
+            x = width * 0.11;
+          }
+          if (preset.layout === "archive") {
+            size = height * 0.155;
+            align = "left";
+            x = width * 0.11;
+          }
+          c.font =
+            "700 " +
+            fitFont(text, size, width * 0.78) +
+            'px "DejaVu Sans Mono",Consolas,monospace';
+          c.textAlign = align;
+          c.textBaseline = "middle";
+          c.fillStyle = p.paper;
+          c.fillText(
+            text,
+            x,
+            height * (preset.layout === "terminal" ? 0.5 : 0.49),
+            width * 0.78,
+          );
+          c.strokeStyle = p.register;
+          c.beginPath();
+          c.moveTo(width * 0.12, height * 0.64);
+          c.lineTo(width * 0.88, height * 0.64);
+          c.stroke();
+          c.fillStyle = p.accent;
+          c.fillRect(width * 0.12, height * 0.64, width * 0.22, 2);
         }
-        function drawProgress(remaining,total,preset,p){
-          const progress=clamp((total-remaining)/Math.max(1,total),0,1);
-          const x=width*.11,w=width*.78,y=height*(preset.display==="analog"?.92:preset.layout==="jihanki"?.89:.68),h=Math.max(4,height*.004);
-          c.save();c.fillStyle="rgba(0,0,0,.55)";c.fillRect(x,y,w,h);
-          c.fillStyle=p.secondary;c.globalAlpha=.34;c.fillRect(x,y,w,h);
-          c.globalAlpha=1;c.fillStyle=p.accent;c.shadowColor=p.accent;c.shadowBlur=height*.018;
-          const fillW=Math.max(1,w*progress);c.fillRect(x,y,fillW,h);
-          c.beginPath();c.arc(x+fillW,y+h/2,Math.max(4,h*1.7),0,Math.PI*2);c.fill();c.shadowBlur=0;
-          c.fillStyle=p.paper;c.globalAlpha=.78;c.font="400 "+Math.max(10,height*.009)+'px "DejaVu Sans Mono",Consolas,monospace';
-          c.textAlign="right";c.textBaseline="bottom";c.fillText(String(Math.round(progress*100)).padStart(3,"0")+"%",x+w,y-height*.012);
+        function crt(p) {
+          c.save();
+          c.fillStyle = "rgba(0,0,0,.15)";
+          for (let y = 0; y < height; y += 4) c.fillRect(0, y, width, 1);
+          const s = c.createLinearGradient(
+            width * 0.08,
+            0,
+            width * 0.82,
+            height,
+          );
+          s.addColorStop(0, "rgba(255,255,255,.035)");
+          s.addColorStop(0.32, "rgba(255,255,255,.006)");
+          s.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = s;
+          c.fillRect(0, 0, width, height);
+          const v = c.createRadialGradient(
+            width * 0.5,
+            height * 0.48,
+            Math.min(width, height) * 0.18,
+            width * 0.5,
+            height * 0.48,
+            Math.max(width, height) * 0.76,
+          );
+          v.addColorStop(0, "rgba(0,0,0,0)");
+          v.addColorStop(1, "rgba(0,0,0,.38)");
+          c.fillStyle = v;
+          c.fillRect(0, 0, width, height);
+          c.restore();
+        }
+        function drawProgress(remaining, total, preset, p) {
+          const progress = clamp(
+            (total - remaining) / Math.max(1, total),
+            0,
+            1,
+          );
+          const x = width * 0.11,
+            w = width * 0.78,
+            y =
+              height *
+              (preset.display === "analog"
+                ? 0.92
+                : preset.layout === "jihanki"
+                  ? 0.89
+                  : 0.68),
+            h = Math.max(4, height * 0.004);
+          c.save();
+          c.fillStyle = "rgba(0,0,0,.55)";
+          c.fillRect(x, y, w, h);
+          c.fillStyle = p.secondary;
+          c.globalAlpha = 0.34;
+          c.fillRect(x, y, w, h);
+          c.globalAlpha = 1;
+          c.fillStyle = p.accent;
+          c.shadowColor = p.accent;
+          c.shadowBlur = height * 0.018;
+          const fillW = Math.max(1, w * progress);
+          c.fillRect(x, y, fillW, h);
+          c.beginPath();
+          c.arc(x + fillW, y + h / 2, Math.max(4, h * 1.7), 0, Math.PI * 2);
+          c.fill();
+          c.shadowBlur = 0;
+          c.fillStyle = p.paper;
+          c.globalAlpha = 0.78;
+          c.font =
+            "400 " +
+            Math.max(10, height * 0.009) +
+            'px "DejaVu Sans Mono",Consolas,monospace';
+          c.textAlign = "right";
+          c.textBaseline = "bottom";
+          c.fillText(
+            String(Math.round(progress * 100)).padStart(3, "0") + "%",
+            x + w,
+            y - height * 0.012,
+          );
           c.restore();
         }
         // Broadcast-film pass: warm halation, fine grain, scanlines and lens falloff.
-        function analogFinish(preset,p){
+        function analogFinish(preset, p) {
           c.save();
-          const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),r=Math.min(height*(preset.layout==="jihanki"?.17:.205),width*.22);
-          const halo=c.createRadialGradient(cx,cy,r*.65,cx,cy,r*2.15);
-          halo.addColorStop(0,"rgba(0,0,0,0)");halo.addColorStop(.55,"rgba(255,178,92,.045)");halo.addColorStop(1,"rgba(0,0,0,0)");
-          c.fillStyle=halo;c.fillRect(0,0,width,height);
-          const vignette=c.createRadialGradient(width*.5,height*.48,Math.min(width,height)*.22,width*.5,height*.48,Math.max(width,height)*.72);
-          vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(.68,"rgba(0,0,0,.08)");vignette.addColorStop(1,"rgba(0,0,0,.48)");
-          c.fillStyle=vignette;c.fillRect(0,0,width,height);
-          c.fillStyle="rgba(0,0,0,.105)";for(let y=1;y<height;y+=4)c.fillRect(0,y,width,1);
-          const grain=document.createElement("canvas");grain.width=192;grain.height=108;
-          const gc=grain.getContext("2d"),noise=gc.createImageData(grain.width,grain.height);
-          let seed=(Math.floor(elapsed*30)+1)*2654435761>>>0;
-          for(let i=0;i<noise.data.length;i+=4){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const n=105+(seed>>>24)%95;noise.data[i]=n;noise.data[i+1]=n;noise.data[i+2]=n;noise.data[i+3]=90;}
-          gc.putImageData(noise,0,0);c.globalCompositeOperation="soft-light";c.globalAlpha=.22;c.drawImage(grain,0,0,width,height);
+          const cx = width * 0.5,
+            cy = height * (preset.layout === "jihanki" ? 0.52 : 0.485),
+            r = Math.min(
+              height * (preset.layout === "jihanki" ? 0.17 : 0.205),
+              width * 0.22,
+            );
+          const halo = c.createRadialGradient(
+            cx,
+            cy,
+            r * 0.65,
+            cx,
+            cy,
+            r * 2.15,
+          );
+          halo.addColorStop(0, "rgba(0,0,0,0)");
+          halo.addColorStop(0.55, "rgba(255,178,92,.045)");
+          halo.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = halo;
+          c.fillRect(0, 0, width, height);
+          const vignette = c.createRadialGradient(
+            width * 0.5,
+            height * 0.48,
+            Math.min(width, height) * 0.22,
+            width * 0.5,
+            height * 0.48,
+            Math.max(width, height) * 0.72,
+          );
+          vignette.addColorStop(0, "rgba(0,0,0,0)");
+          vignette.addColorStop(0.68, "rgba(0,0,0,.08)");
+          vignette.addColorStop(1, "rgba(0,0,0,.48)");
+          c.fillStyle = vignette;
+          c.fillRect(0, 0, width, height);
+          c.fillStyle = "rgba(0,0,0,.105)";
+          for (let y = 1; y < height; y += 4) c.fillRect(0, y, width, 1);
+          const grain = document.createElement("canvas");
+          grain.width = 192;
+          grain.height = 108;
+          const gc = grain.getContext("2d"),
+            noise = gc.createImageData(grain.width, grain.height);
+          let seed = ((Math.floor(elapsed * 30) + 1) * 2654435761) >>> 0;
+          for (let i = 0; i < noise.data.length; i += 4) {
+            seed ^= seed << 13;
+            seed ^= seed >>> 17;
+            seed ^= seed << 5;
+            const n = 105 + ((seed >>> 24) % 95);
+            noise.data[i] = n;
+            noise.data[i + 1] = n;
+            noise.data[i + 2] = n;
+            noise.data[i + 3] = 90;
+          }
+          gc.putImageData(noise, 0, 0);
+          c.globalCompositeOperation = "soft-light";
+          c.globalAlpha = 0.22;
+          c.drawImage(grain, 0, 0, width, height);
           c.restore();
         }
-        function drawJihankiFireworks(progress,p){
-          const q=clamp(progress,0,1);if(q<=0)return;
-          const bursts=[
-            [.16,.29,0,1.00],[.83,.25,.09,.94],[.29,.70,.18,.82],[.72,.69,.27,1.08],
-            [.49,.19,.38,.88],[.12,.55,.48,.78],[.88,.48,.58,.92],[.37,.34,.68,1.02],
-            [.64,.39,.79,.90],[.50,.72,.88,.84]
+        function drawJihankiFireworks(progress, p) {
+          const q = clamp(progress, 0, 1);
+          if (q <= 0) return;
+          const bursts = [
+            [0.16, 0.29, 0, 1.0],
+            [0.83, 0.25, 0.09, 0.94],
+            [0.29, 0.7, 0.18, 0.82],
+            [0.72, 0.69, 0.27, 1.08],
+            [0.49, 0.19, 0.38, 0.88],
+            [0.12, 0.55, 0.48, 0.78],
+            [0.88, 0.48, 0.58, 0.92],
+            [0.37, 0.34, 0.68, 1.02],
+            [0.64, 0.39, 0.79, 0.9],
+            [0.5, 0.72, 0.88, 0.84],
           ];
-          const span=.34,unit=Math.min(width,height);
-          c.save();c.globalCompositeOperation="lighter";
-          bursts.forEach((b,index)=>{
-            const age=(q-b[2])/span;if(age<0||age>1)return;
-            const envelope=Math.pow(Math.sin(Math.PI*age),.72),radius=unit*(.025+.245*Math.sin(Math.PI*age*.72))*b[3];
-            const cx=width*b[0],cy=height*b[1],rotation=index*.173;
+          const span = 0.34,
+            unit = Math.min(width, height);
+          c.save();
+          c.globalCompositeOperation = "lighter";
+          bursts.forEach((b, index) => {
+            const age = (q - b[2]) / span;
+            if (age < 0 || age > 1) return;
+            const envelope = Math.pow(Math.sin(Math.PI * age), 0.72),
+              radius =
+                unit * (0.025 + 0.245 * Math.sin(Math.PI * age * 0.72)) * b[3];
+            const cx = width * b[0],
+              cy = height * b[1],
+              rotation = index * 0.173;
             // Soft outer bloom and a fine inner halo.
-            c.globalAlpha=envelope*.16;c.strokeStyle=p.accent;c.lineWidth=Math.max(2,unit*.012);
-            c.beginPath();c.arc(cx,cy,radius*.78,0,Math.PI*2);c.stroke();
-            c.globalAlpha=envelope*.48;c.strokeStyle=p.paper;c.lineWidth=Math.max(1,unit*.002);
-            c.beginPath();c.arc(cx,cy,radius*.12,0,Math.PI*2);c.stroke();
-            for(let ray=0;ray<44;ray++){
-              const angle=ray*Math.PI*2/44+rotation,variation=.78+((ray*17+index*11)%13)/28;
-              const inner=radius*(.10+(ray%4)*.018),outer=radius*variation;
-              const color=ray%7===0?p.paper:ray%3===0?p.secondary:p.accent;
-              c.globalAlpha=envelope*(.34+(ray%5)*.075);c.strokeStyle=color;c.lineWidth=Math.max(1,unit*(ray%7===0?.0032:.0018));
-              c.beginPath();c.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner);
-              c.quadraticCurveTo(cx+Math.cos(angle)*outer*.78-Math.sin(angle)*unit*.006,cy+Math.sin(angle)*outer*.78+Math.cos(angle)*unit*.006,cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer);c.stroke();
-              c.fillStyle=p.paper;c.globalAlpha=envelope*.72;
-              c.beginPath();c.arc(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer,Math.max(1,unit*.0025),0,Math.PI*2);c.fill();
+            c.globalAlpha = envelope * 0.16;
+            c.strokeStyle = p.accent;
+            c.lineWidth = Math.max(2, unit * 0.012);
+            c.beginPath();
+            c.arc(cx, cy, radius * 0.78, 0, Math.PI * 2);
+            c.stroke();
+            c.globalAlpha = envelope * 0.48;
+            c.strokeStyle = p.paper;
+            c.lineWidth = Math.max(1, unit * 0.002);
+            c.beginPath();
+            c.arc(cx, cy, radius * 0.12, 0, Math.PI * 2);
+            c.stroke();
+            for (let ray = 0; ray < 44; ray++) {
+              const angle = (ray * Math.PI * 2) / 44 + rotation,
+                variation = 0.78 + ((ray * 17 + index * 11) % 13) / 28;
+              const inner = radius * (0.1 + (ray % 4) * 0.018),
+                outer = radius * variation;
+              const color =
+                ray % 7 === 0
+                  ? p.paper
+                  : ray % 3 === 0
+                    ? p.secondary
+                    : p.accent;
+              c.globalAlpha = envelope * (0.34 + (ray % 5) * 0.075);
+              c.strokeStyle = color;
+              c.lineWidth = Math.max(
+                1,
+                unit * (ray % 7 === 0 ? 0.0032 : 0.0018),
+              );
+              c.beginPath();
+              c.moveTo(
+                cx + Math.cos(angle) * inner,
+                cy + Math.sin(angle) * inner,
+              );
+              c.quadraticCurveTo(
+                cx +
+                  Math.cos(angle) * outer * 0.78 -
+                  Math.sin(angle) * unit * 0.006,
+                cy +
+                  Math.sin(angle) * outer * 0.78 +
+                  Math.cos(angle) * unit * 0.006,
+                cx + Math.cos(angle) * outer,
+                cy + Math.sin(angle) * outer,
+              );
+              c.stroke();
+              c.fillStyle = p.paper;
+              c.globalAlpha = envelope * 0.72;
+              c.beginPath();
+              c.arc(
+                cx + Math.cos(angle) * outer,
+                cy + Math.sin(angle) * outer,
+                Math.max(1, unit * 0.0025),
+                0,
+                Math.PI * 2,
+              );
+              c.fill();
             }
             // A few falling embers give each burst a longer, graceful tail.
-            for(let ember=0;ember<9;ember++){
-              const angle=ember*Math.PI*2/9+rotation+.12,fall=age*unit*.10*(.6+(ember%4)*.16);
-              const ex=cx+Math.cos(angle)*radius*.42+Math.sin(angle)*fall;
-              const ey=cy+Math.sin(angle)*radius*.42+fall;
-              c.globalAlpha=envelope*.55;c.fillStyle=ember%3===0?p.paper:p.accent;
-              c.beginPath();c.arc(ex,ey,Math.max(1,unit*.0022),0,Math.PI*2);c.fill();
+            for (let ember = 0; ember < 9; ember++) {
+              const angle = (ember * Math.PI * 2) / 9 + rotation + 0.12,
+                fall = age * unit * 0.1 * (0.6 + (ember % 4) * 0.16);
+              const ex =
+                cx + Math.cos(angle) * radius * 0.42 + Math.sin(angle) * fall;
+              const ey = cy + Math.sin(angle) * radius * 0.42 + fall;
+              c.globalAlpha = envelope * 0.55;
+              c.fillStyle = ember % 3 === 0 ? p.paper : p.accent;
+              c.beginPath();
+              c.arc(ex, ey, Math.max(1, unit * 0.0022), 0, Math.PI * 2);
+              c.fill();
             }
           });
           c.restore();
         }
-        function drawJihankiSequence(mode,progress,dateLine,p){
-          const q=clamp(progress,0,1),cx=width*.5,cy=height*.52;
+        function drawJihankiSequence(mode, progress, dateLine, p) {
+          const q = clamp(progress, 0, 1),
+            cx = width * 0.5,
+            cy = height * 0.52;
           c.save();
-          if(mode==="intro"){
-            const alpha=Math.sin(Math.PI*q);
-            if(q<.22){c.fillStyle="rgba(0,0,0,"+(.45*(1-q/.22))+")";c.fillRect(0,0,width,height);}
-            for(let ring=0;ring<3;ring++){
-              const radius=Math.min(width,height)*(.12+.18*(1-Math.pow(1-q,3))+ring*.035);
-              c.globalAlpha=Math.max(0,alpha*(.72-ring*.14));c.strokeStyle=p.accent;c.lineWidth=Math.max(2,height*.003);
-              c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
+          if (mode === "intro") {
+            const alpha = Math.sin(Math.PI * q);
+            if (q < 0.22) {
+              c.fillStyle = "rgba(0,0,0," + 0.45 * (1 - q / 0.22) + ")";
+              c.fillRect(0, 0, width, height);
             }
-            c.globalAlpha=alpha*.85;c.strokeStyle=p.accent;c.beginPath();const y=height*(.22+.50*q);c.moveTo(width*.12,y);c.lineTo(width*.88,y);c.stroke();
-            c.fillStyle=p.paper;c.font="600 "+Math.max(14,height*.018)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';c.textAlign="center";c.textBaseline="middle";
-            c.fillText("新年",cx,height*.285);
-            c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("新年",cx,height*.91);
-          }else{
-            c.globalAlpha=Math.sin(Math.PI*q)*.55;c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";
-            c.font="500 "+Math.max(12,height*.012)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
-            c.fillText("あけましておめでとうございます",cx,height*.90);
+            for (let ring = 0; ring < 3; ring++) {
+              const radius =
+                Math.min(width, height) *
+                (0.12 + 0.18 * (1 - Math.pow(1 - q, 3)) + ring * 0.035);
+              c.globalAlpha = Math.max(0, alpha * (0.72 - ring * 0.14));
+              c.strokeStyle = p.accent;
+              c.lineWidth = Math.max(2, height * 0.003);
+              c.beginPath();
+              c.arc(cx, cy, radius, 0, Math.PI * 2);
+              c.stroke();
+            }
+            c.globalAlpha = alpha * 0.85;
+            c.strokeStyle = p.accent;
+            c.beginPath();
+            const y = height * (0.22 + 0.5 * q);
+            c.moveTo(width * 0.12, y);
+            c.lineTo(width * 0.88, y);
+            c.stroke();
+            c.fillStyle = p.paper;
+            c.font =
+              "600 " +
+              Math.max(14, height * 0.018) +
+              'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText("新年", cx, height * 0.285);
+            c.fillStyle = p.accent;
+            c.font =
+              "400 " +
+              Math.max(11, height * 0.011) +
+              'px "DejaVu Sans Mono",Consolas,monospace';
+            c.fillText("新年", cx, height * 0.91);
+          } else {
+            c.globalAlpha = Math.sin(Math.PI * q) * 0.55;
+            c.fillStyle = p.paper;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.font =
+              "500 " +
+              Math.max(12, height * 0.012) +
+              'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.fillText("あけましておめでとうございます", cx, height * 0.9);
           }
           c.restore();
         }
-        function drawFinale(progress,preset,p){if(progress<=0)return;const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),maxR=Math.min(width,height)*.31,r=maxR*(.18+.82*progress),alpha=Math.round(190*(1-progress));
-          c.save();c.globalAlpha=alpha/255;c.strokeStyle=p.accent;c.lineWidth=Math.max(2,height*.004);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
-          if(!["jihanki","archive","terminal"].includes(preset.layout)){c.globalAlpha=Math.max(0,1-progress);c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";c.font='600 '+Math.max(13,height*.016)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("TARGET REACHED",width*.5,height*.87);}c.restore();}
-        function draw(remaining,finaleProgress=0,introProgress=-1,outroProgress=0){
-          const preset=presets[presetSelect.value]||{layout:"center",display:"digital",screen_profile:"clean"},p=PALETTES[palette.value]||PALETTES.signal;
-          background(p);frame(preset.layout,p);if(preset.layout==="jihanki"&&preset.display==="analog")drawJihankiFireworks(outroProgress>0?outroProgress:finaleProgress,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
-          if(preset.layout==="terminal"){labelText("ELI_LAB / TEMPORAL SIGNAL",height*.115,p,"left",Math.max(11,height*.012));labelText(title,height*.22,p,"left",Math.max(13,height*.02));}
-          else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
-          else if(preset.layout==="jihanki"){labelText("新年",height*.165,p,"center",Math.max(11,height*.012));labelText(title,height*.31,p,"center",Math.max(13,height*.02));}
-          else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
-          if(preset.display==="analog"){
-            drawAnalog(remaining,parseDuration()||1,preset,p);
-            const targetDate=parseLocalDateTime(target.value),duration=parseDuration()||1,phaseElapsed=countdownElapsed();
-            const clockDate=new Date((targetDate?targetDate.getTime():Date.now())-duration*1000+Math.min(phaseElapsed,duration)*1000);
-            const japaneseLine=preset.layout==="jihanki"&&showTarget.checked;
-            const dateLine=japaneseLine?japaneseDateTimeLabel(clockDate):
-              String(clockDate.getHours()).padStart(2,"0")+":"+String(clockDate.getMinutes()).padStart(2,"0");
-            c.save();c.fillStyle=p.paper;c.globalAlpha=.97;
-            c.font=(japaneseLine?"500 ":"600 ")+Math.max(20,height*(japaneseLine ? .032 : .039))+
-              (japaneseLine?'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif':'px "DejaVu Sans Mono",Consolas,monospace');
-            c.textAlign="center";c.textBaseline="middle";c.fillText(dateLine,width*.5,height*.82,width*.82);c.restore();
-          }else{
-            drawDigits(formatTime(remaining,format.value),preset,p);
-            if(showTarget.checked&&targetLabel()){
-              c.save();c.fillStyle=p.paper;c.globalAlpha=.96;
-              c.font="600 "+Math.max(26,height*.039)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
-              c.textAlign=preset.layout==="archive"?"left":"center";c.textBaseline="middle";
-              c.fillText(targetLabel(),preset.layout==="archive"?width*.11:width*.5,height*.80,width*.82);c.restore();
+        function drawFinale(progress, preset, p) {
+          if (progress <= 0) return;
+          const cx = width * 0.5,
+            cy = height * (preset.layout === "jihanki" ? 0.52 : 0.485),
+            maxR = Math.min(width, height) * 0.31,
+            r = maxR * (0.18 + 0.82 * progress),
+            alpha = Math.round(190 * (1 - progress));
+          c.save();
+          c.globalAlpha = alpha / 255;
+          c.strokeStyle = p.accent;
+          c.lineWidth = Math.max(2, height * 0.004);
+          c.beginPath();
+          c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.stroke();
+          if (!["jihanki", "archive", "terminal"].includes(preset.layout)) {
+            c.globalAlpha = Math.max(0, 1 - progress);
+            c.fillStyle = p.paper;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.font =
+              "600 " +
+              Math.max(13, height * 0.016) +
+              'px "DejaVu Sans Mono",Consolas,monospace';
+            c.fillText("TARGET REACHED", width * 0.5, height * 0.87);
+          }
+          c.restore();
+        }
+        function draw(
+          remaining,
+          finaleProgress = 0,
+          introProgress = -1,
+          outroProgress = 0,
+        ) {
+          const preset = presets[presetSelect.value] || {
+              layout: "center",
+              display: "digital",
+              screen_profile: "clean",
+            },
+            p = PALETTES[palette.value] || PALETTES.signal;
+          background(p);
+          frame(preset.layout, p);
+          if (preset.layout === "jihanki" && preset.display === "analog")
+            drawJihankiFireworks(
+              outroProgress > 0 ? outroProgress : finaleProgress,
+              p,
+            );
+          const title = (label.value || "COUNTDOWN").trim().toUpperCase();
+          if (preset.layout === "terminal") {
+            labelText(
+              "ELI_LAB / TEMPORAL SIGNAL",
+              height * 0.115,
+              p,
+              "left",
+              Math.max(11, height * 0.012),
+            );
+            labelText(
+              title,
+              height * 0.22,
+              p,
+              "left",
+              Math.max(13, height * 0.02),
+            );
+          } else if (preset.layout === "archive") {
+            labelText(
+              "TEMPORAL ARCHIVE / COUNTDOWN",
+              height * 0.135,
+              p,
+              "left",
+              Math.max(11, height * 0.012),
+            );
+            labelText(
+              title,
+              height * 0.26,
+              p,
+              "left",
+              Math.max(13, height * 0.02),
+            );
+          } else if (preset.layout === "jihanki") {
+            labelText(
+              "新年",
+              height * 0.165,
+              p,
+              "center",
+              Math.max(11, height * 0.012),
+            );
+            labelText(
+              title,
+              height * 0.31,
+              p,
+              "center",
+              Math.max(13, height * 0.02),
+            );
+          } else
+            labelText(
+              title,
+              height * 0.22,
+              p,
+              "center",
+              Math.max(13, height * 0.02),
+            );
+          if (preset.display === "analog") {
+            drawAnalog(remaining, parseDuration() || 1, preset, p);
+            const targetDate = parseLocalDateTime(target.value),
+              duration = parseDuration() || 1,
+              phaseElapsed = countdownElapsed();
+            const clockDate = new Date(
+              (targetDate ? targetDate.getTime() : Date.now()) -
+                duration * 1000 +
+                Math.min(phaseElapsed, duration) * 1000,
+            );
+            const japaneseLine =
+              preset.layout === "jihanki" && showTarget.checked;
+            const dateLine = japaneseLine
+              ? japaneseDateTimeLabel(clockDate)
+              : String(clockDate.getHours()).padStart(2, "0") +
+                ":" +
+                String(clockDate.getMinutes()).padStart(2, "0");
+            c.save();
+            c.fillStyle = p.paper;
+            c.globalAlpha = 0.97;
+            c.font =
+              (japaneseLine ? "500 " : "600 ") +
+              Math.max(20, height * (japaneseLine ? 0.032 : 0.039)) +
+              (japaneseLine
+                ? 'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif'
+                : 'px "DejaVu Sans Mono",Consolas,monospace');
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(dateLine, width * 0.5, height * 0.82, width * 0.82);
+            c.restore();
+          } else {
+            drawDigits(formatTime(remaining, format.value), preset, p);
+            if (showTarget.checked && targetLabel()) {
+              c.save();
+              c.fillStyle = p.paper;
+              c.globalAlpha = 0.96;
+              c.font =
+                "600 " +
+                Math.max(26, height * 0.039) +
+                'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+              c.textAlign = preset.layout === "archive" ? "left" : "center";
+              c.textBaseline = "middle";
+              c.fillText(
+                targetLabel(),
+                preset.layout === "archive" ? width * 0.11 : width * 0.5,
+                height * 0.8,
+                width * 0.82,
+              );
+              c.restore();
             }
           }
-          if(preset.layout==="terminal")labelText("T-MINUS / ZERO HOLD",height*.89,p,"left",Math.max(10,height*.009));
-          if(preset.layout==="archive")labelText("FRAME-LOCKED SEQUENCE / 001",height*.89,p,"left",Math.max(10,height*.009));
-          if(preset.screen_profile==="crt")crt(p);
-          drawProgress(remaining,parseDuration()||1,preset,p);if(preset.display==="analog")analogFinish(preset,p);if(remaining===0)drawFinale(finaleProgress,preset,p);if(preset.layout==="jihanki"&&introProgress>=0)drawJihankiSequence("intro",introProgress,japaneseDateTimeLabel(parseLocalDateTime(startDate.value)),p);
+          if (preset.layout === "terminal")
+            labelText(
+              "T-MINUS / ZERO HOLD",
+              height * 0.89,
+              p,
+              "left",
+              Math.max(10, height * 0.009),
+            );
+          if (preset.layout === "archive")
+            labelText(
+              "FRAME-LOCKED SEQUENCE / 001",
+              height * 0.89,
+              p,
+              "left",
+              Math.max(10, height * 0.009),
+            );
+          if (preset.screen_profile === "crt") crt(p);
+          drawProgress(remaining, parseDuration() || 1, preset, p);
+          if (preset.display === "analog") analogFinish(preset, p);
+          if (remaining === 0) drawFinale(finaleProgress, preset, p);
+          if (preset.layout === "jihanki" && introProgress >= 0)
+            drawJihankiSequence(
+              "intro",
+              introProgress,
+              japaneseDateTimeLabel(parseLocalDateTime(startDate.value)),
+              p,
+            );
         }
-        function parseDuration(){
-          const a=leadIn.value.trim().split(":").map(Number);if(![1,2,3].includes(a.length)||a.some(v=>!Number.isInteger(v)||v<0))return null;
-          if(a.length===2&&a[1]>59)return null;if(a.length===3&&(a[1]>59||a[2]>59))return null;
-          const n=a.length===1?a[0]:a.length===2?a[0]*60+a[1]:a[0]*3600+a[1]*60+a[2];return n>=1&&n<=86400?n:null;
+        function parseDuration() {
+          const a = leadIn.value.trim().split(":").map(Number);
+          if (
+            ![1, 2, 3].includes(a.length) ||
+            a.some((v) => !Number.isInteger(v) || v < 0)
+          )
+            return null;
+          if (a.length === 2 && a[1] > 59) return null;
+          if (a.length === 3 && (a[1] > 59 || a[2] > 59)) return null;
+          const n =
+            a.length === 1
+              ? a[0]
+              : a.length === 2
+                ? a[0] * 60 + a[1]
+                : a[0] * 3600 + a[1] * 60 + a[2];
+          return n >= 1 && n <= 86400 ? n : null;
         }
-        function remaining(){const n=parseDuration();return n===null?0:Math.max(0,n-Math.floor(countdownElapsed()));}
-        function syncCommand(){
-          const seconds=parseDuration(),zeroHold=Number(hold.value),dims=dimensions[aspect.value]||dimensions["16:9"];
-          monitor.dataset.aspect=aspect.value;canvas.width=dims[0];canvas.height=dims[1];width=dims[0];height=dims[1];
-          const introSeconds=Number(intro.value),outroSeconds=Number(outro.value);
-          if(seconds===null||!Number.isInteger(zeroHold)||zeroHold<1||zeroHold>120||!Number.isInteger(introSeconds)||introSeconds<0||introSeconds>60||!Number.isInteger(outroSeconds)||outroSeconds<0||outroSeconds>60||!target.value||!targetUtc()||!startDate.value){
-            state.textContent="CHECK DATE / DURATION / HOLD";commandNode.textContent="Correct the countdown inputs to produce a render command.";meta.textContent="INVALID CONFIGURATION";draw(0);return;
+        function remaining() {
+          const n = parseDuration();
+          return n === null
+            ? 0
+            : Math.max(0, n - Math.floor(countdownElapsed()));
+        }
+        function syncCommand() {
+          const seconds = parseDuration(),
+            zeroHold = Number(hold.value),
+            dims = dimensions[aspect.value] || dimensions["16:9"];
+          monitor.dataset.aspect = aspect.value;
+          canvas.width = dims[0];
+          canvas.height = dims[1];
+          width = dims[0];
+          height = dims[1];
+          const introSeconds = Number(intro.value),
+            outroSeconds = Number(outro.value);
+          if (
+            seconds === null ||
+            !Number.isInteger(zeroHold) ||
+            zeroHold < 1 ||
+            zeroHold > 120 ||
+            !Number.isInteger(introSeconds) ||
+            introSeconds < 0 ||
+            introSeconds > 60 ||
+            !Number.isInteger(outroSeconds) ||
+            outroSeconds < 0 ||
+            outroSeconds > 60 ||
+            !target.value ||
+            !targetUtc() ||
+            !startDate.value
+          ) {
+            state.textContent = "CHECK DATE / DURATION / HOLD";
+            commandNode.textContent =
+              "Correct the countdown inputs to produce a render command.";
+            meta.textContent = "INVALID CONFIGURATION";
+            draw(0);
+            return;
           }
-          const q=v=>'"'+String(v).replace(/"/g,'\\"')+'"';
-          commandNode.textContent="python render/countdown_render.py --scene new-year-2027 --preset "+presetSelect.value+
-            " --label "+q(label.value||"COUNTDOWN")+" --target-utc "+q(targetUtc())+" --target-label "+q(showTarget.checked?targetLabel():"")+" --timezone "+q(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC")+
-            " --countdown-seconds "+seconds+" --hold-seconds "+zeroHold+" --intro-seconds "+introSeconds+" --outro-seconds "+outroSeconds+" --format "+format.value+" --aspect "+aspect.value+
-            " --palette "+palette.value+" --fps "+fps.value+(showTarget.checked?"":" --hide-target");
-          const fullDuration=seconds+zeroHold+introSeconds+outroSeconds;
-          meta.textContent=dims[0]+" × "+dims[1]+" · "+fps.value+" FPS · "+fullDuration+" SEC · "+(fullDuration*Number(fps.value))+" FRAMES";
-          const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time",parsedTarget=parseLocalDateTime(target.value),offset=parsedTarget?parsedTarget.getTimezoneOffset():0;
-          zoneNode.textContent=zone+" / UTC"+(offset<=0?"+":"-")+String(Math.floor(Math.abs(offset)/60)).padStart(2,"0")+":"+String(Math.abs(offset)%60).padStart(2,"0");
-          state.textContent="READY / FIXED TARGET SEQUENCE";draw(remaining());
+          const q = (v) => '"' + String(v).replace(/"/g, '\\"') + '"';
+          commandNode.textContent =
+            "python render/countdown_render.py --scene new-year-2027 --preset " +
+            presetSelect.value +
+            " --label " +
+            q(label.value || "COUNTDOWN") +
+            " --target-utc " +
+            q(targetUtc()) +
+            " --target-label " +
+            q(showTarget.checked ? targetLabel() : "") +
+            " --timezone " +
+            q(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC") +
+            " --countdown-seconds " +
+            seconds +
+            " --hold-seconds " +
+            zeroHold +
+            " --intro-seconds " +
+            introSeconds +
+            " --outro-seconds " +
+            outroSeconds +
+            " --format " +
+            format.value +
+            " --aspect " +
+            aspect.value +
+            " --palette " +
+            palette.value +
+            " --fps " +
+            fps.value +
+            (showTarget.checked ? "" : " --hide-target");
+          const fullDuration = seconds + zeroHold + introSeconds + outroSeconds;
+          meta.textContent =
+            dims[0] +
+            " × " +
+            dims[1] +
+            " · " +
+            fps.value +
+            " FPS · " +
+            fullDuration +
+            " SEC · " +
+            fullDuration * Number(fps.value) +
+            " FRAMES";
+          const zone =
+              Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time",
+            parsedTarget = parseLocalDateTime(target.value),
+            offset = parsedTarget ? parsedTarget.getTimezoneOffset() : 0;
+          zoneNode.textContent =
+            zone +
+            " / UTC" +
+            (offset <= 0 ? "+" : "-") +
+            String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0") +
+            ":" +
+            String(Math.abs(offset) % 60).padStart(2, "0");
+          state.textContent = "READY / FIXED TARGET SEQUENCE";
+          draw(remaining());
         }
-        function update(){
-          const n=parseDuration(),introSeconds=clamp(Number(intro.value)||0,0,60),holdSeconds=clamp(Number(hold.value)||5,1,120),outroSeconds=clamp(Number(outro.value)||0,0,60);
-          const total=introSeconds+(n||0)+holdSeconds+outroSeconds,phase=countdownElapsed();
-          const introProgress=introSeconds>0&&elapsed<introSeconds?clamp(elapsed/introSeconds,0,1):-1;
-          const holdElapsed=clamp(elapsed-introSeconds-(n||0),0,holdSeconds);
-          const finaleProgress=remaining()===0?clamp(holdElapsed/Math.min(1.2,holdSeconds),0,1):0;
-          const outroElapsed=elapsed-introSeconds-(n||0)-holdSeconds;
-          const outroProgress=outroSeconds>0&&outroElapsed>0?clamp(outroElapsed/outroSeconds,0,1):0;
-          draw(remaining(),finaleProgress,introProgress,outroProgress);readout.textContent=formatTime(remaining(),format.value);
-          if(!paused&&elapsed>=total){elapsed=total;paused=true;play.textContent="↻ REPLAY";state.textContent="ZERO / HOLD COMPLETE";}
+        function update() {
+          const n = parseDuration(),
+            introSeconds = clamp(Number(intro.value) || 0, 0, 60),
+            holdSeconds = clamp(Number(hold.value) || 5, 1, 120),
+            outroSeconds = clamp(Number(outro.value) || 0, 0, 60);
+          const total = introSeconds + (n || 0) + holdSeconds + outroSeconds,
+            phase = countdownElapsed();
+          const introProgress =
+            introSeconds > 0 && elapsed < introSeconds
+              ? clamp(elapsed / introSeconds, 0, 1)
+              : -1;
+          const holdElapsed = clamp(
+            elapsed - introSeconds - (n || 0),
+            0,
+            holdSeconds,
+          );
+          const finaleProgress =
+            remaining() === 0
+              ? clamp(holdElapsed / Math.min(1.2, holdSeconds), 0, 1)
+              : 0;
+          const outroElapsed = elapsed - introSeconds - (n || 0) - holdSeconds;
+          const outroProgress =
+            outroSeconds > 0 && outroElapsed > 0
+              ? clamp(outroElapsed / outroSeconds, 0, 1)
+              : 0;
+          draw(remaining(), finaleProgress, introProgress, outroProgress);
+          readout.textContent = formatTime(remaining(), format.value);
+          if (!paused && elapsed >= total) {
+            elapsed = total;
+            paused = true;
+            play.textContent = "↻ REPLAY";
+            state.textContent = "ZERO / HOLD COMPLETE";
+          }
         }
-        function tick(now){if(!paused)elapsed=Math.max(0,(now-started)/1000);update();raf=requestAnimationFrame(tick);}
-        function playPreview(){const n=parseDuration(),total=Number(intro.value||0)+(n||0)+Number(hold.value)+Number(outro.value||0);if(n===null){state.textContent="INVALID LEAD-IN";return;}if(elapsed>=total)elapsed=0;paused=false;started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="PREVIEW PLAYING / FIXED SEQUENCE";}
-        play.addEventListener("click",()=>{if(paused)playPreview();else{paused=true;play.textContent="▶ RESUME";state.textContent="PREVIEW PAUSED";}});
-        restart.addEventListener("click",()=>{elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";state.textContent="PREVIEW RESET";update();});
-        [label,hold,intro,outro,format,aspect,palette,fps,showTarget].forEach(input=>{input.addEventListener("input",()=>{syncCommand();update();});input.addEventListener("change",()=>{syncCommand();update();});});
-        target.addEventListener("input",()=>commitSchedule("target"));
-        target.addEventListener("change",()=>commitSchedule("target",true));
-        startDate.addEventListener("input",()=>commitSchedule("start"));
-        startDate.addEventListener("change",()=>commitSchedule("start",true));
-        leadIn.addEventListener("input",()=>commitSchedule("duration"));
-        leadIn.addEventListener("change",()=>commitSchedule("duration",true));
-        presetSelect.addEventListener("change",()=>{const p=presets[presetSelect.value];if(!p)return;palette.value=p.palette;format.value=p.display_format;
-          const jihanki=presetSelect.value==="new-year-jihanki-clock";intro.value=jihanki?"6":"0";outro.value=jihanki?"6":"0";syncCommand();update();});
-        copyButton.addEventListener("click",()=>{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(commandNode.textContent).then(()=>{copyButton.textContent="COPIED";setTimeout(()=>copyButton.textContent="COPY COMMAND",1100);}).catch(()=>{state.textContent="COPY UNAVAILABLE";});});
+        function tick(now) {
+          if (!paused) elapsed = Math.max(0, (now - started) / 1000);
+          update();
+          raf = requestAnimationFrame(tick);
+        }
+        function playPreview() {
+          const n = parseDuration(),
+            total =
+              Number(intro.value || 0) +
+              (n || 0) +
+              Number(hold.value) +
+              Number(outro.value || 0);
+          if (n === null) {
+            state.textContent = "INVALID LEAD-IN";
+            return;
+          }
+          if (elapsed >= total) elapsed = 0;
+          paused = false;
+          started = performance.now() - elapsed * 1000;
+          play.textContent = "Ⅱ PAUSE";
+          state.textContent = "PREVIEW PLAYING / FIXED SEQUENCE";
+        }
+        play.addEventListener("click", () => {
+          if (paused) playPreview();
+          else {
+            paused = true;
+            play.textContent = "▶ RESUME";
+            state.textContent = "PREVIEW PAUSED";
+          }
+        });
+        restart.addEventListener("click", () => {
+          elapsed = 0;
+          paused = true;
+          play.textContent = "▶ PLAY PREVIEW";
+          state.textContent = "PREVIEW RESET";
+          update();
+        });
+        [
+          label,
+          hold,
+          intro,
+          outro,
+          format,
+          aspect,
+          palette,
+          fps,
+          showTarget,
+        ].forEach((input) => {
+          input.addEventListener("input", () => {
+            syncCommand();
+            update();
+          });
+          input.addEventListener("change", () => {
+            syncCommand();
+            update();
+          });
+        });
+        target.addEventListener("input", () => commitSchedule("target"));
+        target.addEventListener("change", () => commitSchedule("target", true));
+        startDate.addEventListener("input", () => commitSchedule("start"));
+        startDate.addEventListener("change", () =>
+          commitSchedule("start", true),
+        );
+        leadIn.addEventListener("input", () => commitSchedule("duration"));
+        leadIn.addEventListener("change", () =>
+          commitSchedule("duration", true),
+        );
+        presetSelect.addEventListener("change", () => {
+          const p = presets[presetSelect.value];
+          if (!p) return;
+          palette.value = p.palette;
+          format.value = p.display_format;
+          const jihanki = presetSelect.value === "new-year-jihanki-clock";
+          intro.value = jihanki ? "6" : "0";
+          outro.value = jihanki ? "6" : "0";
+          syncCommand();
+          update();
+        });
+        copyButton.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard
+              .writeText(commandNode.textContent)
+              .then(() => {
+                copyButton.textContent = "COPIED";
+                setTimeout(
+                  () => (copyButton.textContent = "COPY COMMAND"),
+                  1100,
+                );
+              })
+              .catch(() => {
+                state.textContent = "COPY UNAVAILABLE";
+              });
+        });
 
-        function setRange(n){leadIn.value=formatDuration(n);if(!syncDatePair("duration")){state.textContent="CHECK TARGET / DURATION";return;}elapsed=0;paused=true;play.textContent="▶ PLAY PREVIEW";syncCommand();update();}
-        document.querySelectorAll("[data-countdown-range]").forEach(button=>button.addEventListener("click",()=>setRange(Number(button.dataset.countdownRange))));
-        const rangeTray=document.querySelector(".countdown-quick-ranges"),saveRange=document.getElementById("countdownSaveRange");
-        function renderSavedRanges(){let saved=[];try{saved=JSON.parse(localStorage.getItem("eli-countdown-ranges")||"[]");}catch(_){}
-          saved.filter(n=>Number.isInteger(n)&&n>0&&n<=86400).forEach(n=>{if(rangeTray.querySelector('[data-saved-range="'+n+'"]'))return;
-            const b=document.createElement("button");b.type="button";b.dataset.savedRange=String(n);b.textContent="CUSTOM "+formatTime(n,"auto");b.addEventListener("click",()=>setRange(n));rangeTray.insertBefore(b,saveRange);});}
-        saveRange.addEventListener("click",()=>{const n=parseDuration();if(n===null){state.textContent="ENTER A VALID CUSTOM RANGE FIRST";return;}
-          let saved=[];try{saved=JSON.parse(localStorage.getItem("eli-countdown-ranges")||"[]");}catch(_){}
-          if(!saved.includes(n))saved.push(n);saved=saved.slice(-12);try{localStorage.setItem("eli-countdown-ranges",JSON.stringify(saved));}catch(_){}
-          renderSavedRanges();state.textContent="CUSTOM RANGE SAVED / "+formatTime(n,"auto");});
+        function setRange(n) {
+          leadIn.value = formatDuration(n);
+          if (!syncDatePair("duration")) {
+            state.textContent = "CHECK TARGET / DURATION";
+            return;
+          }
+          elapsed = 0;
+          paused = true;
+          play.textContent = "▶ PLAY PREVIEW";
+          syncCommand();
+          update();
+        }
+        document
+          .querySelectorAll("[data-countdown-range]")
+          .forEach((button) =>
+            button.addEventListener("click", () =>
+              setRange(Number(button.dataset.countdownRange)),
+            ),
+          );
+        const rangeTray = document.querySelector(".countdown-quick-ranges"),
+          saveRange = document.getElementById("countdownSaveRange");
+        function renderSavedRanges() {
+          let saved = [];
+          try {
+            saved = JSON.parse(
+              localStorage.getItem("eli-countdown-ranges") || "[]",
+            );
+          } catch (_) {}
+          saved
+            .filter((n) => Number.isInteger(n) && n > 0 && n <= 86400)
+            .forEach((n) => {
+              if (rangeTray.querySelector('[data-saved-range="' + n + '"]'))
+                return;
+              const b = document.createElement("button");
+              b.type = "button";
+              b.dataset.savedRange = String(n);
+              b.textContent = "CUSTOM " + formatTime(n, "auto");
+              b.addEventListener("click", () => setRange(n));
+              rangeTray.insertBefore(b, saveRange);
+            });
+        }
+        saveRange.addEventListener("click", () => {
+          const n = parseDuration();
+          if (n === null) {
+            state.textContent = "ENTER A VALID CUSTOM RANGE FIRST";
+            return;
+          }
+          let saved = [];
+          try {
+            saved = JSON.parse(
+              localStorage.getItem("eli-countdown-ranges") || "[]",
+            );
+          } catch (_) {}
+          if (!saved.includes(n)) saved.push(n);
+          saved = saved.slice(-12);
+          try {
+            localStorage.setItem("eli-countdown-ranges", JSON.stringify(saved));
+          } catch (_) {}
+          renderSavedRanges();
+          state.textContent = "CUSTOM RANGE SAVED / " + formatTime(n, "auto");
+        });
         renderSavedRanges();
-        syncDatePair("duration");zoneNode.textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||"Local time";
-        fetch("render/countdown_presets.json").then(r=>{if(!r.ok)throw new Error("Countdown preset registry unavailable.");return r.json();}).then(registry=>{presets=registry.presets||{};if(!presets[presetSelect.value])throw new Error("Default countdown preset missing.");state.textContent="READY / FIXED TARGET SEQUENCE";syncCommand();update();}).catch(error=>{state.textContent="PRESET REGISTRY ERROR";console.error(error);});
-        syncCommand();update();raf=requestAnimationFrame(tick);
+        syncDatePair("duration");
+        zoneNode.textContent =
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time";
+        fetch("render/countdown_presets.json")
+          .then((r) => {
+            if (!r.ok)
+              throw new Error("Countdown preset registry unavailable.");
+            return r.json();
+          })
+          .then((registry) => {
+            presets = registry.presets || {};
+            if (!presets[presetSelect.value])
+              throw new Error("Default countdown preset missing.");
+            state.textContent = "READY / FIXED TARGET SEQUENCE";
+            syncCommand();
+            update();
+          })
+          .catch((error) => {
+            state.textContent = "PRESET REGISTRY ERROR";
+            console.error(error);
+          });
+        syncCommand();
+        update();
+        raf = requestAnimationFrame(tick);
       })();
     </script>
 
-<script>
+    <script>
       (() => {
         const tabs = [...document.querySelectorAll("[data-tool-tab]")];
         const panels = [...document.querySelectorAll("[data-tool-panel]")];
@@ -3709,9 +5370,13 @@
             tab.setAttribute("aria-selected", String(active));
             tab.tabIndex = active ? 0 : -1;
           });
-          panels.forEach((panel) => { panel.hidden = panel.dataset.toolPanel !== name; });
+          panels.forEach((panel) => {
+            panel.hidden = panel.dataset.toolPanel !== name;
+          });
         }
-        tabs.forEach((tab) => tab.addEventListener("click", () => activate(tab.dataset.toolTab)));
+        tabs.forEach((tab) =>
+          tab.addEventListener("click", () => activate(tab.dataset.toolTab)),
+        );
         activate("titles");
       })();
     </script>

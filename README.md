@@ -12,12 +12,12 @@ Local-first render workspace with independent **Titles**, **Logo**, and **Countd
 
 The canonical registry is `render/title_presets.json`, shared by the browser UI and Python renderer. A preset describes composition layout, screen treatment, palette, title motion and SVG defaults. Palette and motion remain independently overrideable.
 
-| Preset | Composition | Display |
-|---|---|---|
-| Broadcast / Center | Centered event slate | Clean |
-| JIHANKI CRT / Terminal | Asymmetric terminal slate | Subtle scanlines, glass reflection, vignette |
-| Archive Plate | Archive-oriented asymmetric plate | CRT |
-| Identity Signal | Centered identity lockup | Clean, Nonbinary palette |
+| Preset                 | Composition                       | Display                                      |
+| ---------------------- | --------------------------------- | -------------------------------------------- |
+| Broadcast / Center     | Centered event slate              | Clean                                        |
+| JIHANKI CRT / Terminal | Asymmetric terminal slate         | Subtle scanlines, glass reflection, vignette |
+| Archive Plate          | Archive-oriented asymmetric plate | CRT                                          |
+| Identity Signal        | Centered identity lockup          | Clean, Nonbinary palette                     |
 
 The Nonbinary palette uses yellow as the signal accent, white for primary information, purple as restrained ambient/secondary colour, and charcoal-black for the ground. It avoids a literal flag stripe and keeps the purple glow controlled.
 
@@ -78,7 +78,6 @@ python render/check_preview.py
 ```
 
 See `render/TITLES.md` for Title Studio and `render/README.md` for the standalone Logo renderer.
-
 
 ## Countdown renderer
 
