@@ -3018,12 +3018,6 @@
         ];
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let index=0,paused=reduced,raf=0,start=performance.now();
-        const palette=s=>{ctx.fillStyle=s;};
-        function wrap(text,x,y,maxWidth,lineHeight,maxLines=4){
-          const words=text.split(/\s+/);let line="",lines=[];
-          words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});
-          if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight));
-        }
         function draw(now){
           const s=scenes[index],t=(now-start)/1000,W=canvas.width,H=canvas.height;
           ctx.clearRect(0,0,W,H);
