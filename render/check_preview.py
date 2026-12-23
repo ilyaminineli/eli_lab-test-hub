@@ -77,15 +77,11 @@ def main() -> None:
             assert "--countdown-seconds 30" in page.locator("#countdownExportCommand").inner_text(), "Export duration must match the date pair."
             expected_target_utc = page.locator("#countdownTarget").evaluate("(el) => new Date(el.value).toISOString().replace('.000Z','Z')")
             assert expected_target_utc in page.locator("#countdownExportCommand").inner_text(), "Export target must match the local target instant."
-            # A partially edited datetime must not rewrite the other endpoint until the edit is committed.
+            # Valid edits synchronize immediately, not only after blur/change.
             page.locator("#countdownTarget").evaluate("(el) => { el.value='2027-01-01T00:01:00'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
-            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59:30"), "Typing into target must not mutate start before commit."
-            page.locator("#countdownTarget").dispatch_event("change")
-            assert page.locator("#countdownStart").input_value().startswith("2027-01-01T00:00:30"), "Target edit must back-calculate start by exactly 30 seconds."
+            assert page.locator("#countdownStart").input_value().startswith("2027-01-01T00:00:30"), "Target input must back-calculate start by exactly 30 seconds immediately."
             page.locator("#countdownStart").evaluate("(el) => { el.value='2026-12-31T23:59:30'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:01:00"), "Typing into start must not mutate target before commit."
-            page.locator("#countdownStart").dispatch_event("change")
-            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Start edit must recalculate target by exactly 30 seconds."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:00"), "Start input must recalculate target by exactly 30 seconds immediately."
             page.locator("#countdownLeadIn").fill("00:00:45")
             page.locator("#countdownLeadIn").dispatch_event("change")
             assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00:15"), "Duration edit must preserve start and recalculate target."
