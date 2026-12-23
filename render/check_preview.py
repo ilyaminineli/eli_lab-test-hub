@@ -85,10 +85,11 @@ def main() -> None:
             page.locator("#countdownRestart").click()
             page.locator("#countdownLeadIn").fill("00:00:01")
             page.locator("#countdownStart").fill("2026-12-31T23:59:59")
+            finale_before = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,c.height*.82,c.width,c.height*.18).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownPlay").click()
             page.wait_for_timeout(1250)
             finale_hash = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,c.height*.82,c.width,c.height*.18).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
-            assert finale_hash != 0, "The countdown finale should draw its end-state overlay."
+            assert finale_hash != finale_before, "The countdown finale should animate its end-state overlay."
             page.locator("#countdownPlay").click()
             page.locator("#countdownRestart").click()
             page.locator("#countdownLeadIn").fill("00:01:30")
