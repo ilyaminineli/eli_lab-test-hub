@@ -63,7 +63,9 @@
       "display": "analog",
       "screen_profile": "crt",
       "palette": "amber",
-      "display_format": "mmss"
+      "display_format": "mmss",
+      "intro_seconds": 6,
+      "outro_seconds": 6
     }
   }
 }
