@@ -71,9 +71,9 @@ def main() -> None:
             page.locator("#countdownPreset").select_option("new-year-jihanki-clock")
             assert page.locator("#countdownPalette").input_value() == "amber"
             assert page.locator("#countdownIntro").input_value() == "6", "JIHANKI clock should default to a six-second intro."
-            assert page.locator("#countdownOutro").input_value() == "24", "JIHANKI clock should default to a 24-second outro."
+            assert page.locator("#countdownOutro").input_value() == "25", "JIHANKI clock should default to a 25-second outro."
             assert "--intro-seconds 6" in page.locator("#countdownExportCommand").inner_text()
-            assert "--outro-seconds 24" in page.locator("#countdownExportCommand").inner_text()
+            assert "--outro-seconds 25" in page.locator("#countdownExportCommand").inner_text()
             intro_before = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownPlay").click()
             page.wait_for_timeout(300)
