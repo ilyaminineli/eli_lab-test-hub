@@ -45,7 +45,7 @@ def main():
     assert {"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode","analog-broadcast","analog-classic","new-year-jihanki-clock"} <= set(PRESETS)
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
     assert PRESETS["new-year-jihanki-clock"]["intro_seconds"]==6 and PRESETS["new-year-jihanki-clock"]["outro_seconds"]==6
-    assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日（金）"
+    assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日（金曜日）"
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
     assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
