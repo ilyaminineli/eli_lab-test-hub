@@ -260,6 +260,14 @@ def analog_clock_seconds(target_utc, countdown_seconds: int, remaining: float, t
     return moment.hour*3600+moment.minute*60+moment.second+moment.microsecond/1_000_000
 
 
+def countdown_datetime(target_datetime,countdown_seconds,remaining,timezone_name="UTC"):
+    """Return the simulated local datetime at this countdown frame."""
+    if target_datetime is None:
+        return None
+    elapsed=max(0.0,min(float(countdown_seconds),float(countdown_seconds)-float(remaining)))
+    return (target_datetime-timedelta(seconds=float(countdown_seconds)-elapsed)).astimezone(ZoneInfo(timezone_name))
+
+
 def japanese_date_label(target_datetime,timezone_name="UTC"):
     """Format the target date with the Japanese era and weekday for JIHANKI."""
     if target_datetime is None:
@@ -276,7 +284,7 @@ def japanese_date_label(target_datetime,timezone_name="UTC"):
         era="西暦"; era_year=local.year
     year_text="元年" if era_year==1 and era!="西暦" else f"{era_year}年"
     weekdays=("月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日曜日")
-    return f"{era}{year_text}{local.month}月{local.day}日（{weekdays[local.weekday()]}）"
+    return f"{era}{year_text}{local.month}月{local.day}日{weekdays[local.weekday()]} {local.hour:02d}:{local.minute:02d}"
 
 
 def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None):
@@ -407,10 +415,12 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
     if preset["display"]=="analog":
-        clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
-        clock_text=f"{int(clock_seconds)//3600:02d}:{(int(clock_seconds)%3600)//60:02d}"
-        time_font=font(max(30,int(h*.039)),custom,bold=True)
-        d.text((w//2,int(h*(.76 if preset["layout"]=="jihanki" else .82))),clock_text,font=time_font,fill=palette["paper"],anchor="mm")
+        clock_moment=countdown_datetime(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
+        date_text=japanese_date_label(clock_moment,timezone_name) if preset["layout"]=="jihanki" and show_target and clock_moment else (
+            f"{int(analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name))//3600:02d}:"
+            f"{(int(analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name))%3600)//60:02d}")
+        date_font=fit_target_font(d,date_text,max(20,int(h*.032)),int(w*.82),custom,bold=True)
+        d.text((w//2,int(h*.82)),date_text,font=date_font,fill=palette["paper"],anchor="mm")
         if preset["layout"]=="jihanki" and show_target and target_datetime:
             date_text=japanese_date_label(target_datetime,timezone_name)
             date_font=fit_target_font(d,date_text,max(14,int(h*.022)),int(w*.78),custom,bold=True)
