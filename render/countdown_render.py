@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import imageio_ffmpeg
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 from studio_themes import PALETTES
 
@@ -288,9 +288,33 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
     if clock_seconds is not None:
         clock_seconds=int(clock_seconds)%86400
-        clock_text=f"{clock_seconds//3600:02d}:{(clock_seconds%3600)//60:02d}"
-        time_font=font(max(18,int(h*.022)),bold=True)
-        d.text((cx,int(h*(.715 if layout=="jihanki" else .735))),clock_text,font=time_font,fill=palette["accent"],anchor="mm")
+
+
+
+def analog_finish(image):
+    """Apply a restrained broadcast-film finishing pass to analog clock frames."""
+    w,h=image.size
+    source=image.convert("RGB")
+    luminance=source.convert("L").point(lambda value: max(0,min(150,(value-155)*2)))
+    halo=Image.new("RGBA",(w,h),(255,174,92,0))
+    halo.putalpha(luminance.filter(ImageFilter.GaussianBlur(max(4,int(min(w,h)*.018)))))
+    image=Image.alpha_composite(source.convert("RGBA"),halo).convert("RGB")
+    nw,nh=max(1,w//4),max(1,h//4)
+    grain=Image.effect_noise((nw,nh),38).resize((w,h),Image.Resampling.BILINEAR).convert("RGB")
+    image=Image.blend(image,grain,.035)
+    scan=Image.new("RGBA",(w,h),(0,0,0,0)); sd=ImageDraw.Draw(scan)
+    for y in range(1,h,4): sd.line((0,y,w,y),fill=(0,0,0,24),width=1)
+    image=Image.alpha_composite(image.convert("RGBA"),scan).convert("RGB")
+    vw,vh=max(1,w//8),max(1,h//8)
+    mask=Image.new("L",(vw,vh),0); px=mask.load()
+    for y in range(vh):
+        for x in range(vw):
+            dx=(x-vw*.5)/(vw*.5);dy=(y-vh*.48)/(vh*.52)
+            distance=min(1.0,math.sqrt(dx*dx+dy*dy))
+            px[x,y]=int(125*max(0.0,(distance-.48)/.52)**1.8)
+    mask=mask.resize((w,h),Image.Resampling.BILINEAR)
+    dark=Image.new("RGB",(w,h),(0,0,0))
+    return Image.composite(dark,image,mask)
 
 
 def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom,show_target,countdown_total=None,target_datetime=None,timezone_name="UTC",finale_progress=0.0):
@@ -320,9 +344,14 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         draw_analog(d,w,h,remaining,countdown_total or max(1,remaining),palette,preset["layout"],clock_seconds)
     elif preset["display"]=="flap": split_flap(d,w,h,text,palette,custom)
     else: digital(d,w,h,text,palette,custom,preset["layout"])
-    if show_target and target_label:
+    if preset["display"]=="analog":
+        clock_seconds=analog_clock_seconds(target_datetime,countdown_total or max(1,remaining),remaining,timezone_name)
+        clock_text=f"{int(clock_seconds)//3600:02d}:{(int(clock_seconds)%3600)//60:02d}"
+        time_font=font(max(30,int(h*.039)),custom,bold=True)
+        d.text((w//2,int(h*(.76 if preset["layout"]=="jihanki" else .82))),clock_text,font=time_font,fill=palette["paper"],anchor="mm")
+    elif show_target and target_label:
         target_font=fit_target_font(d,target_label,int(h*.039),int(w*.82),custom,bold=True)
-        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*(.76 if preset["display"]=="analog" and preset["layout"]=="jihanki" else .82 if preset["display"]=="analog" else .80))),target_label,
+        d.text((int(w*.11) if preset["layout"]=="archive" else w//2,int(h*.80)),target_label,
                font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
@@ -335,6 +364,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
     if preset["layout"]=="archive": label(d,"FRAME-LOCKED SEQUENCE / 001",w,int(h*.89),tiny,palette["accent"],"left")
     if preset["screen_profile"]=="crt": image=crt_finish(image)
     draw_progress(image,remaining,countdown_total if countdown_total is not None else max(1,remaining),preset,palette)
+    if preset["display"]=="analog": image=analog_finish(image)
     if finale_progress>0:
         progress=max(0.0,min(1.0,float(finale_progress)))
         overlay=Image.new("RGBA",image.size,(0,0,0,0)); fx=ImageDraw.Draw(overlay)
