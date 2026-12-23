@@ -3536,6 +3536,23 @@
           gc.putImageData(noise,0,0);c.globalCompositeOperation="soft-light";c.globalAlpha=.22;c.drawImage(grain,0,0,width,height);
           c.restore();
         }
+        function drawJihankiFireworks(progress,p){
+          const q=clamp(progress,0,1);if(q<=0)return;
+          const bursts=[{x:.19,y:.30,delay:0,scale:.78},{x:.81,y:.27,delay:.22,scale:.92},{x:.20,y:.68,delay:.48,scale:.66},{x:.80,y:.64,delay:.70,scale:.76},{x:.50,y:.17,delay:.84,scale:.54}];
+          c.save();c.globalCompositeOperation="lighter";
+          bursts.forEach((b,index)=>{
+            const age=q*1.42-b.delay;if(age<0||age>1)return;
+            const envelope=Math.sin(Math.PI*age),radius=Math.min(width,height)*(.012+.082*age)*b.scale,cx=width*b.x,cy=height*b.y;
+            for(let ray=0;ray<18;ray++){
+              const angle=ray*Math.PI*2/18+index*.21,inner=radius*(.16+(ray%3)*.035),outer=radius*(.72+(ray%4)*.09);
+              c.globalAlpha=envelope*(.28+(ray%3)*.13);c.strokeStyle=ray%4===0?p.paper:ray%3===0?p.secondary:p.accent;c.lineWidth=Math.max(1,height*.0015);
+              c.beginPath();c.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner);c.lineTo(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer);c.stroke();
+              c.fillStyle=p.paper;c.beginPath();c.arc(cx+Math.cos(angle)*outer,cy+Math.sin(angle)*outer,Math.max(1,height*.0018),0,Math.PI*2);c.fill();
+            }
+            c.globalAlpha=envelope*.22;c.strokeStyle=p.accent;c.lineWidth=Math.max(1,height*.001);c.beginPath();c.arc(cx,cy,radius*.38,0,Math.PI*2);c.stroke();
+          });
+          c.restore();
+        }
         function drawJihankiSequence(mode,progress,dateLine,p){
           const q=clamp(progress,0,1),cx=width*.5,cy=height*.52;
           c.save();
@@ -3549,20 +3566,13 @@
             }
             c.globalAlpha=alpha*.85;c.strokeStyle=p.accent;c.beginPath();const y=height*(.22+.50*q);c.moveTo(width*.12,y);c.lineTo(width*.88,y);c.stroke();
             c.fillStyle=p.paper;c.font="600 "+Math.max(14,height*.018)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';c.textAlign="center";c.textBaseline="middle";
-            c.fillText("JIHANKI / 年越しサービス",cx,height*.285);
-            c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("MACHINE INITIALIZING / 2027",cx,height*.91);
+            c.fillText("JIHANKI / 年越し特別放送",cx,height*.285);
+            c.fillStyle=p.accent;c.font="400 "+Math.max(11,height*.011)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("NEW YEAR SIGNAL / 2027",cx,height*.91);
           }else{
-            const ease=1-Math.pow(1-q,3),top=height*(.715-.035*ease),bottom=Math.min(height*.90,top+height*.20*ease),left=width*.355,right=width*.645;
-            c.globalAlpha=.96;c.fillStyle="#eee0c2";c.strokeStyle=p.accent;c.lineWidth=Math.max(2,width*.002);
-            c.beginPath();c.roundRect(left,top,right-left,bottom-top,Math.max(3,width*.004));c.fill();c.stroke();
-            if(bottom-top>height*.08){
-              c.fillStyle="#181611";c.textAlign="center";c.textBaseline="middle";
-              c.font="600 "+Math.max(11,height*.012)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("JIHANKI / MEMORY RECEIPT",cx,top+height*.027);
-              c.font="600 "+Math.max(12,height*.013)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';c.fillText(dateLine||"令和9年1月1日（金曜日）",cx,top+height*.065,width*.26);
-              c.strokeStyle="rgba(24,22,17,.45)";c.beginPath();c.moveTo(left+12,top+height*.085);c.lineTo(right-12,top+height*.085);c.stroke();
-              c.font="400 "+Math.max(10,height*.009)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("HAPPY NEW YEAR",cx,top+height*.112);
-              if(q>.88)c.fillText("THANK YOU",cx,top+height*.148);
-            }
+            drawJihankiFireworks(q,p);
+            c.globalAlpha=Math.sin(Math.PI*q)*.82;c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";
+            c.font="500 "+Math.max(13,height*.016)+'px "Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
+            c.fillText("謹賀新年",cx,height*.90);
           }
           c.restore();
         }
@@ -3571,7 +3581,7 @@
           if(!["jihanki","archive","terminal"].includes(preset.layout)){c.globalAlpha=Math.max(0,1-progress);c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";c.font='600 '+Math.max(13,height*.016)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("TARGET REACHED",width*.5,height*.87);}c.restore();}
         function draw(remaining,finaleProgress=0,introProgress=-1,outroProgress=0){
           const preset=presets[presetSelect.value]||{layout:"center",display:"digital",screen_profile:"clean"},p=PALETTES[palette.value]||PALETTES.signal;
-          background(p);frame(preset.layout,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
+          background(p);frame(preset.layout,p);if(preset.layout==="jihanki"&&preset.display==="analog")drawJihankiFireworks(outroProgress>0?outroProgress:finaleProgress,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
           if(preset.layout==="terminal"){labelText("ELI_LAB / TEMPORAL SIGNAL",height*.115,p,"left",Math.max(11,height*.012));labelText(title,height*.22,p,"left",Math.max(13,height*.02));}
           else if(preset.layout==="archive"){labelText("TEMPORAL ARCHIVE / COUNTDOWN",height*.135,p,"left",Math.max(11,height*.012));labelText(title,height*.26,p,"left",Math.max(13,height*.02));}
           else labelText(title,height*.22,p,"center",Math.max(13,height*.02));
