@@ -337,7 +337,7 @@ def analog_finish(image):
 def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
     """Animate the JIHANKI machine's opening calibration and closing receipt."""
     p=max(0.0,min(1.0,float(progress)))
-    if p<=0: return image
+    if p<=0 and mode!="intro": return image
     w,h=image.size
     overlay=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(overlay)
     accent=(255,184,92); paper=(238,224,194); ink=(24,22,17)
@@ -350,8 +350,9 @@ def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
             d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=(*accent,max(0,fade-ring*22)),width=max(2,int(h*.003)))
         beam_y=int(h*(.22+.50*p))
         d.line((int(w*.12),beam_y,int(w*.88),beam_y),fill=(*accent,int(175*math.sin(math.pi*p))),width=max(2,int(h*.003)))
-        title_font=font(max(14,int(h*.018)),custom,bold=True)
-        d.text((cx,int(h*.285)),"JIHANKI / 年越しサービス",font=title_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
+        title_text="JIHANKI / 年越しサービス"
+        title_font=fit_target_font(d,title_text,max(14,int(h*.018)),int(w*.78),custom,bold=True)
+        d.text((cx,int(h*.285)),title_text,font=title_font,fill=(*paper,int(220*math.sin(math.pi*p))),anchor="mm")
         status_font=font(max(11,int(h*.011)),custom)
         d.text((cx,int(h*.91)),"MACHINE INITIALIZING  /  2027",font=status_font,fill=(*accent,int(190*math.sin(math.pi*p))),anchor="mm")
         if p<.22:
