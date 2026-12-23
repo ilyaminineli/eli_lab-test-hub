@@ -3477,7 +3477,7 @@
         }
         function drawFinale(progress,preset,p){if(progress<=0)return;const cx=width*.5,cy=height*(preset.layout==="jihanki"?.52:.485),maxR=Math.min(width,height)*.31,r=maxR*(.18+.82*progress),alpha=Math.round(190*(1-progress));
           c.save();c.globalAlpha=alpha/255;c.strokeStyle=p.accent;c.lineWidth=Math.max(2,height*.004);c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
-          c.globalAlpha=Math.max(0,1-progress*.72);c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";c.font='600 '+Math.max(13,height*.016)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("TARGET REACHED",width*.5,height*.87);c.restore();}
+          if(!["jihanki","archive","terminal"].includes(preset.layout)){c.globalAlpha=Math.max(0,1-progress*.72);c.fillStyle=p.paper;c.textAlign="center";c.textBaseline="middle";c.font='600 '+Math.max(13,height*.016)+'px "DejaVu Sans Mono",Consolas,monospace';c.fillText("TARGET REACHED",width*.5,height*.87);}c.restore();}
         function draw(remaining,finaleProgress=0){
           const preset=presets[presetSelect.value]||{layout:"center",display:"digital",screen_profile:"clean"},p=PALETTES[palette.value]||PALETTES.signal;
           background(p);frame(preset.layout,p);const title=(label.value||"COUNTDOWN").trim().toUpperCase();
