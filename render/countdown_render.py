@@ -402,7 +402,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         d.rounded_rectangle((int(w*.105),int(h*.12),int(w*.895),int(h*.245)),
             radius=max(8,int(h*.012)),fill="#080808",
             outline=rgba(palette["register"],palette["background"]),width=2)
-        label(d,"JIHANKI / NEW YEAR BROADCAST",w,int(h*.165),tiny,palette["accent"])
+        label(d,"JIHANKI / 年越し特別放送",w,int(h*.165),tiny,palette["accent"])
         label(d,title,w,int(h*.31),small,palette["paper"])
     elif preset["layout"]=="terminal":
         label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
@@ -433,7 +433,6 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
                font=target_font,fill=palette["paper"],anchor="lm" if preset["layout"]=="archive" else "mm")
     if preset["layout"]=="terminal": label(d,"T-MINUS / ZERO HOLD",w,int(h*.89),tiny,palette["secondary"],"left")
     if preset["layout"]=="jihanki":
-        label(d,"JIHANKI / 年越しサービス",w,int(h*.165),tiny,palette["accent"])
         label(d,"2027 / NEW YEAR SIGNAL",w,int(h*.885),tiny,palette["secondary"])
         d.line((int(w*.34),int(h*.905),int(w*.66),int(h*.905)),
             fill=rgba(palette["register"],palette["background"]),width=2)
