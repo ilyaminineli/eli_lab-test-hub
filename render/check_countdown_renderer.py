@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit checks for countdown arithmetic, target timezone and preset registry."""
-from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_finish, analog_hand_angles, fit_target_font, format_countdown, parse_target_utc, remaining_at_frame, render_frame
+from countdown_render import ASPECTS, PRESETS, SCENES, analog_clock_seconds, analog_finish, analog_hand_angles, fit_target_font, format_countdown, japanese_date_label, parse_target_utc, remaining_at_frame, render_frame
 from studio_themes import PALETTES
 
 
@@ -33,6 +33,10 @@ def main():
     assert analog_preview.mode=="RGB" and analog_preview.size==(1280,720), "Analog preview should render a full-size RGB frame."
     finished=analog_finish(analog_preview)
     assert finished.size==analog_preview.size and finished.mode=="RGB", "Analog finishing pass must preserve frame dimensions and RGB output."
+    intro_frame=render_frame(30,1280,720,"NEW YEAR","令和9年1月1日（金）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",intro_progress=.5)
+    outro_frame=render_frame(0,1280,720,"NEW YEAR","令和9年1月1日（金）","mmss",PRESETS["new-year-jihanki-clock"],PALETTES["amber"],None,True,30,new_year_target,"Europe/London",outro_progress=1.0)
+    assert intro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI opening sequence must visibly animate."
+    assert outro_frame.tobytes()!=analog_preview.tobytes(), "JIHANKI receipt outro must visibly alter the final frame."
     assert analog_clock_seconds(new_year_target,60,1,"Europe/London")==23*3600+59*60+59
     assert analog_clock_seconds(new_year_target,60,0,"Europe/London")==0
     try: parse_target_utc("2027-01-01T00:00:00")
@@ -40,6 +44,8 @@ def main():
     else: raise AssertionError("Timezone-naive targets must be rejected.")
     assert {"signal-digital","jihanki-terminal","new-year-jihanki","split-flap","archive-timecode","analog-broadcast","analog-classic","new-year-jihanki-clock"} <= set(PRESETS)
     assert SCENES["new-year-2027"]["countdown_seconds"]==600
+    assert PRESETS["new-year-jihanki-clock"]["intro_seconds"]==6 and PRESETS["new-year-jihanki-clock"]["outro_seconds"]==6
+    assert japanese_date_label(new_year_target,"Europe/London")=="令和9年1月1日（金）"
     assert ASPECTS["9:16"]==(1080,1920)
     nonbinary=PALETTES["nonbinary"]
     assert nonbinary["accent"]=="#FCF434" and nonbinary["paper"]=="#FFFFFF"
