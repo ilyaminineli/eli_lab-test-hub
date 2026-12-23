@@ -286,8 +286,6 @@ def draw_analog(d,w,h,remaining,total,palette,layout="center",clock_seconds=None
     for angle,length,width,color in hands:
         a=math.radians(angle); d.line((cx-math.cos(a)*r*.10,cy-math.sin(a)*r*.10,cx+math.cos(a)*length,cy+math.sin(a)*length),fill=color,width=width)
     d.ellipse((cx-int(h*.008),cy-int(h*.008),cx+int(h*.008),cy+int(h*.008)),fill=palette["accent"])
-    if clock_seconds is not None:
-        clock_seconds=int(clock_seconds)%86400
 
 
 
