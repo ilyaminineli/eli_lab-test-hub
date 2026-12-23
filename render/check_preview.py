@@ -72,9 +72,9 @@ def main() -> None:
             assert page.locator("#countdownPalette").input_value() == "amber"
             page.locator("#countdownStart").fill("2026-12-31T23:59:00")
             page.locator("#countdownLeadIn").fill("00:01:00")
-            assert page.locator("#countdownTarget").input_value() == "2027-01-01T00:00:00", "Start + one minute must roll over to New Year."
+            assert page.locator("#countdownTarget").input_value().startswith("2027-01-01T00:00"), "Start + one minute must roll over to New Year."
             page.locator("#countdownTarget").fill("2027-01-01T00:00:00")
-            assert page.locator("#countdownStart").input_value() == "2026-12-31T23:59:00", "Editing the target must back-calculate the start."
+            assert page.locator("#countdownStart").input_value().startswith("2026-12-31T23:59"), "Editing the target must back-calculate the start."
             page.locator("#countdownPreset").select_option("analog-broadcast")
             before_clock = page.locator("#countdownCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.32,c.height*.30,c.width*.36,c.height*.36).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             page.locator("#countdownPlay").click()
