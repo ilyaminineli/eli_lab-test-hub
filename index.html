@@ -3171,7 +3171,7 @@ remain with us.</textarea>
               <input id="textSecondary" type="text" value="A YEAR OF MAKING, MEETING AND MOVING FORWARD" maxlength="120" />
             </div>
           </div>
-          <div class="text-note" id="textExportStatus">1920 × 1080 / 30 FPS / WEBM. Each track enters in sequence; the final hold and exit are included in the selected clip duration. The scene background follows the selected 04 / SCENES plate.</div>
+          <div class="text-note" id="textExportStatus">1920 × 1080 / 30 FPS / WEBM. Each track enters in sequence; the final hold and exit are included in the selected clip duration. The scene background follows the selected 04 / SCENES plate. <a href="render/TEXTS.md">TEXTS DOCUMENTATION ↗</a></div>
         </section>
       </section>
       <footer class="bottom">
@@ -4561,7 +4561,7 @@ remain with us.</textarea>
             cancelAnimationFrame(raf);
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
-            recorder.start(250);
+            recorder.start(250);webmStatus.textContent="RENDERING / 8 SEC / 30 FPS";
             const frames=Math.round(DURATION*30);
             for(let frame=0;frame<frames;frame++){
               elapsed=frame/30;draw(elapsed%DURATION);if(track)track.requestFrame();
