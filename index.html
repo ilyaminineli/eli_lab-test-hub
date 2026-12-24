@@ -6103,10 +6103,11 @@ remain with us.</textarea>
         }
         function drawGround(sec,ink){
           if(backdrop.value==="scene"&&sceneCanvas){ctx.drawImage(sceneCanvas,0,0,W,H);return}
-          ctx.fillStyle=ink.ground;ctx.fillRect(0,0,W,H);
+          const ground=backdrop.value==="paper"?"#cbc9bd":backdrop.value==="oxide"?"#120d0d":"#090d0b";
+          ctx.fillStyle=ground;ctx.fillRect(0,0,W,H);
           const g=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.78);
-          g.addColorStop(0,backdrop.value==="paper"?"#292e28":ink.ground);
-          g.addColorStop(1,ink.ground);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+          g.addColorStop(0,backdrop.value==="paper"?"#dedbcf":backdrop.value==="oxide"?"#281a18":"#172019");
+          g.addColorStop(1,ground);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
           ctx.strokeStyle="rgba(190,205,190,.055)";ctx.lineWidth=1;
           for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
           for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
@@ -6168,6 +6169,9 @@ remain with us.</textarea>
         function draw(sec){
           const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));
           const ink=inks[palette.value]||inks.paper;activeInk=ink;
+          const paperSurface=backdrop.value==="paper";
+          const primaryInk=paperSurface?"#252923":ink.paper,secondaryInk=paperSurface?"#596258":ink.secondary,signalInk=paperSurface?"#78824c":ink.accent;
+          const frameInk={...ink,accent:signalInk};
           const gateX=Math.sin(sec*2.1)*1.35,gateY=Math.sin(sec*1.7)*.8;
           ctx.save();ctx.translate(gateX,gateY);
           drawGround(sec,ink);
@@ -6190,18 +6194,18 @@ remain with us.</textarea>
           const textX=x+motionOffset;
           const kPhase=clamp((sec-.02)/.75),sPhase=clamp((sec-.55)/.9);
           ctx.globalAlpha=exit*out(kPhase);
-          ctx.fillStyle=ink.accent;ctx.font='500 '+kickerSize+'px "DM Mono",monospace';ctx.textBaseline="middle";
+          ctx.fillStyle=signalInk;ctx.font='500 '+kickerSize+'px "DM Mono",monospace';ctx.textBaseline="middle";
           const kickerAlign=alignMode;
           if(kicker.value)drawTracked(kicker.value,textX,y-H*.17,Math.max(1,kickerSize*.16),kickerAlign);
-          drawTextTrack(primary.value,textX,y,mainMax,mainSize,ink.paper,motionMode,phase,alignMode,Math.max(0,mainSize*.012),1.18,exit);
-          ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=ink.secondary;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
+          drawTextTrack(primary.value,textX,y,mainMax,mainSize,primaryInk,motionMode,phase,alignMode,Math.max(0,mainSize*.012),1.18,exit);
+          ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=secondaryInk;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
           if(secondary.value)drawTracked(secondary.value,textX,y+H*.16,Math.max(1,secondarySize*.1),alignMode);
-          if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=ink.accent;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
+          if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=signalInk;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
           if(layout==="archive"){
-            ctx.globalAlpha=.55;ctx.fillStyle=ink.secondary;ctx.font='400 15px "DM Mono",monospace';
+            ctx.globalAlpha=.55;ctx.fillStyle=secondaryInk;ctx.font='400 15px "DM Mono",monospace';
             ctx.textAlign="right";ctx.fillText("ELI_LAB / TEXT INSERT",W*.87,H*.91);
           }
-          drawFrame(ink);
+          drawFrame(frameInk);
           ctx.restore();
           // Analogue finish: restrained grain, floating dust, gate scratches and light leak.
           const amount=Number(grain.value)/100;
