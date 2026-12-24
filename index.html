@@ -6286,7 +6286,15 @@ remain with us.</textarea>
         backdrop.addEventListener("change",()=>draw(elapsed));
         if(sceneSelect){
           const textScene=document.createElement("select");textScene.id="textSceneMirror";textScene.className="title-select";textScene.setAttribute("aria-label","Scene plate source");
-          [...sceneSelect.options].forEach(opt=>{const copy=document.createElement("option");copy.value=opt.value;copy.textContent=opt.textContent;textScene.appendChild(copy)});
+          [...sceneSelect.children].forEach(group=>{
+            if(group.tagName==="OPTGROUP"){
+              const copyGroup=document.createElement("optgroup");copyGroup.label=group.label;
+              [...group.children].forEach(opt=>{const copy=document.createElement("option");copy.value=opt.value;copy.textContent=opt.textContent;copyGroup.appendChild(copy)});
+              textScene.appendChild(copyGroup);
+            }else if(group.tagName==="OPTION"){
+              const copy=document.createElement("option");copy.value=group.value;copy.textContent=group.textContent;textScene.appendChild(copy);
+            }
+          });
           textScene.value=sceneSelect.value;
           const label=document.createElement("label");label.className="title-status";label.htmlFor="textSceneMirror";label.textContent="SCENE PLATE";
           document.querySelectorAll("#panel-texts .text-toolbar-group")[1].prepend(textScene,label);
