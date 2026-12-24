@@ -6217,7 +6217,7 @@ remain with us.</textarea>
           ctx.restore();
           readout.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(Math.floor(sec%60)).padStart(2,"0")+" / "+String(Math.floor(duration/60)).padStart(2,"0")+":"+String(Math.floor(duration%60)).padStart(2,"0");
         }
-        function tick(now){if(!paused)elapsed=(now-started)/1000;draw(elapsed);raf=requestAnimationFrame(tick)}
+        function tick(now){if(!paused)elapsed=(now-started)/1000;const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));draw(elapsed%duration);raf=requestAnimationFrame(tick)}
         function restart(){elapsed=0;started=performance.now();draw(0);paused=false;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}
         play.addEventListener("click",()=>{paused=!paused;if(paused){play.textContent="▶ RESUME";state.textContent="TEXT INSERT / HOLD"}else{started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}});
         document.getElementById("textReplay").addEventListener("click",restart);
@@ -6229,7 +6229,7 @@ remain with us.</textarea>
           [...sceneSelect.options].forEach(opt=>{const copy=document.createElement("option");copy.value=opt.value;copy.textContent=opt.textContent;textScene.appendChild(copy)});
           textScene.value=sceneSelect.value;
           const label=document.createElement("label");label.className="title-status";label.htmlFor="textSceneMirror";label.textContent="SCENE PLATE";
-          document.querySelector("#panel-texts .text-toolbar-group").prepend(textScene,label);
+          document.querySelectorAll("#panel-texts .text-toolbar-group")[1].prepend(textScene,label);
           textScene.addEventListener("change",()=>{sceneSelect.value=textScene.value;sceneSelect.dispatchEvent(new Event("change",{bubbles:true}));draw(elapsed)});
           sceneSelect.addEventListener("change",()=>{textScene.value=sceneSelect.value;draw(elapsed)});
         }
