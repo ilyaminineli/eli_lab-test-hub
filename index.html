@@ -6127,8 +6127,8 @@ remain with us.</textarea>
         function wrapLines(value,maxWidth,font){
           ctx.font=font;
           const result=[];
-          String(value||"").split("\\n").forEach(paragraph=>{
-            const words=paragraph.split(/\\s+/).filter(Boolean);
+          String(value||"").split("\n").forEach(paragraph=>{
+            const words=paragraph.split(/\s+/).filter(Boolean);
             if(!words.length){result.push("");return}
             let line="";
             for(const word of words){
