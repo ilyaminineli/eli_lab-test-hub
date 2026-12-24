@@ -16,12 +16,14 @@ class Scripts(HTMLParser):
     def handle_endtag(self,tag):
         if tag=="script" and self.active:self.items.append("".join(self.current));self.active=False
 def main():
-    needed=("countdownCanvas","countdownTarget","countdownLeadIn","countdownHold","countdownFormat","countdownPreset","countdownPalette","countdownExportCommand")
+    needed=("countdownCanvas","countdownTarget","countdownLeadIn","countdownHold","countdownFormat","countdownPreset","countdownPalette","countdownExportCommand","countdownWebmExport","countdownWebmStatus")
     missing=[x for x in needed if 'id="'+x+'"' not in SOURCE]
     if missing:raise SystemExit("Missing Countdown controls: "+", ".join(missing))
     parser=Scripts();parser.feed(SOURCE)
     script=next((s for s in parser.items if "countdownCanvas" in s and "formatTime" in s),None)
     if not script:raise SystemExit("Countdown preview controller not found.")
+    if "renderCountdownWebm" not in script or "captureStream(renderFps)" not in script:
+        raise SystemExit("Countdown browser WebM renderer is missing or not frame-rate aware.")
     node=shutil.which("node")
     if node:
         with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f:
