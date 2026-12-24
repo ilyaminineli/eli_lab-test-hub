@@ -3047,7 +3047,10 @@
           {label:"Artem / morning",kind:"morning",accent:"#c8bca9",sky:"#27241f"}
         ];
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        let index=0,paused=reduced,raf=0,start=performance.now(),last=0;
+        let index=0,paused=reduced,raf=0,start=performance.now(),transitionAt=0,hasFrame=false;
+        const previousFrame=document.createElement("canvas");
+        previousFrame.width=W;previousFrame.height=H;
+        const previousCtx=previousFrame.getContext("2d");
         const TAU=Math.PI*2;
         function polygon(points,fill,stroke,lineWidth=2){
           ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
@@ -3330,10 +3333,21 @@
           const vig=ctx.createRadialGradient(W*.5,H*.48,H*.20,W*.5,H*.5,H*.78);
           vig.addColorStop(0,"#00000000");vig.addColorStop(1,"#030403b8");ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
           ctx.strokeStyle=s.accent+"55";ctx.lineWidth=2;ctx.strokeRect(54,48,W-108,H-96);
+          // A short optical dissolve, like a cut between exposed film plates.
+          if(transitionAt&&!reduced&&!paused){
+            const mix=Math.min(1,(now-transitionAt)/850);
+            if(mix<1){ctx.globalAlpha=1-mix;ctx.drawImage(previousFrame,0,0,W,H);ctx.globalAlpha=1;}
+            else transitionAt=0;
+          }
           ctx.restore();
+          hasFrame=true;
           if(!paused&&!reduced)raf=requestAnimationFrame(draw);
         }
         function selectScene(n){
+          if(hasFrame&&!paused&&!reduced){
+            previousCtx.clearRect(0,0,W,H);previousCtx.drawImage(canvas,0,0,W,H);
+            transitionAt=performance.now();
+          }else transitionAt=0;
           index=(n+scenes.length)%scenes.length;select.value=String(index);
           start=performance.now();status.textContent="SCENE "+String(index+1).padStart(2,"0")+" / "+String(scenes.length).padStart(2,"0");
           draw(start);
