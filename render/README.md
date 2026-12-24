@@ -1,6 +1,6 @@
 # ELI_LAB Logo renderer
 
-The Logo Studio retains its original nine motion directions and adds the later Identity sequence as a tenth option. The selected motion, palette, tempo and displacement are shared by the live preview and browser WebM export.
+The Logo Studio retains its original nine motion directions and adds the later Identity sequence as a tenth option. The selected motion, palette, tempo and displacement are shared by the live preview and WebM export.
 
 ## Motion studies
 
@@ -21,8 +21,9 @@ All ten directions use the six original vector paths. The source geometry is che
 
 - 1920 × 1080, 30 fps, 8 seconds.
 - Silent WebM, VP9 when available and VP8 fallback.
-- Browser export records the selected mode, palette, tempo and displacement.
-- Frame-controlled capture requests one frame per output interval. Export aborts rather than delivering a file if the page is hidden or capture falls materially behind schedule.
+- Browser export encodes each rendered canvas frame with WebCodecs and an explicit microsecond timestamp, then muxes the encoded VP9/VP8 frames into WebM. It does not depend on real-time capture scheduling or background-tab frame rates.
+- The WebM container includes a fixed timecode scale, duration, per-frame timestamps and cue points for seeking.
+- If WebCodecs is unavailable or encoding fails, the exporter reports an error instead of delivering a mistimed file.
 - The command-line renderer uses the same production browser preview and can render one mode or the complete collection.
 
 Install and render:
@@ -36,4 +37,4 @@ python render/render.py --mode all
 
 Choose one of `lock`, `trace`, `phase`, `drift`, `orbit`, `comet`, `raster`, `fragment`, `cascade`, or `identity`. Outputs are written to `renders/eli-lab-logo-<mode>.webm` with a `render-spec.json` manifest.
 
-The browser and CLI both use the same canvas renderer. The six source SVG paths remain unchanged; no redraw, auto-tracing or geometry simplification is performed.
+The six source SVG paths remain unchanged; no redraw, auto-tracing or geometry simplification is performed.
