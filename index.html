@@ -6087,6 +6087,7 @@ remain with us.</textarea>
         if(!canvas)return;
         const ctx=canvas.getContext("2d",{alpha:false});
         const sceneCanvas=document.getElementById("personalCanvas");
+        const panel=document.getElementById("panel-texts");
         const sceneSelect=document.getElementById("personalRecipient");
         const backdrop=document.getElementById("textBackdrop");
         const style=document.getElementById("textStyle");
@@ -6278,8 +6279,8 @@ remain with us.</textarea>
           readout.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(Math.floor(sec%60)).padStart(2,"0")+" / "+String(Math.floor(duration/60)).padStart(2,"0")+":"+String(Math.floor(duration%60)).padStart(2,"0");
         }
         function tick(now){if(!paused)elapsed=(now-started)/1000;const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));draw(elapsed%duration);raf=requestAnimationFrame(tick)}
-        function restart(){elapsed=0;started=performance.now();draw(0);paused=false;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}
-        play.addEventListener("click",()=>{paused=!paused;if(paused){play.textContent="▶ RESUME";state.textContent="TEXT INSERT / HOLD"}else{started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}});
+        function restart(){elapsed=0;started=performance.now();draw(0);paused=false;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING";cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+        play.addEventListener("click",()=>{paused=!paused;if(paused){cancelAnimationFrame(raf);play.textContent="▶ RESUME";state.textContent="TEXT INSERT / HOLD"}else{started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING";cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}});
         document.getElementById("textReplay").addEventListener("click",restart);
         [backdrop,style,motion,align,scale,position,palette,grain,frame,kicker,primary,secondary].forEach(el=>el.addEventListener("input",()=>draw(elapsed)));
         durationInput.addEventListener("change",()=>{durationInput.value=String(Math.max(2,Math.min(120,Number(durationInput.value)||8)));draw(elapsed)});
@@ -6327,12 +6328,17 @@ remain with us.</textarea>
             link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="RENDER READY / "+duration+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(e){exportStatus.textContent="RENDER FAILED / "+(e.message||"UNKNOWN ERROR")}
-          finally{stream.getTracks().forEach(t=>t.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;exportButton.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";state.textContent=paused?"TEXT INSERT / HOLD":"TEXT INSERT / PLAYING";if(resumeAfter){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}}
+          finally{stream.getTracks().forEach(t=>t.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;exportButton.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";state.textContent=paused?"TEXT INSERT / HOLD":"TEXT INSERT / PLAYING";if(resumeAfter&&!panel.hidden){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}}
         }
         exportButton.addEventListener("click",renderWebm);
         const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if(reduce){paused=true;play.textContent="▶ RESUME";state.textContent="TEXT INSERT / REDUCED MOTION"}
-        draw(0);if(!paused)raf=requestAnimationFrame(tick);
+        draw(0);
+        document.querySelectorAll("[data-tool-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+          if(tab.dataset.toolTab==="texts"){
+            if(!paused&&!recording){started=performance.now()-elapsed*1000;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+          }else cancelAnimationFrame(raf);
+        }));
       })();
     </script>
     <script>
