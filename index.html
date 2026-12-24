@@ -10,7 +10,7 @@
     />
     <title>ELI_LAB — Motion & Title Studio</title>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap");
+      @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap");
       :root {
         color-scheme: dark;
         --bg: #0b0d0c;
@@ -6127,11 +6127,20 @@ remain with us.</textarea>
         function wrapLines(value,maxWidth,font){
           ctx.font=font;
           const result=[];
-          String(value||"").split("\n").forEach(paragraph=>{
-            const words=paragraph.split(/\s+/).filter(Boolean);
+          String(value||"").split("\\n").forEach(paragraph=>{
+            const words=paragraph.split(/\\s+/).filter(Boolean);
             if(!words.length){result.push("");return}
             let line="";
             for(const word of words){
+              if(ctx.measureText(word).width>maxWidth){
+                if(line){result.push(line);line=""}
+                let chunk="";
+                for(const character of [...word]){
+                  if(chunk&&ctx.measureText(chunk+character).width>maxWidth){result.push(chunk);chunk=character}
+                  else chunk+=character;
+                }
+                line=chunk;continue;
+              }
               const next=line?line+" "+word:word;
               if(line&&ctx.measureText(next).width>maxWidth){result.push(line);line=word}else line=next;
             }
@@ -6141,6 +6150,10 @@ remain with us.</textarea>
         }
         function drawTracked(text,x,y,tracking,alignMode){
           const chars=[...text],width=chars.reduce((sum,ch)=>sum+ctx.measureText(ch).width,0)+Math.max(0,chars.length-1)*tracking;
+          const oldAlign=ctx.textAlign,oldSpacing="letterSpacing" in ctx?ctx.letterSpacing:null;
+          if("letterSpacing" in ctx){
+            ctx.textAlign=alignMode;ctx.letterSpacing=tracking+"px";ctx.fillText(text,x,y);ctx.letterSpacing=oldSpacing;ctx.textAlign=oldAlign;return;
+          }
           let cursor=alignMode==="center"?x-width/2:alignMode==="right"?x-width:x;
           for(const ch of chars){ctx.fillText(ch,cursor,y);cursor+=ctx.measureText(ch).width+tracking}
         }
@@ -6171,7 +6184,7 @@ remain with us.</textarea>
         }
         function drawTextTrack(text,x,y,maxWidth,size,color,mode,phase,alignMode,tracking=0,lineGap=1.2,opacity=1){
           if(!text)return;
-          const font='500 '+size+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
+          const font='500 '+size+'px "Space Grotesk","Noto Sans JP","Yu Gothic",Arial,sans-serif';
           const lines=wrapLines(text,maxWidth,font),lineHeight=size*lineGap;
           const total=lines.length;
           ctx.save();ctx.font=font;ctx.textBaseline="middle";ctx.textAlign="left";
@@ -6241,11 +6254,11 @@ remain with us.</textarea>
           const textX=x+motionOffset;
           const kPhase=clamp((sec-.02)/.75),sPhase=clamp((sec-.55)/.9);
           ctx.globalAlpha=exit*out(kPhase);
-          ctx.fillStyle=signalInk;ctx.font='500 '+kickerSize+'px "DM Mono",monospace';ctx.textBaseline="middle";
+          ctx.fillStyle=signalInk;ctx.font='500 '+kickerSize+'px "DM Mono","Noto Sans JP",sans-serif';ctx.textBaseline="middle";
           const kickerAlign=alignMode;
           if(kicker.value)drawTracked(kicker.value,textX,y-H*.17,Math.max(1,kickerSize*.16),kickerAlign);
           drawTextTrack(primary.value,textX,y,mainMax,mainSize,primaryInk,motionMode,phase,alignMode,Math.max(0,mainSize*.012),1.18,exit);
-          ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=secondaryInk;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
+          ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=secondaryInk;ctx.font='400 '+secondarySize+'px "DM Mono","Noto Sans JP",sans-serif';
           if(secondary.value)drawTracked(secondary.value,textX,y+H*.16,Math.max(1,secondarySize*.1),alignMode);
           if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=signalInk;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
           if(layout==="archive"){
