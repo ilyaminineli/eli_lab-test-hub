@@ -293,7 +293,7 @@ def main() -> None:
             logo_downloads = []
             page.on("download", lambda download: logo_downloads.append(download))
             page.locator("#logoWebmExport").click()
-            page.wait_for_function("(() => { const s=document.querySelector('#logoWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('EXPORT FAILED') || s.startsWith('FRAME DEADLINE') || s.startsWith('TAB HIDDEN') || s.startsWith('FRAME-CONTROLLED') || s.startsWith('WEBM NOT') || s.startsWith('NO WEBM') || s.startsWith('KEEP THE LOGO'); })()", timeout=45000)
+            page.wait_for_function("(() => { const s=document.querySelector('#logoWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('EXPORT FAILED') || s.startsWith('FRAME DEADLINE') || s.startsWith('TAB HIDDEN') || s.startsWith('FRAME-CONTROLLED') || s.startsWith('WEBM NOT') || s.startsWith('NO WEBM') || s.startsWith('KEEP THE LOGO') || s.startsWith('WEB CODECS'); })()", timeout=45000)
             logo_status = page.locator("#logoWebmStatus").inner_text()
             assert logo_status.startswith("READY") and "240 FRAMES" in logo_status, "Frame-controlled Logo WebM render failed: " + logo_status
             assert len(logo_downloads) == 1 and logo_downloads[0].suggested_filename == "eli-lab-logo-trace.webm", "Logo WebM download did not complete."
