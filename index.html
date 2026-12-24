@@ -3005,10 +3005,29 @@
                   <option value="16">17 / Max — night route</option>
                   <option value="17">18 / Artem — morning</option>
                 </optgroup>
+                <optgroup label="INTERCUTS / ATMOSPHERES">
+                  <option value="18">19 / Glasshouse — winter garden</option>
+                  <option value="19">20 / Canal — frozen passage</option>
+                  <option value="20">21 / Observatory — night study</option>
+                  <option value="21">22 / Museum corridor — after hours</option>
+                  <option value="22">23 / Lantern lane — quiet street</option>
+                  <option value="23">24 / Ferry harbour — crossing</option>
+                  <option value="24">25 / Underpass — passing light</option>
+                  <option value="25">26 / Signal field — distant horizon</option>
+                </optgroup>
               </select>
             </div>
           </div>
-          <div class="countdown-note">BACKGROUND PLATES ONLY / NO TITLES · NO NAMES · NO SPOKEN TEXT RENDERED INTO THE IMAGE</div>
+          <div class="personal-toolbar personal-export-toolbar">
+            <div class="countdown-toolbar-group">
+              <label class="title-status" for="personalDuration">LOOP / CLIP LENGTH</label>
+              <input id="personalDuration" type="number" min="2" max="3600" step="1" value="24" aria-label="Loop and export duration in seconds" style="width:88px;border:1px solid #303a33;background:#0b0f0c;color:var(--ink);padding:9px;font:11px var(--mono)" />
+              <span class="title-status">SECONDS</span>
+              <button class="title-btn primary" id="personalExport" type="button">↓ RENDER WEBM</button>
+            </div>
+            <span class="title-status" id="personalExportStatus">SEAMLESS LOOP / 24 SEC</span>
+          </div>
+          <div class="countdown-note">BACKGROUND PLATES ONLY / NO TITLES · NO NAMES · NO SPOKEN TEXT. WEBM EXPORT / 1920 × 1080 / 30 FPS. SELECTED DURATION IS ALSO THE LOOP PERIOD.</div>
         </section>
       </section>
       <footer class="bottom">
@@ -3044,10 +3063,22 @@
           {label:"Vasily / material archive",kind:"materials",accent:"#c2ad91",sky:"#28231e"},
           {label:"Oleg / archive theatre",kind:"theatre",accent:"#c6b58b",sky:"#25221c"},
           {label:"Max / night route",kind:"road",accent:"#a8b6c0",sky:"#1c252d"},
-          {label:"Artem / morning",kind:"morning",accent:"#c8bca9",sky:"#27241f"}
+          {label:"Artem / morning",kind:"morning",accent:"#c8bca9",sky:"#27241f"},
+          {label:"Glasshouse / winter garden",kind:"glasshouse",accent:"#a9b99e",sky:"#1d2520"},
+          {label:"Canal / frozen passage",kind:"canal",accent:"#a9b8bb",sky:"#1d262a"},
+          {label:"Observatory / night study",kind:"observatory",accent:"#b9b0c8",sky:"#201f2a"},
+          {label:"Museum corridor / after hours",kind:"corridor",accent:"#c2b79e",sky:"#24231f"},
+          {label:"Lantern lane / quiet street",kind:"lantern",accent:"#c8a783",sky:"#29211c"},
+          {label:"Ferry harbour / crossing",kind:"harbour",accent:"#aebdc0",sky:"#1c262b"},
+          {label:"Underpass / passing light",kind:"underpass",accent:"#b4b5aa",sky:"#202321"},
+          {label:"Signal field / distant horizon",kind:"field",accent:"#b8b5a0",sky:"#202521"}
         ];
         const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const durationInput=document.getElementById("personalDuration");
+        const exportButton=document.getElementById("personalExport");
+        const exportStatus=document.getElementById("personalExportStatus");
         let index=0,paused=reduced,raf=0,start=performance.now(),transitionAt=0,hasFrame=false;
+        let loopSeconds=24,recording=false;
         const previousFrame=document.createElement("canvas");
         previousFrame.width=W;previousFrame.height=H;
         const previousCtx=previousFrame.getContext("2d");
@@ -3087,7 +3118,7 @@
         const grain=paperTexture();
         const dust=Array.from({length:34},(_,i)=>({
           x:((i*97)%997)/997,y:((i*193)%991)/991,
-          speed:.012+((i*7)%11)*.001,phase:i*1.71,size:1+(i%3)
+          speed:.012+((i*7)%11)*.001,cycles:1+(i%3),phase:i*1.71,size:1+(i%3)
         }));
         function drawArchitecture(s,t,gate){
           const a=s.accent,ink="#090c0b",soft=a+"55",linec=a+"88";
@@ -3103,13 +3134,13 @@
                 circle(x+W*.055,y+H*.055,4,a+"88");
               }
               rect(W*.07,H*.73,W*.74,H*.045,"#0d100e",a+"44",2);
-              const ang=t*.22;
+              const ang=t*2;
               [W*.69,W*.82].forEach((x,i)=>{
                 circle(x,H*.38,82,"#101411",a+"88",5);
                 circle(x,H*.38,18,a+"33",a+"99",4);
                 for(let k=0;k<8;k++){const q=ang+(k*TAU/8);line([[x+Math.cos(q)*22,H*.38+Math.sin(q)*22],[x+Math.cos(q)*70,H*.38+Math.sin(q)*70]],a+"66",3)}
               });
-              const lampX=W*(.34+Math.sin(t*.35)*.012);
+              const lampX=W*(.34+Math.sin(t)*.012);
               line([[lampX,H*.02],[lampX,H*.22]],a+"77",4);
               polygon([[lampX-70,H*.22],[lampX+70,H*.22],[lampX+35,H*.29],[lampX-35,H*.29]],"#bca77b22",a+"88",3);
               const beam=ctx.createLinearGradient(lampX,H*.28,lampX,H*.68);beam.addColorStop(0,a+"22");beam.addColorStop(1,a+"00");
@@ -3126,7 +3157,7 @@
               polygon([[W*.68,H*.22],[W*.84,H*.19],[W*.89,H*.58],[W*.73,H*.62]],"#c0b69b18",a+"77",3);
               rect(W*.08,H*.72,W*.82,H*.06,"#101411",a+"66",3);
               for(let k=0;k<8;k++){const x=W*(.15+k*.085);line([[x,H*.69],[x+18,H*.61-(k%3)*16]],a+"77",4)}
-              const swing=Math.sin(t*.48)*16;
+              const swing=Math.sin(t*2)*16;
               line([[W*.77,H*.02],[W*.77+swing,H*.24]],a+"77",3);
               polygon([[W*.70+swing,H*.24],[W*.84+swing,H*.24],[W*.81+swing,H*.31],[W*.73+swing,H*.31]],"#c7b58d33",a+"88",3);
               break;
@@ -3144,7 +3175,7 @@
               circle(W*.5,H*.28,78,"#111716",a+"77",5);
               circle(W*.5,H*.28,61,null,a+"44",2);
               for(let k=0;k<12;k++){const q=k*TAU/12-Math.PI/2;line([[W*.5+Math.cos(q)*64,H*.28+Math.sin(q)*64],[W*.5+Math.cos(q)*70,H*.28+Math.sin(q)*70]],a+"99",3)}
-              const trainX=((t*.045)%1.35)-.25;
+              const trainX=((progress*1.35)%1.35)-.25;
               rect(W*trainX,H*.48,W*.22,H*.14,"#1a211f",a+"55",3);
               for(let k=0;k<3;k++)rect(W*(trainX+.025+k*.065),H*.505,W*.045,H*.045,a+"22",a+"66",2);
               break;
@@ -3156,13 +3187,13 @@
                 rect(x,H*.72-h,W*.075,h,k%2?"#11161a":"#15191a",a+"33",2);
                 for(let y=0;y<5;y++)for(let z=0;z<3;z++)if((k+y+z)%3===0)rect(x+W*.012+z*W*.018,H*.72-h+22+y*35,10,14,a+"66");
               }
-              ctx.save();ctx.translate(W*.76,H*.31);ctx.rotate(Math.sin(t*.12)*.18);
+              ctx.save();ctx.translate(W*.76,H*.31);ctx.rotate(Math.sin(t)*.18);
               polygon([[0,0],[-W*.34,H*.45],[W*.05,H*.45]],a+"0c",null);circle(0,0,16,a+"99");ctx.restore();
               break;
             }
             case "dawn":{
               // A broad river horizon with a pale sun emerging behind layered paper hills.
-              const sy=H*(.44-Math.min(t,70)*.0015);
+              const sy=H*(.44-Math.sin(t)*.018);
               circle(W*.72,sy,H*.13,a+"20",a+"77",3);
               for(let k=0;k<8;k++)line([[W*.72-H*.11+k*4,sy],[W*.72+H*.11-k*4,sy]],a+"55",2);
               polygon([[0,H*.65],[W*.2,H*.58],[W*.38,H*.64],[W*.57,H*.55],[W*.78,H*.63],[W,H*.57],[W,H],[0,H]],"#111614",a+"33",2);
@@ -3175,7 +3206,7 @@
               for(let k=0;k<6;k++){const x=W*(.03+k*.18);rect(x,H*.27,W*.14,H*.39,"#131714",a+"55",3);for(let j=0;j<4;j++)rect(x+14+j*W*.027,H*.32,W*.014,H*.075,a+"30",a+"44",1)}
               line([[W*.15,H*.08],[W*.84,H*.08]],a+"66",3);
               line([[W*.50,H*.08],[W*.50,H*.36]],a+"66",3);
-              const x=W*(.23+Math.sin(t*.12)*.12);
+              const x=W*(.23+Math.sin(t)*.12);
               rect(x,H*.48,W*.31,H*.19,"#171c19",a+"99",4);
               for(let k=0;k<4;k++)rect(x+W*(.025+k*.07),H*.51,W*.055,H*.075,a+"33",a+"77",2);
               circle(x+W*.08,H*.68,20,ink,a+"77",4);circle(x+W*.25,H*.68,20,ink,a+"77",4);
@@ -3184,9 +3215,9 @@
             }
             case "coast":{
               // Winter sea in long analogue bands, a distant breakwater and moving tide.
-              const tide=Math.sin(t*.23)*18;
+              const tide=Math.sin(t*2)*18;
               polygon([[0,H*.48],[W*.18,H*.43],[W*.38,H*.47],[W*.58,H*.41],[W*.8,H*.46],[W,H*.40],[W,H],[0,H]],"#1a2527",a+"44",2);
-              for(let k=0;k<9;k++){const y=H*(.53+k*.045)+Math.sin(t*.32+k)*tide*.25;line([[W*.05,y],[W*(.38+.055*Math.sin(k)),y+Math.sin(t*.2+k)*9],[W*.94,y]],a+"55",3)}
+              for(let k=0;k<9;k++){const y=H*(.53+k*.045)+Math.sin(t*2+k)*tide*.25;line([[W*.05,y],[W*(.38+.055*Math.sin(k)),y+Math.sin(t+k)*9],[W*.94,y]],a+"55",3)}
               polygon([[W*.65,H*.49],[W*.78,H*.37],[W*.90,H*.48],[W,H*.46],[W,H*.65],[W*.65,H*.65]],"#0c1112",a+"66",3);
               circle(W*.19,H*.26,H*.08,"#c1b18d18",a+"55",2);
               break;
@@ -3196,7 +3227,7 @@
               polygon([[0,H*.66],[W*.18,H*.22],[W*.32,H*.58],[W*.52,H*.12],[W*.76,H*.65],[W,H*.28],[W,H],[0,H]],"#141a18",a+"44",3);
               polygon([[0,H*.73],[W*.23,H*.52],[W*.43,H*.70],[W*.69,H*.48],[W,H*.71],[W,H],[0,H]],"#0c1110",a+"55",2);
               line([[W*.05,H*.79],[W*.30,H*.69],[W*.55,H*.74],[W*.95,H*.58]],a+"88",4);
-              const x=W*(.14+((t*.035)%1.05));
+              const x=W*(.14+((progress*1.05)%1.05));
               rect(x,H*.57,W*.13,H*.075,"#202725",a+"99",3);
               for(let k=0;k<3;k++)rect(x+W*(.012+k*.039),H*.585,W*.03,H*.032,a+"55",a+"55",1);
               break;
@@ -3206,7 +3237,7 @@
               rect(W*.08,H*.19,W*.48,H*.32,"#101511",a+"66",4);
               for(let k=0;k<5;k++){const x=W*(.12+k*.085);rect(x,H*.24,100,145,k%2?"#c0b58a10":"#9ea68b12",a+"55",3);line([[x+12,H*.42],[x+88,H*.42]],a+"55",2)}
               rect(W*.06,H*.70,W*.73,H*.06,"#101411",a+"66",3);
-              const swing=Math.sin(t*.42)*24;
+              const swing=Math.sin(t*2)*24;
               line([[W*.72,H*.03],[W*.72+swing,H*.31]],a+"77",4);
               polygon([[W*.65+swing,H*.31],[W*.80+swing,H*.31],[W*.77+swing,H*.39],[W*.68+swing,H*.39]],"#c5bd8c33",a+"88",3);
               circle(W*.78,H*.59,38,"#0c100e",a+"77",3);
@@ -3227,8 +3258,8 @@
               // Northern boiler house: pressure vessels, insulated pipes and a softly breathing vent.
               for(let k=0;k<4;k++){const x=W*(.13+k*.18);rect(x,H*.32,112,H*.39,"#11191d",a+"88",5);line([[x+56,H*.32],[x+56,H*.20],[x+118,H*.20]],a+"77",5);circle(x+56,H*.43,18,"#0a0f11",a+"66",3)}
               line([[W*.08,H*.26],[W*.88,H*.26],[W*.88,H*.57]],"#b6c0bd88",11);
-              const steam=Math.sin(t*.55)*22;
-              for(let k=0;k<4;k++){ctx.globalAlpha=.16;circle(W*.88+Math.sin(t*.25+k)*15,H*(.17-k*.045)-steam*.12,22+k*8,"#d5d5cb");}
+              const steam=Math.sin(t*2)*22;
+              for(let k=0;k<4;k++){ctx.globalAlpha=.16;circle(W*.88+Math.sin(t+k)*15,H*(.17-k*.045)-steam*.12,22+k*8,"#d5d5cb");}
               ctx.globalAlpha=1;
               break;
             }
@@ -3246,7 +3277,7 @@
               // A quiet room with a single window and a pulse of light held across distance.
               rect(W*.17,H*.17,W*.35,H*.45,"#0b0d12",a+"66",7);
               rect(W*.20,H*.20,W*.29,H*.39,a+"14",a+"22",1);
-              const pulse=.55+.35*Math.sin(t*.7);
+              const pulse=.55+.35*Math.sin(t*2);
               ctx.globalAlpha=pulse;ctx.shadowColor=a;ctx.shadowBlur=65;circle(W*.79,H*.52,15,a);ctx.shadowBlur=0;ctx.globalAlpha=1;
               for(let k=0;k<4;k++){ctx.globalAlpha=.12;circle(W*.79,H*.52,45+k*32,null,a,2)}ctx.globalAlpha=1;
               break;
@@ -3259,7 +3290,7 @@
             }
             case "materials":{
               // Hanging textiles, ceramic slabs and paper studies, with a soft cloth-like sway.
-              for(let k=0;k<6;k++){const x=W*(.10+k*.13),sway=Math.sin(t*.32+k*.7)*14;polygon([[x,H*.20],[x+105,H*.20],[x+120+sway,H*.62],[x-12+sway,H*.62]],k%2?"#c5b79a17":"#8d938018",a+"66",3);line([[x+15,H*.24],[x+80+sway,H*.57]],a+"55",2)}
+              for(let k=0;k<6;k++){const x=W*(.10+k*.13),sway=Math.sin(t*2+k*.7)*14;polygon([[x,H*.20],[x+105,H*.20],[x+120+sway,H*.62],[x-12+sway,H*.62]],k%2?"#c5b79a17":"#8d938018",a+"66",3);line([[x+15,H*.24],[x+80+sway,H*.57]],a+"55",2)}
               rect(W*.07,H*.72,W*.80,H*.06,"#0b0e0c",a+"66",3);
               circle(W*.78,H*.52,56,"#b8a68a18",a+"77",4);
               break;
@@ -3270,7 +3301,7 @@
               const beam=ctx.createLinearGradient(W*.12,H*.45,W*.5,H*.32);beam.addColorStop(0,a+"00");beam.addColorStop(1,a+"28");
               polygon([[W*.10,H*.41],[W*.52,H*.27],[W*.52,H*.58]],beam,null);
               for(let row=0;row<4;row++)rect(W*(.08-row*.025),H*(.65+row*.07),W*(.84+row*.05),20,"#090b0a",a+"33",2);
-              const reel=t*.16;circle(W*.16,H*.30,42,"#101310",a+"77",4);circle(W*.16,H*.30,12,a+"44",a+"77",3);
+              const reel=t*2;circle(W*.16,H*.30,42,"#101310",a+"77",4);circle(W*.16,H*.30,12,a+"44",a+"77",3);
               line([[W*.16,H*.30],[W*.16+Math.cos(reel)*35,H*.30+Math.sin(reel)*35]],a+"77",3);
               break;
             }
@@ -3279,52 +3310,121 @@
               polygon([[W*.36,H*.57],[W*.64,H*.57],[W*.98,H],[W*.02,H]],"#080d11",a+"33",2);
               line([[W*.49,H*.59],[W*.43,H]],a+"88",5);line([[W*.51,H*.59],[W*.57,H]],a+"88",5);
               for(let k=0;k<9;k++){const y=H*(.61+k*.045);rect(W*(.27-k*.024),y,10,8,a+"99");rect(W*(.73+k*.024),y,10,8,a+"99")}
-              const head=Math.sin(t*.25)*.18;circle(W*.50,H*.53,24,a+"22",a+"77",3);line([[W*.5,H*.53],[W*(.5+head),H*.53-H*.05]],a+"99",3);
+              const head=Math.sin(t)*.18;circle(W*.50,H*.53,24,a+"22",a+"77",3);line([[W*.5,H*.53],[W*(.5+head),H*.53-H*.05]],a+"99",3);
               break;
             }
             case "morning":{
-              // A quiet pale sun, paper-cut hills and a line of bare winter trees.
-              const rise=Math.min(t,90)*.001;
+              const rise=Math.sin(t)*.012;
               circle(W*.72,H*(.42-rise),H*.12,a+"55",a+"77",3);
               polygon([[0,H*.65],[W*.16,H*.59],[W*.33,H*.66],[W*.51,H*.58],[W*.72,H*.65],[W,H*.57],[W,H],[0,H]],"#111512",a+"33",2);
               polygon([[0,H*.77],[W*.23,H*.69],[W*.45,H*.76],[W*.71,H*.68],[W,H*.75],[W,H],[0,H]],"#0a0e0c",a+"44",2);
               for(let k=0;k<8;k++){const x=W*(.08+k*.115),y=H*(.57+Math.sin(k*2)*.035);line([[x,y+95],[x,y],[x-24,y+24],[x,y],[x+24,y+18]],"#090c0a",8)}
               break;
             }
+            case "glasshouse":{
+              for(let k=0;k<7;k++){const x=W*(.12+k*.12);line([[x,H*.10],[x,H*.78]],a+"66",4);line([[x-W*.055,H*.78],[x,H*.10],[x+W*.055,H*.78]],a+"33",2)}
+              line([[W*.10,H*.78],[W*.90,H*.78]],a+"88",5);
+              for(let k=0;k<9;k++){const x=W*(.17+k*.085),sway=Math.sin(t*2+k)*18;line([[x,H*.78],[x+sway,H*(.47+(k%3)*.045)]],a+"77",4);circle(x+sway,H*(.48+(k%3)*.045),24,a+"20",a+"66",2)}
+              break;
+            }
+            case "canal":{
+              for(let k=0;k<5;k++){const x=W*(.02+k*.20);rect(x,H*(.22+(k%2)*.04),W*.16,H*.42,"#111719",a+"55",3);for(let q=0;q<3;q++)rect(x+W*(.025+q*.045),H*.29,W*.022,H*.07,a+"33",a+"44",1)}
+              ctx.beginPath();ctx.moveTo(W*.28,H*.56);ctx.quadraticCurveTo(W*.5,H*.28,W*.72,H*.56);ctx.strokeStyle=a+"88";ctx.lineWidth=12;ctx.stroke();
+              polygon([[W*.30,H*.58],[W*.70,H*.58],[W*.96,H],[W*.04,H]],"#0b1214",a+"55",3);
+              for(let k=0;k<11;k++){const y=H*(.64+k*.032),shift=Math.sin(t*2+k)*12;line([[W*.12,y],[W*.5+shift,y+5],[W*.88,y]],a+"55",2)}
+              break;
+            }
+            case "observatory":{
+              rect(W*.16,H*.57,W*.68,H*.27,"#111319",a+"55",3);
+              ctx.beginPath();ctx.arc(W*.5,H*.58,W*.30,Math.PI,TAU);ctx.strokeStyle=a+"88";ctx.lineWidth=8;ctx.stroke();
+              ctx.save();ctx.translate(W*.5,H*.58);ctx.rotate(Math.sin(t)*.16);line([[0,0],[W*.20,-H*.23]],a+"bb",13);circle(W*.20,-H*.23,20,a+"33",a+"99",3);ctx.restore();
+              for(let k=0;k<4;k++)circle(W*.5,H*.39,H*(.10+k*.055),null,a+"22",2);
+              for(let k=0;k<24;k++){const q=k*TAU/24;circle(W*(.5+Math.cos(q)*.39),H*(.39+Math.sin(q)*.39),3,a+"88")}
+              break;
+            }
+            case "corridor":{
+              polygon([[W*.18,H*.18],[W*.82,H*.18],[W,H],[0,H]],"#121512",a+"33",3);
+              line([[W*.18,H*.18],[0,H]],a+"88",5);line([[W*.82,H*.18],[W,H]],a+"88",5);
+              for(let k=0;k<5;k++){const x=W*(.27+k*.115),y=H*(.28+k*.018),w=W*(.085-k*.009),h=H*(.23-k*.018);rect(x,y,w,h,"#171a16",a+"88",3);rect(x+10,y+10,w-20,h-20,a+"12",a+"44",1);circle(x+w*.5,y+h*.5,Math.max(4,12-k),a+"55")}
+              for(let k=0;k<4;k++)circle(W*(.3+k*.13),H*.12,12,a+"66",a+"88",2);
+              break;
+            }
+            case "lantern":{
+              for(let k=0;k<6;k++){const x=W*(.08+k*.17),h=H*(.26+(k%3)*.08);rect(x,H*.68-h,W*.12,h,"#111411",a+"55",3);line([[x+W*.06,H*.68-h],[x+W*.06,H*.16]],a+"33",2)}
+              for(let k=0;k<5;k++){const x=W*(.18+k*.16),y=H*(.25+(k%2)*.06),glow=.7+.3*Math.sin(t*2+k);ctx.globalAlpha=glow;rect(x,y,W*.045,H*.09,"#c18c5a33",a+"99",3);circle(x+W*.022,y+H*.045,30,null,a+"55",2);ctx.globalAlpha=1}
+              break;
+            }
+            case "harbour":{
+              polygon([[0,H*.56],[W*.2,H*.49],[W*.35,H*.55],[W*.52,H*.48],[W*.7,H*.54],[W,H*.50],[W,H],[0,H]],"#121b1e",a+"44",2);
+              line([[W*.08,H*.50],[W*.92,H*.50]],a+"66",3);
+              const ferryX=W*(.23+((progress*.34)%1)*.30);
+              polygon([[ferryX,H*.48],[ferryX+W*.20,H*.48],[ferryX+W*.17,H*.57],[ferryX+W*.04,H*.57]],"#161d1e",a+"99",3);
+              rect(ferryX+W*.055,H*.42,W*.09,H*.06,a+"22",a+"77",2);
+              for(let k=0;k<9;k++){const y=H*(.63+k*.034);line([[W*.20,y],[W*.48+Math.sin(t*2+k)*24,y+4],[W*.78,y]],a+"44",2)}
+              break;
+            }
+            case "underpass":{
+              polygon([[W*.18,H*.12],[W*.82,H*.12],[W,H],[0,H]],"#111512",a+"55",3);
+              for(let k=0;k<8;k++){const x=W*(.2+k*.085),top=H*(.14+k*.035);line([[x,top],[W*(.08+k*.015),H],[W*(.92-k*.015),H],[W-x,top]],a+"33",3)}
+              const beamX=W*(.08+progress*.84),beam=ctx.createLinearGradient(beamX-100,0,beamX+100,0);beam.addColorStop(0,a+"00");beam.addColorStop(.5,a+"20");beam.addColorStop(1,a+"00");rect(0,H*.2,W,H*.68,beam);
+              line([[W*.5,H*.28],[W*.5,H]],a+"66",3);
+              break;
+            }
+            case "field":{
+              polygon([[0,H*.58],[W*.18,H*.52],[W*.38,H*.57],[W*.62,H*.50],[W*.82,H*.56],[W,H*.52],[W,H],[0,H]],"#111612",a+"44",2);
+              line([[W*.27,H*.58],[W*.31,H*.17],[W*.35,H*.58]],a+"88",4);line([[W*.22,H*.34],[W*.40,H*.34]],a+"66",3);
+              const pulse=.55+.35*Math.sin(t*2);ctx.globalAlpha=pulse;circle(W*(.68+progress*.18),H*.48,13,a);ctx.globalAlpha=1;
+              for(let k=0;k<5;k++){ctx.globalAlpha=.10;circle(W*(.68+progress*.18),H*.48,42+k*26,null,a,2)}ctx.globalAlpha=1;
+              break;
+            }
           }
           ctx.restore();
         }
         function draw(now){
-          const s=scenes[index],t=(now-start)/1000;
-          const gate=Math.sin(t*.7)*2.2,breath=.5+.5*Math.sin(t*.17);
-          ctx.save();ctx.translate(gate,Math.sin(t*.53)*1.3);
+          const elapsed=(now-start)/1000;
+          const progress=((elapsed%loopSeconds)+loopSeconds)%loopSeconds/loopSeconds;
+          const t=progress*TAU;
+          const s=scenes[index];
+          const gate=Math.sin(t)*2.2,breath=.5+.5*Math.sin(t*2);
+          ctx.save();ctx.translate(gate,Math.sin(t)*1.3);
           const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,s.sky);bg.addColorStop(.58,"#171a17");bg.addColorStop(1,"#090c0b");
           ctx.fillStyle=bg;ctx.fillRect(-8,-8,W+16,H+16);
           // A softly wandering optical haze rather than a synthetic neon glow.
-          const hx=W*(.70+.05*Math.sin(t*.09)),hy=H*(.28+.035*Math.sin(t*.13));
+          const hx=W*(.70+.05*Math.sin(t)),hy=H*(.28+.035*Math.sin(t*2));
           const haze=ctx.createRadialGradient(hx,hy,5,hx,hy,H*.72);haze.addColorStop(0,s.accent+"28");haze.addColorStop(.55,s.accent+"0b");haze.addColorStop(1,"#00000000");
           ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
           // Faint paper registration lines and offset colour plate.
           ctx.globalAlpha=.18;ctx.strokeStyle=s.accent;ctx.lineWidth=2;
-          for(let k=0;k<13;k++){const y=H*(.08+k*.067)+Math.sin(t*.12+k)*3;line([[0,y],[W,y+Math.sin(t*.08+k)*4]],s.accent+"18",1)}
+          for(let k=0;k<13;k++){const y=H*(.08+k*.067)+Math.sin(t*.12+k)*3;line([[0,y],[W,y+Math.sin(t+k)*4]],s.accent+"18",1)}
           ctx.globalAlpha=1;
           drawArchitecture(s,t,gate*.45);
+          // Snow and low fog add environmental movement without altering the geometric plates.
+          if(["archive","station","city","tram","mountain","japan","road","morning","glasshouse","canal","lantern","field"].includes(s.kind)){
+            ctx.save();ctx.globalCompositeOperation="screen";
+            for(let i=0;i<110;i++){const x=(i*83.17+progress*(1+(i%4))*W)%W,y=(i*47.31+progress*(1+(i%3))*H)%H;ctx.globalAlpha=.18+(i%5)*.045;circle(x+Math.sin(t*2+i*1.3)*13,y,1+(i%3)*.7,null,"#e5e7df",1)}
+            ctx.restore();
+          }
+          if(["coast","mountain","boiler","harbour","underpass"].includes(s.kind)){
+            ctx.save();ctx.globalCompositeOperation="screen";
+            for(let band=0;band<3;band++){const fy=H*(.48+band*.12)+Math.sin(t+band)*18,fog=ctx.createLinearGradient(0,fy-70,0,fy+70);fog.addColorStop(0,"#d8ded800");fog.addColorStop(.5,s.accent+"0d");fog.addColorStop(1,"#d8ded800");ctx.globalAlpha=.55;rect(0,fy-70,W,140,fog)}
+            ctx.restore();
+          }
           // Slowly drifting airborne dust and occasional fine scratches.
           ctx.save();ctx.globalCompositeOperation="screen";
           dust.forEach((p,i)=>{
-            const x=((p.x*W+t*p.speed*W*.12)%W),y=((p.y*H+Math.sin(t*.22+p.phase)*28)%H);
-            ctx.globalAlpha=.10+.13*(.5+.5*Math.sin(t*.31+p.phase));
+            const x=((p.x*W+progress*p.cycles*W)%W),y=((p.y*H+Math.sin(t*2+p.phase)*28)%H);
+            ctx.globalAlpha=.10+.13*(.5+.5*Math.sin(t*3+p.phase));
             circle(x,y,p.size,null,s.accent,1);
           });
-          ctx.globalAlpha=.12;line([[W*(.18+.02*Math.sin(t*.08)),H*.08],[W*(.19+.02*Math.sin(t*.08)),H*.32]],"#e6dcc0",1);
+          ctx.globalAlpha=.12;line([[W*(.18+.02*Math.sin(t)),H*.08],[W*(.19+.02*Math.sin(t)),H*.32]],"#e6dcc0",1);
           ctx.restore();
           // A moving edge leak, like light caught between film and gate.
-          const leakX=(t*.018%1.35)-.18;
+          const leakX=(progress%1)-.18;
           const leak=ctx.createLinearGradient(W*leakX,0,W*(leakX+.22),H*.8);
           leak.addColorStop(0,"#d7b27a00");leak.addColorStop(.5,"#d7b27a0b");leak.addColorStop(1,"#d7b27a00");
           ctx.fillStyle=leak;ctx.fillRect(0,0,W,H);
           // Fine analogue grain and a restrained print-paper veil.
-          ctx.globalAlpha=.075+.025*Math.sin(t*3.1);
+          ctx.globalAlpha=.075+.025*Math.sin(t*3);
           ctx.globalCompositeOperation="soft-light";ctx.drawImage(grain,0,0,W,H);
           ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.035;
           for(let y=0;y<H;y+=6)rect(0,y,W,1,"#e7dfcf");
@@ -3354,6 +3454,28 @@
           draw(start);
         }
         select.addEventListener("change",()=>selectScene(Number(select.value)));
+        async function exportScene(){
+          if(recording)return;
+          const seconds=Math.max(2,Math.min(3600,Math.round(Number(durationInput.value)||24)));
+          durationInput.value=String(seconds);loopSeconds=seconds;
+          if(!canvas.captureStream||typeof MediaRecorder==="undefined"){exportStatus.textContent="WEBM NOT SUPPORTED IN THIS BROWSER";return}
+          const stream=canvas.captureStream(30),mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
+          if(!mime){stream.getTracks().forEach(track=>track.stop());exportStatus.textContent="NO SUPPORTED WEBM CODEC";return}
+          const chunks=[];
+          try{
+            const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
+            recording=true;exportButton.disabled=true;exportButton.textContent="RENDERING…";paused=false;play.textContent="Ⅱ PAUSE";cancelAnimationFrame(raf);transitionAt=0;start=performance.now();draw(start);
+            exportStatus.textContent="RENDERING / "+seconds+" SEC / SEAMLESS LOOP";
+            recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+            const finished=new Promise((resolve,reject)=>{recorder.onerror=e=>reject(e.error||new Error("MediaRecorder failed"));recorder.onstop=resolve});
+            recorder.start(500);await new Promise(resolve=>setTimeout(resolve,seconds*1000));draw(start+seconds*1000);await new Promise(resolve=>setTimeout(resolve,100));if(recorder.state!=="inactive")recorder.stop();await finished;
+            const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="eli-lab-scene-"+String(index+1).padStart(2,"0")+"-"+seconds+"s-loop.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+            exportStatus.textContent="READY / "+seconds+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
+          }catch(error){exportStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
+          finally{stream.getTracks().forEach(track=>track.stop());recording=false;exportButton.disabled=false;exportButton.textContent="↓ RENDER WEBM";if(!paused){start=performance.now();raf=requestAnimationFrame(draw)}}
+        }
+        exportButton.addEventListener("click",exportScene);
+        durationInput.addEventListener("change",()=>{const seconds=Math.max(2,Math.min(3600,Math.round(Number(durationInput.value)||24)));durationInput.value=String(seconds);loopSeconds=seconds;exportStatus.textContent="SEAMLESS LOOP / "+seconds+" SEC"});
         document.getElementById("personalPrev").addEventListener("click",()=>selectScene(index-1));
         document.getElementById("personalNext").addEventListener("click",()=>selectScene(index+1));
         play.addEventListener("click",()=>{
@@ -3363,6 +3485,7 @@
         });
         selectScene(0);
         if(reduced)play.textContent="▶ RESUME";
+        exportStatus.textContent="SEAMLESS LOOP / 24 SEC";
       })();    </script>
     <script>
       (() => {
