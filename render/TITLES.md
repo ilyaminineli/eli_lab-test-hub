@@ -1,6 +1,6 @@
 # ELI_LAB Title Studio renderer
 
-The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually.
+The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually. All presets now receive the same restrained analogue finish: fine grain, gate weave, dust, vertical scratches, corner registration marks and a low-level light leak. CRT presets retain their additional scanlines, glass reflection and vignette.
 
 ## Default title
 
@@ -12,10 +12,11 @@ The default artwork is `assets/logo/source/eli_lab-logo.svg`. Pass `--svg none` 
 
 ## Presets
 
-- `broadcast-slate` — centered event slate with a clean display.
+- `broadcast-slate` — centered event slate with a clean analogue finish.
 - `jihanki-terminal` — left-aligned terminal slate with low-contrast framing, fine horizontal scanlines, a soft glass reflection and restrained vignette.
 - `archive-plate` — asymmetric archive register with CRT finish.
 - `identity-signal` — centered identity lockup using the Nonbinary palette.
+- `new-year-jihanki` — amber terminal composition with raster title and SVG exposure.
 
 ## CLI
 
@@ -33,11 +34,12 @@ python render/title_render.py --scene new-year-address-2027 --svg none
 - 16:9: 1920 × 1080; 4:3: 1440 × 1080.
 - 30 fps, 8 seconds and 240 frames by default.
 - H.264 / yuv420p, no audio.
+- Browser frame capture is stepped at exact frame intervals with explicit video-frame requests where supported; the encoder receives a fixed frame count.
 - JSON sidecar records ISO/Reiwa date, preset, composition, display treatment, palette and SVG settings.
 
-## Countdown boundary
+## Countdown relationship
 
-Countdown is not a title preset. It will have its own scene schema and renderer for target timestamps, local/fixed time source, pre-roll, timecode, duration, digit typography and loop policy. It can then reuse palettes, CRT display finishing and the export/encoding layer. The Countdown subsection in the UI is a scaffold only; the countdown renderer is not implemented yet.
+Countdown has its own scene and preset registry and renderer. It shares the palette language and analogue finishing approach without being forced into the title schema.
 
 ## Countdown module
 
