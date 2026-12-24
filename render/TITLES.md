@@ -1,6 +1,6 @@
 # ELI_LAB Title Studio renderer
 
-The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually. All presets now receive the same restrained analogue finish: fine grain, gate weave, dust, vertical scratches, corner registration marks and a low-level light leak. CRT presets retain their additional scanlines, glass reflection and vignette.
+The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually. All presets now receive the same restrained analogue finish: fine grain, gate weave, dust, vertical scratches, corner registration marks, film perforation windows, frame-edge ticks, a moving exposure line and a low-level light leak. CRT presets retain their additional scanlines, glass reflection and vignette.
 
 ## Default title
 
@@ -33,7 +33,8 @@ python render/title_render.py --scene new-year-address-2027 --svg none
 
 - 16:9: 1920 × 1080; 4:3: 1440 × 1080.
 - 30 fps, 8 seconds and 240 frames by default.
-- Browser preview: direct WebM export at 30 fps with fixed frame-step capture and explicit frame requests where supported.
+- Browser preview: direct 30 fps WebM export.
+- Analogue film transport details are applied in both browser and CLI renders: perforation windows, fine edge ticks, a travelling exposure line and a restrained exposure pulse.
 - CLI master: H.264 / yuv420p MP4, no audio.
 - Browser frame capture is stepped at exact frame intervals with explicit video-frame requests where supported; the encoder receives a fixed frame count.
 - JSON sidecar records ISO/Reiwa date, preset, composition, display treatment, palette and SVG settings.
@@ -44,7 +45,7 @@ Countdown has its own scene and preset registry and renderer. It shares the pale
 
 ## Countdown module
 
-Countdown has its own scene and preset registry (`render/countdown_presets.json`) and shares the palette module (`render/studio_themes.py`). The first frame displays the configured lead-in; zero lands on a fixed second boundary and is held for the selected duration. An optional timezone-aware target timestamp is the intended zero instant; the lead-in determines the render start. The encoded clip is deterministic and independent of rendering speed or playback-clock drift.
+Countdown has its own scene and preset registry (`render/countdown_presets.json`) and shares the palette module (`render/studio_themes.py`). The first frame displays the configured lead-in; zero lands on a fixed second boundary and is held for the selected duration. An optional timezone-aware target timestamp is the intended zero instant; the lead-in determines the render start. The encoded clip is deterministic and independent of rendering speed or playback-clock drift. The browser also provides a direct silent WebM export of the complete intro, countdown, zero hold and outro at the selected frame rate. Browser WebM is capped at ten minutes; use the CLI MP4 renderer for longer sequences.
 
 ```bash
 python render/countdown_render.py --scene new-year-2027
