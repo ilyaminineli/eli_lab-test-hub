@@ -6354,7 +6354,9 @@ remain with us.</textarea>
               draw(0);requestAnimationFrame(frame);
             });
             await stopped;
-            const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
+            const blob=new Blob(chunks,{type:mime});
+            if(!blob.size)throw new Error("No video frames were captured");
+            const url=URL.createObjectURL(blob),link=document.createElement("a");
             link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";
             document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="RENDER READY / "+duration+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
