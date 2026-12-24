@@ -11,7 +11,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade"]
+
 
 
 def main() -> None:
@@ -273,25 +273,24 @@ def main() -> None:
             assert len(title_downloads) == 1 and title_downloads[0].suggested_filename.endswith(".webm"), "Title WebM download did not complete."
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
-            assert page.locator(".logo-film-finish").count() == 1, "Logo preview must include the shared analogue film finish."
-            assert page.locator(".logo-film-finish").evaluate("(el) => getComputedStyle(el).pointerEvents") == "none", "Logo film finish must remain non-interactive."
-
-            buttons = page.locator(".mode-btn")
-            assert buttons.count() == len(EXPECTED), f"Expected {len(EXPECTED)} mode buttons, got {buttons.count()}"
-            for mode in EXPECTED:
-                button = page.locator(f'.mode-btn[data-mode="{mode}"]')
-                assert button.count() == 1, f"Missing preview button for {mode}"
-                button.click()
-                assert page.locator("#stage").get_attribute("data-mode") == mode
-                assert button.get_attribute("aria-pressed") == "true"
-
+            assert page.locator("#logoCanvas").count() == 1
+            assert page.locator("#logoWebmExport").is_enabled()
+            page.locator('[data-palette="signal"]').click()
+            assert page.locator('[data-palette="signal"]').get_attribute("aria-pressed") == "true"
+            canvas_hash = page.locator("#logoCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.25,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert canvas_hash != 0, "Unified Logo canvas must render visible pixels."
+            with page.expect_download(timeout=30000) as logo_download_info:
+                page.locator("#logoWebmExport").click()
+            logo_download = logo_download_info.value
+            assert logo_download.suggested_filename == "eli-lab-logo-identity.webm"
+            assert page.locator("#logoWebmStatus").inner_text().startswith("READY"), "Logo WebM render should finish cleanly."
             assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-    print("local Title Studio, Countdown, 36 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
+    print("local Title Studio, Countdown, 36 analogue scene plates, and unified Logo WebM export verified.")
 
 
 if __name__ == "__main__":
