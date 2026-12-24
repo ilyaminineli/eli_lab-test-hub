@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
 REQUIRED_IDS = (
-    "titleCanvas", "titleSvgFile", "titleSvgSource", "titleSvgMotion",
+    "titleCanvas", "titleWebmExport", "titleWebmStatus", "titleSvgFile", "titleSvgSource", "titleSvgMotion",
     "titleAspect", "titlePalette", "titleEyebrow", "titleExportCommand", "titlePreset", "countdownCanvas", "countdownTarget", "countdownLeadIn", "countdownPreset",
     "textCanvas", "textKicker", "textPrimary", "textSecondary", "textMotion", "textStyle", "textExport", "personalCanvas", "personalExport"
 )
