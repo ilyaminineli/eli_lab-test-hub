@@ -23,7 +23,7 @@ Five layouts are available: Archive Plate, Center Register, Terminal Slate, Lowe
 
 The scene background follows the selection in the Texts desk's **Scene Plate** selector, which is synchronized with **04 / SCENES**. Alternatively choose a clean dark archive, matte-paper or oxide ground.
 
-The analogue finish uses a subtle film-grain tile, gate weave, moving dust, vertical scratches, light leak and registration marks. The texture is deliberately restrained around the type so the message remains readable.
+The primary track wraps automatically, including Japanese/CJK text, and keeps native glyph shaping where the browser supports canvas letter spacing. The analogue finish uses a subtle film-grain tile, gate weave, moving dust, vertical scratches, light leak and registration marks. The texture is deliberately restrained around the type so the message remains readable.
 
 ## Export
 
