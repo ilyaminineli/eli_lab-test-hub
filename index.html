@@ -438,6 +438,60 @@
         background: var(--acid);
         border-radius: 50%;
       }
+      .logo-film-finish {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0.62;
+        background:
+          linear-gradient(90deg, #090b0a 0 15px, transparent 15px calc(100% - 15px), #090b0a calc(100% - 15px)),
+          repeating-linear-gradient(0deg, transparent 0 3px, #dce8dc08 3px 4px);
+        mix-blend-mode: screen;
+      }
+      .logo-film-finish:before {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        opacity: 0.16;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+        animation: logo-grain 0.24s steps(2, end) infinite;
+      }
+      .logo-film-finish:after {
+        content: "";
+        position: absolute;
+        inset: 18px;
+        border: 1px solid #b9c9b51a;
+        background:
+          linear-gradient(90deg, transparent 8%, #d6f36a16 8.06%, transparent 8.12%),
+          linear-gradient(90deg, transparent 91.8%, #d6f36a16 91.86%, transparent 91.92%),
+          repeating-linear-gradient(180deg, transparent 0 74px, #d6f36a16 74px 75px, transparent 75px 148px);
+        opacity: 0.52;
+        animation: logo-gate-weave 6s steps(12, end) infinite;
+      }
+      @keyframes logo-grain {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(-1%, 1%); }
+        50% { transform: translate(1%, -1%); }
+        75% { transform: translate(1%, 1%); }
+        100% { transform: translate(0, 0); }
+      }
+      @keyframes logo-gate-weave {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(.35px, -.25px); }
+        50% { transform: translate(-.3px, .2px); }
+        75% { transform: translate(.2px, .3px); }
+      }
+      .stage[data-mode="drift"] .logo-film-finish {
+        opacity: 0.42;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .logo-film-finish:before,
+        .logo-film-finish:after {
+          animation: none !important;
+        }
+      }
       /* 01 — parts converge into their exact positions */
       .stage[data-mode="lock"] .p0 {
         animation: lock0 calc(1.25s / var(--tempo))
@@ -2652,6 +2706,7 @@
             <div class="grid-label g-br">MOTION STUDY / 003</div>
             <div class="scan-columns"></div>
             <div class="scan-beam"></div>
+            <div class="logo-film-finish" aria-hidden="true"></div>
             <div class="logo-wrap">
               <svg
                 class="logo"
