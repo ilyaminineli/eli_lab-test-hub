@@ -6103,7 +6103,14 @@ Happy New Year, my friends.</textarea>
         const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v)),ease=v=>1-Math.pow(1-clamp(v),3);
         function draw(t){
           const p=palettes[palette],phase=(t*speed)%DURATION,u=clamp(phase/3.2),scale=W*.71/VIEW_W,x0=(W-VIEW_W*scale)/2,y0=(H-VIEW_H*scale)/2;
-          ctx.clearRect(0,0,W,H);
+          const bg=ctx.createRadialGradient(W*.5,H*.46,H*.04,W*.5,H*.5,W*.72);
+          bg.addColorStop(0,"#19211b");bg.addColorStop(.7,"#0c100d");bg.addColorStop(1,"#090b0a");
+          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+          ctx.save();ctx.strokeStyle="rgba(139,154,141,.035)";ctx.lineWidth=1;
+          for(let gx=0;gx<=W;gx+=48){ctx.beginPath();ctx.moveTo(gx+.5,0);ctx.lineTo(gx+.5,H);ctx.stroke();}
+          for(let gy=0;gy<=H;gy+=48){ctx.beginPath();ctx.moveTo(0,gy+.5);ctx.lineTo(W,gy+.5);ctx.stroke();}
+          ctx.strokeStyle="rgba(184,201,189,.08)";ctx.beginPath();ctx.moveTo(W*.5,0);ctx.lineTo(W*.5,H);ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();
+          ctx.restore();
           ctx.save();ctx.translate(x0+Math.sin(t* Math.PI/3)*.55,y0+Math.cos(t*Math.PI/3)*.35);ctx.scale(scale,scale);
           const drawSolid=(i,alpha=1,dx=0,dy=0,sc=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.translate(dx,dy);if(sc!==1){ctx.translate(VIEW_W/2,VIEW_H/2);ctx.scale(sc,sc);ctx.translate(-VIEW_W/2,-VIEW_H/2)}ctx.fillStyle=p.mark;ctx.fill(paths[i]);ctx.restore()};
           const drawStroke=(i,alpha=1,dash=0,offset=0,color=p.accent,width=2.4)=>{ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";ctx.lineCap="round";if(dash)ctx.setLineDash([dash,dash*.72]);ctx.lineDashOffset=offset;ctx.stroke(paths[i]);ctx.restore()};
