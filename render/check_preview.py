@@ -221,10 +221,13 @@ def main() -> None:
             assert text_hash_after != text_hash_before, "Text insert preview and analogue finish should animate."
             page.locator("#textDuration").fill("2")
             assert not errors, "Browser JavaScript errors before text render: " + " | ".join(errors)
+            text_downloads = []
+            page.on("download", lambda download: text_downloads.append(download))
             page.locator("#textExport").click()
             page.wait_for_function("(() => { const s=document.querySelector('#textExportStatus').textContent; return s.startsWith('RENDER READY') || s.startsWith('RENDER FAILED') || s.startsWith('WEBM NOT') || s.startsWith('NO WEBM'); })()", timeout=20000)
             text_render_status = page.locator("#textExportStatus").inner_text()
             assert text_render_status.startswith("RENDER READY"), "Text WebM render failed: " + text_render_status
+            assert len(text_downloads) == 1 and text_downloads[0].suggested_filename.endswith(".webm"), "Text insert WebM download did not complete."
             page.locator('[data-tool-tab="titles"]').click()
             page.locator("#titlePreset").select_option("new-year-jihanki")
             assert page.locator("#titlePalette").input_value() == "amber"
