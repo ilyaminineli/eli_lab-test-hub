@@ -6145,7 +6145,7 @@ Happy New Year, my friends.</textarea>
           ctx.strokeStyle=p.accent;ctx.globalAlpha=.12;const scan=H*(.12+.76*((t/DURATION)%1));ctx.beginPath();ctx.moveTo(W*.08,scan);ctx.lineTo(W*.92,scan);ctx.stroke();
           ctx.restore();
         }
-        function setMode(next,restart=true){if(!descriptions[next])return;mode=next;if(restart){elapsed=0;started=performance.now();}modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));$("readout").textContent=descriptions[mode][0];$("monitorMode").textContent=descriptions[mode][1];paused=false;play.textContent="Ⅱ  PAUSE";transport.textContent=mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";draw(elapsed);}
+        function setMode(next,restart=true){if(!descriptions[next])return;mode=next;stage.dataset.mode=next;if(restart){elapsed=0;started=performance.now();}modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));$("readout").textContent=descriptions[mode][0];$("monitorMode").textContent=descriptions[mode][1];paused=false;play.textContent="Ⅱ  PAUSE";transport.textContent=mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";draw(elapsed);}
         modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
         swatches.forEach(b=>b.addEventListener("click",()=>{palette=b.dataset.palette;swatches.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw(elapsed);}));
         tempo.addEventListener("input",()=>{speed=Number(tempo.value);$("logoTempoValue").textContent=speed.toFixed(2)+"×";});
