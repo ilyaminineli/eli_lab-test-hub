@@ -273,6 +273,8 @@ def main() -> None:
             assert len(title_downloads) == 1 and title_downloads[0].suggested_filename.endswith(".webm"), "Title WebM download did not complete."
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
+            assert page.locator(".logo-film-finish").count() == 1, "Logo preview must include the shared analogue film finish."
+            assert page.locator(".logo-film-finish").evaluate("(el) => getComputedStyle(el).pointerEvents") == "none", "Logo film finish must remain non-interactive."
 
             buttons = page.locator(".mode-btn")
             assert buttons.count() == len(EXPECTED), f"Expected {len(EXPECTED)} mode buttons, got {buttons.count()}"
