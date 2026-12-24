@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "index.html"
 REQUIRED_IDS = (
     "titleCanvas", "titleSvgFile", "titleSvgSource", "titleSvgMotion",
-    "titleAspect", "titlePalette", "titleEyebrow", "titleExportCommand", "titlePreset", "countdownCanvas", "countdownTarget", "countdownLeadIn", "countdownPreset"
+    "titleAspect", "titlePalette", "titleEyebrow", "titleExportCommand", "titlePreset", "countdownCanvas", "countdownTarget", "countdownLeadIn", "countdownPreset",
+    "textCanvas", "textKicker", "textPrimary", "textSecondary", "textMotion", "textStyle", "textExport", "personalCanvas", "personalExport"
 )
 
 class ScriptParser(HTMLParser):
@@ -49,6 +50,10 @@ def main():
         raise SystemExit("The ELI_LAB SVG must be selected by default.")
     if "data-tool-panel=\"countdown\"" not in source or "countdown_render.py" not in source:
         raise SystemExit("Countdown renderer section is missing.")
+    if "data-tool-panel=\"texts\"" not in source or "data-tool-tab=\"texts\"" not in source:
+        raise SystemExit("Independent Texts desk is missing.")
+    if "new-year-jihanki" not in source or "filmPattern" not in source:
+        raise SystemExit("Analogue title finish or New Year JIHANKI preset is missing.")
     if "EVENT TITLE SYSTEM" in source:
         raise SystemExit("Decorative micro-label returned to Title Studio.")
 
