@@ -2786,10 +2786,28 @@
               ><span id="readout">IDENTITY SEQUENCE — COMPONENT REGISTRATION</span>
             </div>
           </div>
-          <div class="control-deck logo-control-deck">
-            <div class="param-panel logo-motion-panel">
-              <div class="panel-label">02 / Motion sequence</div>
-              <p class="logo-motion-copy">One continuous identity sequence: component registration, a restrained exposure pass, then a steady held mark with subtle film transport.</p>
+          <div class="control-deck">
+            <div class="mode-panel">
+              <div class="panel-label">02 / Motion language — nine behaviours</div>
+              <div class="mode-grid">
+                <button class="mode-btn" data-mode="lock" aria-pressed="true"><span class="mode-num">01</span><span class="mode-name">Vector lock</span></button>
+                <button class="mode-btn" data-mode="trace" aria-pressed="false"><span class="mode-num">02</span><span class="mode-name">Trace / reveal</span></button>
+                <button class="mode-btn" data-mode="phase" aria-pressed="false"><span class="mode-num">03</span><span class="mode-name">Phase shift</span></button>
+                <button class="mode-btn" data-mode="drift" aria-pressed="false"><span class="mode-num">04</span><span class="mode-name">Signal drift</span></button>
+                <button class="mode-btn" data-mode="orbit" aria-pressed="false"><span class="mode-num">05</span><span class="mode-name">Orbit trace</span></button>
+                <button class="mode-btn" data-mode="comet" aria-pressed="false"><span class="mode-num">06</span><span class="mode-name">Comet trace</span></button>
+                <button class="mode-btn" data-mode="raster" aria-pressed="false"><span class="mode-num">07</span><span class="mode-name">Raster etch</span></button>
+                <button class="mode-btn" data-mode="fragment" aria-pressed="false"><span class="mode-num">08</span><span class="mode-name">Fragment pulse</span></button>
+                <button class="mode-btn" data-mode="cascade" aria-pressed="false"><span class="mode-num">09</span><span class="mode-name">Cascade trace</span></button>
+                <button class="mode-btn" data-mode="identity" aria-pressed="false"><span class="mode-num">10</span><span class="mode-name">Identity sequence</span></button>
+              </div>
+            </div>
+            <div class="param-panel">
+              <div>
+                <div class="panel-label">03 / Performance parameters</div>
+                <div class="param-row"><label class="param-name" for="logoTempo">Tempo</label><input class="range" id="logoTempo" type="range" min="0.55" max="1.7" step="0.05" value="1"><output class="param-value" id="logoTempoValue">1.00×</output></div>
+                <div class="param-row" style="margin-top:13px"><label class="param-name" for="logoEnergy">Displacement</label><input class="range" id="logoEnergy" type="range" min="0.35" max="1.8" step="0.05" value="1"><output class="param-value" id="logoEnergyValue">1.00×</output></div>
+              </div>
               <div class="palette-row">
                 <span class="palette-label">Mark colour</span>
                 <button class="swatch paper" data-palette="paper" aria-label="Paper white" aria-pressed="true"></button>
@@ -2812,19 +2830,14 @@
           </div>
         </section>
         <section class="notes">
-          <article class="note">
-            <h2>Identity sequence</h2>
-            <p>The six original vector components register into one mark, receive a measured exposure pass, and settle into a clean held composition. The motion is designed as one coherent loop rather than a collection of unrelated effects.</p>
-          </article>
-          <article class="note">
-            <h2>Analogue transport</h2>
-            <p>Fine grain, gate weave, calibration marks, dust and a travelling exposure line are shared with the Title and Countdown systems. The source geometry remains untouched.</p>
-          </article>
+          <article class="note"><h2>01 / Vector &amp; contour</h2><p>Vector lock, Trace / Reveal and Cascade preserve the original six-part construction: assemble, draw, then register.</p></article>
+          <article class="note"><h2>02 / Signal behaviour</h2><p>Phase shift, Signal drift and Fragment pulse explore chromatic misregistration, ambient movement and broken contours resolving into the mark.</p></article>
+          <article class="note"><h2>03 / Instrument studies</h2><p>Orbit trace, Comet trace and Raster etch treat the logo as a calibrated object, a moving signal and an exposed image. Identity sequence remains available as an additional direction.</p></article>
         </section>
         <section class="render-ready" aria-label="Logo WebM export specifications">
           <div class="render-copy">
             <h2>03 / WebM delivery</h2>
-            <p>Render the active identity sequence directly from the browser preview. The export is silent, frame-rate controlled and uses the selected mark colour.</p>
+            <p>Render the selected motion direction directly from the browser preview. Mode, palette, tempo and displacement are carried into the silent WebM export.</p>
             <code>WEBM / VP9 (VP8 fallback) · 1920 × 1080 · 30 FPS</code>
           </div>
           <div class="render-spec">
@@ -6063,131 +6076,127 @@ Happy New Year, my friends.</textarea>
     </script>
     <script>
       (() => {
-        const panel = document.getElementById("panel-logo");
-        const stage = document.getElementById("stage");
-        const canvas = document.getElementById("logoCanvas");
-        if (!panel || !stage || !canvas) return;
-        const ctx = canvas.getContext("2d", { alpha: true });
-        const sourcePaths = [...document.querySelectorAll(".solid-layer .mark-path")];
-        const paths = sourcePaths.map((node) => new Path2D(node.getAttribute("d")));
-        const W = canvas.width, H = canvas.height, DURATION = 8, FPS = 30;
-        const OFFSETS = [[-210,132],[185,-142],[-250,-20],[168,120],[-112,185],[0,-210]];
-        const palettes = {
-          paper: { mark:"#edf1eb", accent:"#c8d1c9", echo:"#dbe5dc" },
-          signal: { mark:"#d6f36a", accent:"#a3c7bb", echo:"#d6f36a" },
-          oxide: { mark:"#e4a18e", accent:"#cbbab3", echo:"#e4a18e" }
+        const panel=document.getElementById("panel-logo"),stage=document.getElementById("stage"),canvas=document.getElementById("logoCanvas");
+        if(!panel||!stage||!canvas)return;
+        const ctx=canvas.getContext("2d",{alpha:true}),paths=[...document.querySelectorAll(".solid-layer .mark-path")].map(n=>new Path2D(n.getAttribute("d")));
+        const W=canvas.width,H=canvas.height,FPS=30,DURATION=8,VIEW_W=1375.25,VIEW_H=745.83;
+        const OFF=[[-210,132],[185,-142],[-250,-20],[168,120],[-112,185],[0,-210]],ORDER=[5,2,4,0,1,3];
+        const palettes={paper:{mark:"#edf1eb",accent:"#c8d1c9",echo:"#dbe5dc"},signal:{mark:"#d6f36a",accent:"#a3c7bb",echo:"#d6f36a"},oxide:{mark:"#e4a18e",accent:"#cbbab3",echo:"#e4a18e"}};
+        const descriptions={
+          lock:["01 / VECTOR LOCK — COMPONENT ASSEMBLY","VECTOR LOCK"],
+          trace:["02 / TRACE — CONTOUR TO SOLID","TRACE / REVEAL"],
+          phase:["03 / PHASE SHIFT — REGISTRATION ERROR","PHASE SHIFT"],
+          drift:["04 / SIGNAL DRIFT — AMBIENT STATE","SIGNAL DRIFT"],
+          orbit:["05 / ORBIT TRACE — ORBITAL REGISTRATION","ORBIT TRACE"],
+          comet:["06 / COMET TRACE — LUMINOUS PATH HEADS","COMET TRACE"],
+          raster:["07 / RASTER ETCH — SCANLINE REVEAL","RASTER ETCH"],
+          fragment:["08 / FRAGMENT PULSE — DASH TO SOLID","FRAGMENT PULSE"],
+          cascade:["09 / CASCADE TRACE — COMPONENT SEQUENCE","CASCADE TRACE"],
+          identity:["10 / IDENTITY — COMPONENT REGISTRATION","IDENTITY SEQUENCE"]
         };
-        let palette = "paper", elapsed = 0, started = performance.now(), paused = false, raf = 0, exporting = false;
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const swatches = [...panel.querySelectorAll(".swatch")];
-        const playButton = document.getElementById("logoPlayPause");
-        const replayButton = document.getElementById("logoReplay");
-        const exportButton = document.getElementById("logoWebmExport");
-        const status = document.getElementById("logoWebmStatus");
-        const transport = document.getElementById("logoTransport");
-        const timeline = document.getElementById("logoTimelineFill");
-        const smooth = (v) => { v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v); };
-        const easeOut = (v) => { v=Math.max(0,Math.min(1,v)); return 1-Math.pow(1-v,3); };
-        const grain = document.createElement("canvas"); grain.width=320; grain.height=180;
-        const gctx=grain.getContext("2d"), gd=gctx.createImageData(320,180);
-        let seed=271828;
-        for(let i=0;i<gd.data.length;i+=4){seed=(seed*16807)%2147483647;const n=seed%256;gd.data[i]=n;gd.data[i+1]=n;gd.data[i+2]=n;gd.data[i+3]=38;}
-        gctx.putImageData(gd,0,0);
-        function draw(t) {
+        const $=id=>document.getElementById(id),modeButtons=[...panel.querySelectorAll(".mode-btn")],swatches=[...panel.querySelectorAll(".swatch")];
+        const play=$("logoPlayPause"),replay=$("logoReplay"),exportButton=$("logoWebmExport"),status=$("logoWebmStatus"),transport=$("logoTransport"),timeline=$("logoTimelineFill");
+        const tempo=$("logoTempo"),energy=$("logoEnergy");
+        let mode="lock",palette="paper",speed=1,power=1,elapsed=0,started=performance.now(),paused=false,exporting=false,raf=0;
+        const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v)),ease=v=>1-Math.pow(1-clamp(v),3);
+        function draw(t){
+          const p=palettes[palette],phase=(t*speed)%DURATION,u=clamp(phase/3.2),scale=W*.71/VIEW_W,x0=(W-VIEW_W*scale)/2,y0=(H-VIEW_H*scale)/2;
           ctx.clearRect(0,0,W,H);
-          const pal=palettes[palette], scale=W*.71/1375.25, x0=(W-1375.25*scale)/2, y0=(H-745.83*scale)/2;
-          const assembly=smooth(t/2.35), exposure=Math.max(0,1-Math.abs(t-2.45)/.52);
-          ctx.save();
-          ctx.translate(x0+Math.sin(t*Math.PI*2/6)*.7,y0+Math.cos(t*Math.PI*2/6)*.45);
-          ctx.scale(scale,scale);
-          paths.forEach((path,i)=>{
-            const local=smooth((t-(.12+i*.105))/1.65);
-            const settle=easeOut(local);
-            const x=OFFSETS[i][0]*(1-settle), y=OFFSETS[i][1]*(1-settle);
-            ctx.save();ctx.translate(x,y);
-            if(local<.98){ctx.globalAlpha=.22+.78*easeOut(local);ctx.strokeStyle=pal.accent;ctx.lineWidth=2.2;ctx.stroke(path);}
-            ctx.globalAlpha=.35+.65*easeOut(local);
-            ctx.fillStyle=pal.mark;ctx.shadowColor=pal.echo;ctx.shadowBlur=exposure*8;
-            ctx.fill(path);ctx.restore();
-          });
-          ctx.restore();
-          if(exposure>0){
-            const y=H*(.18+.64*smooth((t-1.95)/1.0));
-            const grad=ctx.createLinearGradient(W*.12,0,W*.88,0);
-            grad.addColorStop(0,"rgba(214,243,106,0)");grad.addColorStop(.5,"rgba(214,243,106,"+(exposure*.32)+")");grad.addColorStop(1,"rgba(214,243,106,0)");
-            ctx.fillStyle=grad;ctx.fillRect(W*.12,y,W*.76,2);
+          ctx.save();ctx.translate(x0+Math.sin(t* Math.PI/3)*.55,y0+Math.cos(t*Math.PI/3)*.35);ctx.scale(scale,scale);
+          const drawSolid=(i,alpha=1,dx=0,dy=0,sc=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.translate(dx,dy);if(sc!==1){ctx.translate(VIEW_W/2,VIEW_H/2);ctx.scale(sc,sc);ctx.translate(-VIEW_W/2,-VIEW_H/2)}ctx.fillStyle=p.mark;ctx.fill(paths[i]);ctx.restore()};
+          const drawStroke=(i,alpha=1,dash=0,offset=0,color=p.accent,width=2.4)=>{ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";ctx.lineCap="round";if(dash)ctx.setLineDash([dash,dash*.72]);ctx.lineDashOffset=offset;ctx.stroke(paths[i]);ctx.restore()};
+          if(mode==="lock"||mode==="identity"){
+            paths.forEach((path,i)=>{const v=smooth((phase*speed-(.08+i*.09))/(mode==="identity"?1.9:1.55)),d=mode==="identity"?1.0:power;
+              const dx=OFF[i][0]*(1-ease(v))*d,dy=OFF[i][1]*(1-ease(v))*d;
+              if(v<.99)drawStroke(i,.2+.7*ease(v),0,0,p.accent,2.4);
+              drawSolid(i,.2+.8*ease(v),dx,dy,.88+.12*ease(v));
+            });
+            const ex=Math.max(0,1-Math.abs(phase-2.45)/.52);
+            if(ex>0){ctx.save();ctx.globalAlpha=ex*.4;ctx.fillStyle=p.accent;ctx.fillRect(-80,VIEW_H*(.18+.64*smooth((phase-1.95)/1)),VIEW_W+160,2/scale);ctx.restore();}
+          } else if(mode==="trace"){
+            paths.forEach((path,i)=>{const v=clamp((phase*speed-i*.11)/1.65),dash=1600*(1-ease(v))+.1;drawStroke(i,v<1?.95:0,dash,-dash*ease(v),p.accent,3);drawSolid(i,ease((phase*speed-.85-i*.11)/.55));});
+          } else if(mode==="phase"){
+            const fade=1-smooth((phase-1.7)/1.1);
+            paths.forEach((path,i)=>{drawSolid(i,fade*.55,Math.sin(phase*2+i)*12,0);});
+            paths.forEach((path,i)=>{ctx.save();ctx.globalAlpha=fade*.55;ctx.translate(-13,0);ctx.fillStyle="#a3c7bb";ctx.fill(path);ctx.restore();ctx.save();ctx.globalAlpha=fade*.4;ctx.translate(13,0);ctx.fillStyle="#d3a0a7";ctx.fill(path);ctx.restore();});
+            paths.forEach((path,i)=>drawSolid(i,smooth((phase-.35)/1.25)));
+          } else if(mode==="drift"){
+            paths.forEach((path,i)=>{const dx=Math.sin(phase*.85+i*1.7)*power*8,dy=Math.cos(phase*.7+i*1.2)*power*6;drawSolid(i,.82,dx,dy,1+Math.sin(phase+i)*.003);});
+          } else if(mode==="orbit"){
+            paths.forEach((path,i)=>{const v=clamp((phase-i*.12)/1.9),dash=1700*(1-ease(v))+.1;drawStroke(i,.9,dash,-dash*ease(v),p.accent,3);drawSolid(i,ease((phase-.8-i*.1)/.6));});
+            ctx.save();ctx.strokeStyle=p.accent;ctx.globalAlpha=.38;ctx.lineWidth=1.2;ctx.translate(VIEW_W/2,VIEW_H/2);ctx.rotate(phase*.28);for(const r of [260,315,370]){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke()}ctx.restore();
+          } else if(mode==="comet"){
+            paths.forEach((path,i)=>{drawSolid(i,.28);const v=(phase*speed*.75+i*.17)%2.8,dash=230;drawStroke(i,.9,dash,-v*600,p.echo,4);});
+          } else if(mode==="raster"){
+            const reveal=clamp((phase*speed)/2.5),cut=VIEW_H*reveal;
+            ctx.save();ctx.beginPath();ctx.rect(-10,-10,VIEW_W+20,cut+10);ctx.clip();paths.forEach((path,i)=>drawSolid(i,1));ctx.restore();
+            ctx.save();ctx.strokeStyle=p.accent;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-40,cut);ctx.lineTo(VIEW_W+40,cut);ctx.stroke();ctx.restore();
+          } else if(mode==="fragment"){
+            paths.forEach((path,i)=>{const v=clamp((phase*speed-i*.08)/2.2),dash=220*(1-v)+1;drawStroke(i,1-v*.45,dash,-phase*95,p.accent,3);drawSolid(i,smooth((v-.55)/.45));});
+          } else if(mode==="cascade"){
+            ORDER.forEach((i,j)=>{const v=clamp((phase*speed-j*.28)/1.15);drawStroke(i,1-ease(v),90,-phase*180,p.accent,3);drawSolid(i,ease(v),0,0,.84+.16*ease(v));});
           }
-          ctx.save();
-          ctx.globalAlpha=.13;ctx.globalCompositeOperation="screen";ctx.drawImage(grain,0,0,W,H);ctx.restore();
-          ctx.save();ctx.strokeStyle="rgba(185,201,181,.20)";ctx.lineWidth=1;ctx.strokeRect(18.5,18.5,W-37,H-37);
-          ctx.strokeStyle=pal.accent;ctx.globalAlpha=.22;
-          for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<W/2?18:-18),y);ctx.stroke();}
-          ctx.fillStyle=pal.accent;ctx.globalAlpha=.16;
-          for(let i=0;i<7;i++){const x=W*(.11+((i*37)%79)/100)+Math.sin(t*1.7+i)*4,y=H*((i*29%89)/100);ctx.beginPath();ctx.arc(x,y,1+(i%3)*.35,0,Math.PI*2);ctx.fill();}
-          ctx.strokeStyle=pal.accent;ctx.globalAlpha=.16;const scan=H*(.12+.76*((t/DURATION)%1));ctx.beginPath();ctx.moveTo(W*.08,scan);ctx.lineTo(W*.92,scan);ctx.stroke();
+          ctx.restore();
+          // Restrained transport: no full-frame static texture or enlarged noise.
+          ctx.save();ctx.strokeStyle="rgba(185,201,181,.17)";ctx.lineWidth=1;ctx.strokeRect(18.5,18.5,W-37,H-37);
+          ctx.strokeStyle=p.accent;ctx.globalAlpha=.2;for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<W/2?18:-18),y);ctx.stroke();}
+          ctx.fillStyle=p.accent;ctx.globalAlpha=.12;for(let i=0;i<5;i++){const x=W*(.12+((i*37)%75)/100)+Math.sin(t*1.2+i)*1.5,y=H*((i*29%89)/100);ctx.fillRect(x,y,1.2,1.2);}
+          ctx.strokeStyle=p.accent;ctx.globalAlpha=.12;const scan=H*(.12+.76*((t/DURATION)%1));ctx.beginPath();ctx.moveTo(W*.08,scan);ctx.lineTo(W*.92,scan);ctx.stroke();
           ctx.restore();
         }
-        function renderFrame(now) {
-          if(!paused && !exporting && !document.hidden && !panel.hidden){
-            elapsed=(now-started)/1000;
-            draw(elapsed%DURATION);
-            timeline.style.transform="scaleX("+((elapsed%DURATION)/DURATION)+")";
-          }
-          raf=requestAnimationFrame(renderFrame);
-        }
-        function setPaused(value) {
-          paused=value; if(!paused) started=performance.now()-elapsed*1000;
-          playButton.textContent=paused?"▶  RESUME":"Ⅱ  PAUSE";
-          transport.textContent=paused?"PAUSED / HOLD":"PLAYING / LOOP";
-        }
-        swatches.forEach(button=>button.addEventListener("click",()=>{
-          palette=button.dataset.palette;
-          swatches.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
-          draw(elapsed%DURATION);
-        }));
-        playButton.addEventListener("click",()=>setPaused(!paused));
-        replayButton.addEventListener("click",()=>{elapsed=0;started=performance.now();draw(0);setPaused(false);});
-        document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!paused&&!exporting){started=performance.now()-elapsed*1000;}});
+        function setMode(next,restart=true){if(!descriptions[next])return;mode=next;if(restart){elapsed=0;started=performance.now();}modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));$("readout").textContent=descriptions[mode][0];$("monitorMode").textContent=descriptions[mode][1];paused=false;play.textContent="Ⅱ  PAUSE";transport.textContent=mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";draw(elapsed);}
+        modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+        swatches.forEach(b=>b.addEventListener("click",()=>{palette=b.dataset.palette;swatches.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw(elapsed);}));
+        tempo.addEventListener("input",()=>{speed=Number(tempo.value);$("logoTempoValue").textContent=speed.toFixed(2)+"×";});
+        energy.addEventListener("input",()=>{power=Number(energy.value);$("logoEnergyValue").textContent=power.toFixed(2)+"×";});
+        function setPaused(value){paused=value;if(!paused)started=performance.now()-elapsed*1000;play.textContent=paused?"▶  RESUME":"Ⅱ  PAUSE";transport.textContent=paused?"PAUSED / HOLD":mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";}
+        play.addEventListener("click",()=>setPaused(!paused));
+        replay.addEventListener("click",()=>{elapsed=0;started=performance.now();setPaused(false);draw(0);});
+        function tick(now){if(!paused&&!exporting&&!document.hidden&&!panel.hidden){elapsed=(now-started)/1000;draw(elapsed);timeline.style.transform="scaleX("+((elapsed%DURATION)/DURATION)+")";}raf=requestAnimationFrame(tick);}
         async function exportWebm(){
           if(exporting)return;
-          if(!canvas.captureStream||!window.MediaRecorder){status.textContent="WEBM NOT SUPPORTED IN THIS BROWSER";return;}
-          const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
-          if(!mime){status.textContent="WEBM ENCODER UNAVAILABLE";return;}
-          exporting=true;exportButton.disabled=true;playButton.disabled=true;replayButton.disabled=true;
-          status.textContent="RENDERING WEBM…";
-          const stream=canvas.captureStream(FPS), chunks=[];
-          let recorder;
-          try {
-            recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
-            const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||new Error("WebM recorder failed"));});
+          if(!canvas.captureStream||!window.MediaRecorder){status.textContent="WEBM NOT SUPPORTED";return;}
+          if(document.hidden){status.textContent="KEEP THE LOGO TAB VISIBLE DURING EXPORT";return;}
+          const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
+          if(!mime){status.textContent="NO WEBM ENCODER";return;}
+          exporting=true;exportButton.disabled=true;play.disabled=true;replay.disabled=true;modeButtons.forEach(b=>b.disabled=true);status.textContent="RENDERING / 240 FRAMES";
+          const stream=canvas.captureStream(0),track=stream.getVideoTracks()[0],chunks=[];
+          if(!track||typeof track.requestFrame!=="function"){stream.getTracks().forEach(t=>t.stop());exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);status.textContent="FRAME-CONTROLLED CAPTURE UNAVAILABLE";return;}
+          let recorder,frame=0,last=0,abortReason="";
+          const snapshot={mode,palette,speed,power,elapsed,paused};
+          try{
+            recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:14000000});
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-            recorder.start(250);
-            const frameCount=DURATION*FPS, frameMs=1000/FPS, exportStart=performance.now();
-            for(let frame=0;frame<frameCount;frame++){
-              draw(frame/FPS);
-              const target=exportStart+frame*frameMs;
-              const wait=Math.max(0,target-performance.now());
-              if(wait) await new Promise(resolve=>setTimeout(resolve,wait));
-              else await new Promise(resolve=>requestAnimationFrame(resolve));
-            }
+            const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||new Error("Recorder failed"));});
+            recorder.start(1000);
+            const total=FPS*DURATION,frameMs=1000/FPS,origin=performance.now();
+            await new Promise((resolve,reject)=>{
+              const step=now=>{
+                if(document.hidden){abortReason="TAB HIDDEN — EXPORT CANCELLED";reject(new Error(abortReason));return;}
+                if(frame>=total){resolve();return;}
+                const target=origin+frame*frameMs;
+                if(now+1<target){requestAnimationFrame(step);return;}
+                if(last&&now-last>180){abortReason="FRAME DEADLINE MISSED — RETRY EXPORT";reject(new Error(abortReason));return;}
+                draw(frame/FPS);track.requestFrame();last=now;frame++;
+                requestAnimationFrame(step);
+              };
+              draw(0);track.requestFrame();frame=1;last=performance.now();requestAnimationFrame(step);
+            });
             recorder.stop();await stopped;
-            const blob=new Blob(chunks,{type:mime});
-            if(!blob.size)throw new Error("The WebM export is empty.");
-            const url=URL.createObjectURL(blob),a=document.createElement("a");
-            a.href=url;a.download="eli-lab-logo-identity.webm";a.click();
-            setTimeout(()=>URL.revokeObjectURL(url),30000);
-            status.textContent="READY / "+(blob.size/1048576).toFixed(1)+" MB WEBM";
-          } catch(error) {
-            status.textContent="EXPORT FAILED / "+error.message;
-          } finally {
-            stream.getTracks().forEach(track=>track.stop());
-            exporting=false;exportButton.disabled=false;playButton.disabled=false;replayButton.disabled=false;
-            started=performance.now()-elapsed*1000;
+            const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error("Empty WebM output");
+            const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="eli-lab-logo-"+mode+".webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+            status.textContent="READY / "+frame+" FRAMES / "+(blob.size/1048576).toFixed(1)+" MB";
+          }catch(error){if(recorder&&recorder.state!=="inactive")recorder.stop();status.textContent="EXPORT FAILED / "+error.message;}
+          finally{
+            stream.getTracks().forEach(t=>t.stop());exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);
+            mode=snapshot.mode;palette=snapshot.palette;speed=snapshot.speed;power=snapshot.power;elapsed=snapshot.elapsed;paused=snapshot.paused;started=performance.now()-elapsed*1000;draw(elapsed);
           }
         }
         exportButton.addEventListener("click",exportWebm);
-        if(reduced){paused=true;playButton.textContent="▶  RESUME";transport.textContent="STATIC / REDUCED MOTION";}
-        draw(0);raf=requestAnimationFrame(renderFrame);
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!paused&&!exporting)started=performance.now()-elapsed*1000;});
+        if(reduced){paused=true;play.textContent="▶  RESUME";transport.textContent="STATIC / REDUCED MOTION";}
+        setMode("lock",false);if(reduced)setPaused(true);draw(0);raf=requestAnimationFrame(tick);
       })();
     </script>
 
