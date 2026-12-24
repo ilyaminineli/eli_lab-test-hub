@@ -1,13 +1,13 @@
 # ELI_LAB — Modular Motion Studio
 
-Local-first render workspace with independent **Titles**, **Logo**, and **Countdown** sections.
+Local-first render workspace with independent **Titles**, **Logo**, **Countdown**, and **Scenes** sections.
 
 ## Sections
 
 - **Titles** — bilingual event title compositions, calendar date input, the built-in ELI_LAB SVG, custom SVG import, aspect ratio, palettes, composition presets and title/vector motion.
 - **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
 - **Countdown** — a deterministic New Year / custom countdown renderer with analog clock presets, timezone-aware Japanese date labels, and an evolving 25-second fireworks finale for the New Year / JIHANKI Clock preset.
-- **Personal Scenes** — a second section in Countdown Studio with ten recipient-specific greeting screens. Each scene has its own location concept, palette, analog clock, restrained environmental motion and message text; the scene selector previews the set as one connected film sequence.
+- **Scenes** — an independent background-scene library for the spoken New Year address: five main-speech compositions, three place interludes, and ten personalized environments. All 18 scenes are text-free, loop with restrained motion, and use a geometric analogue-film treatment: paper grain, gate weave, dust, light leaks, registration drift, layered silhouettes and muted print colours. The selector is grouped by speech, places and personal greetings.
 
 ## Preset architecture
 
