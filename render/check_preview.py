@@ -195,6 +195,7 @@ def main() -> None:
             assert page.locator("#panel-texts").is_visible()
             assert page.locator("#panel-scenes").is_hidden(), "Texts must be an independent desk."
             assert page.locator("#textSceneMirror option").count() == 26
+            assert page.locator("#textSceneMirror optgroup").count() == 4
             page.locator("#textPrimary").fill("A different kind of signal")
             page.locator("#textMotion").select_option("type")
             page.locator("#textStyle").select_option("archive")
