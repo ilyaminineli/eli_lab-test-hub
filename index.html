@@ -4562,8 +4562,7 @@ remain with us.</textarea>
         async function exportTitleWebm(){
           if(recording)return;
           if(!canvas.captureStream||typeof MediaRecorder==="undefined"){webmStatus.textContent="WEBM NOT SUPPORTED";return}
-          let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
-          if(!track||!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(30);track=null}
+          const stream=canvas.captureStream(30);
           const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
           if(!mime){stream.getTracks().forEach(t=>t.stop());webmStatus.textContent="NO WEBM CODEC";return}
           const chunks=[],resumeAfter=!paused;
@@ -4576,11 +4575,13 @@ remain with us.</textarea>
             recorder.start(250);webmStatus.textContent="RENDERING / 8 SEC / 30 FPS";
             const frames=Math.round(DURATION*30);
             for(let frame=0;frame<frames;frame++){
-              elapsed=frame/30;draw(elapsed%DURATION);if(track)track.requestFrame();
+              elapsed=frame/30;draw(elapsed%DURATION);
               await new Promise(resolve=>setTimeout(resolve,1000/30));
             }
             if(recorder.state!=="inactive")recorder.stop();await stopped;
-            const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
+            const blob=new Blob(chunks,{type:mime});
+            if(!blob.size)throw new Error("No video frames were captured");
+            const url=URL.createObjectURL(blob),link=document.createElement("a");
             link.href=url;link.download="eli-lab-title-"+titlePreset.value+"-"+aspect.value.replace(":","x")+".webm";
             document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             webmStatus.textContent="READY / 8 SEC / "+(blob.size/1048576).toFixed(1)+" MB";
