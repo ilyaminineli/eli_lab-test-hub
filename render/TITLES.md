@@ -33,7 +33,8 @@ python render/title_render.py --scene new-year-address-2027 --svg none
 
 - 16:9: 1920 × 1080; 4:3: 1440 × 1080.
 - 30 fps, 8 seconds and 240 frames by default.
-- H.264 / yuv420p, no audio.
+- Browser preview: direct WebM export at 30 fps with fixed frame-step capture and explicit frame requests where supported.
+- CLI master: H.264 / yuv420p MP4, no audio.
 - Browser frame capture is stepped at exact frame intervals with explicit video-frame requests where supported; the encoder receives a fixed frame count.
 - JSON sidecar records ISO/Reiwa date, preset, composition, display treatment, palette and SVG settings.
 
