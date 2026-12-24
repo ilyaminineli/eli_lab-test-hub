@@ -1,38 +1,39 @@
 # ELI_LAB Logo renderer
 
-The Logo Studio now uses one unified identity sequence. The former nine-mode experiment set is retired from the interface and command-line renderer.
+The Logo Studio retains its original nine motion directions and adds the later Identity sequence as a tenth option. The selected motion, palette, tempo and displacement are shared by the live preview and browser WebM export.
 
-## Identity sequence
+## Motion studies
 
-- Six original vector components register into the combined mark.
-- A restrained exposure pass confirms the registration.
-- The mark holds with subtle transport weave and analogue film details.
-- Fine grain, gate weave, dust, calibration ticks, perforation windows and a travelling exposure line match the Title and Countdown finish.
-- The source SVG geometry is validated against all six component files before rendering.
+1. **Vector lock** — six independent components converge and snap into registration.
+2. **Trace / reveal** — contour drawing hands over to the filled mark.
+3. **Phase shift** — delayed chromatic registrations separate and collapse.
+4. **Signal drift** — the assembled mark remains in a subtle continuous ambient state.
+5. **Orbit trace** — contour registration with calibrated orbital rings.
+6. **Comet trace** — moving luminous contour heads.
+7. **Raster etch** — a travelling scan boundary exposes the mark.
+8. **Fragment pulse** — broken contour segments resolve into continuous geometry.
+9. **Cascade trace** — the dot and structural components arrive in a deliberate sequence.
+10. **Identity sequence** — the additional component-assembly and exposure study.
+
+All ten directions use the six original vector paths. The source geometry is checked against the combined SVG artwork. The analogue finish is deliberately restrained: fine transport movement, calibration marks, dust points and a thin frame; no enlarged full-frame noise layer.
 
 ## WebM delivery
 
-- 1920 × 1080 by default; even dimensions from 640 × 360 are supported.
-- 30 fps by default; 1–60 fps supported.
-- 8 seconds by default; 3–30 seconds supported.
+- 1920 × 1080, 30 fps, 8 seconds.
 - Silent WebM, VP9 when available and VP8 fallback.
-- Browser export is available directly from the Logo tab.
+- Browser export records the selected mode, palette, tempo and displacement.
+- Frame-controlled capture requests one frame per output interval. Export aborts rather than delivering a file if the page is hidden or capture falls materially behind schedule.
+- The command-line renderer uses the same production browser preview and can render one mode or the complete collection.
 
 Install and render:
 
 ```bash
 python -m pip install -r render/requirements.txt
 python -m playwright install chromium
-python render/render.py
+python render/render.py --mode lock
+python render/render.py --mode all
 ```
 
-Custom delivery:
+Choose one of `lock`, `trace`, `phase`, `drift`, `orbit`, `comet`, `raster`, `fragment`, `cascade`, or `identity`. Outputs are written to `renders/eli-lab-logo-<mode>.webm` with a `render-spec.json` manifest.
 
-```bash
-python render/render.py --duration 10 --fps 30 --width 1920 --height 1080
-python render/render.py --duration 8 --width 1440 --height 1080 --output renders/4x3
-```
-
-The renderer writes `renders/eli-lab-logo-identity.webm` and `renders/render-spec.json`. The WebM is produced directly by Chromium's MediaRecorder; FFmpeg is not required.
-
-No logo redraw, auto-tracing or geometry simplification is performed.
+The browser and CLI both use the same canvas renderer. The six source SVG paths remain unchanged; no redraw, auto-tracing or geometry simplification is performed.
