@@ -191,6 +191,32 @@ def main() -> None:
             scene_script = (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0]
             assert "fillText" not in scene_script and "strokeText" not in scene_script, "Scene canvas must remain free of greeting copy."
 
+            page.locator('[data-tool-tab="texts"]').click()
+            assert page.locator("#panel-texts").is_visible()
+            assert page.locator("#panel-scenes").is_hidden(), "Texts must be an independent desk."
+            assert page.locator("#textSceneMirror option").count() == 26
+            page.locator("#textPrimary").fill("A different kind of signal")
+            page.locator("#textMotion").select_option("type")
+            page.locator("#textStyle").select_option("archive")
+            page.locator("#textBackdrop").select_option("paper")
+            text_canvas = page.locator("#textCanvas")
+            text_hash_before = text_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            page.wait_for_timeout(250)
+            text_hash_after = text_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert text_hash_after != text_hash_before, "Text insert preview and analogue finish should animate."
+            page.locator("#textDuration").fill("2")
+            with page.expect_download(timeout=15000) as text_download_info:
+                page.locator("#textExport").click()
+            text_download = text_download_info.value
+            assert text_download.suggested_filename.endswith(".webm"), "Text inserts should render to WebM."
+            page.locator('[data-tool-tab="titles"]').click()
+            page.locator("#titlePreset").select_option("new-year-jihanki")
+            assert page.locator("#titlePalette").input_value() == "amber"
+            assert "--preset new-year-jihanki" in page.locator("#titleExportCommand").inner_text()
+            title_before = page.locator("#titleCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            page.wait_for_timeout(250)
+            title_after = page.locator("#titleCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            assert title_after != title_before, "Title analogue finishing should animate."
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
 
