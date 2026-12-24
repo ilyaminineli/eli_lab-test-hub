@@ -156,9 +156,9 @@ def main() -> None:
             assert page.locator("#panel-scenes").is_visible()
             assert page.locator("#panel-countdown").is_hidden(), "Scenes must be independent of Countdown."
             scene_select = page.locator("#personalRecipient")
-            assert scene_select.locator("option").count() == 18, "Expected 18 speech, place and personal scenes."
-            assert scene_select.locator("optgroup").count() == 3, "Scenes should be grouped by speech, places and personal greetings."
-            assert page.locator("#personalStatus").inner_text() == "SCENE 01 / 18"
+            assert scene_select.locator("option").count() == 26, "Expected 26 speech, place, personal and intercut scenes."
+            assert scene_select.locator("optgroup").count() == 4, "Scenes should be grouped by speech, places, personal greetings and intercuts."
+            assert page.locator("#personalStatus").inner_text() == "SCENE 01 / 26"
             scene_canvas = page.locator("#personalCanvas")
             def scene_hash() -> int:
                 return scene_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
@@ -167,12 +167,23 @@ def main() -> None:
             moving_hash = scene_hash()
             assert moving_hash != opening_hash, "Scene backgrounds should animate continuously."
             scene_select.select_option("10")
-            assert page.locator("#personalStatus").inner_text() == "SCENE 11 / 18"
+            assert page.locator("#personalStatus").inner_text() == "SCENE 11 / 26"
             page.wait_for_timeout(1000)
             boiler_hash = scene_hash()
             assert boiler_hash != opening_hash, "Recipient scene selection should render a distinct background."
-            scene_select.select_option("17")
-            assert page.locator("#personalStatus").inner_text() == "SCENE 18 / 18"
+            scene_select.select_option("25")
+            assert page.locator("#personalStatus").inner_text() == "SCENE 26 / 26"
+            scene_select.select_option("18")
+            assert page.locator("#personalStatus").inner_text() == "SCENE 19 / 26"
+            assert page.locator("#personalDuration").input_value() == "24"
+            assert page.locator("#personalExportStatus").inner_text() == "SEAMLESS LOOP / 24 SEC"
+            page.locator("#personalDuration").fill("2")
+            page.locator("#personalDuration").dispatch_event("change")
+            assert page.locator("#personalExportStatus").inner_text() == "SEAMLESS LOOP / 2 SEC"
+            with page.expect_download(timeout=15000) as download_info:
+                page.locator("#personalExport").click()
+            scene_download = download_info.value
+            assert scene_download.suggested_filename.endswith(".webm"), "Scene render should download as a WebM video."
             assert "fillText" not in (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0], "Scene canvas must remain free of greeting copy."
 
             page.locator('[data-tool-tab="logo"]').click()
@@ -193,7 +204,7 @@ def main() -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-    print("local Title Studio, Countdown, 18 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
+    print("local Title Studio, Countdown, 26 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
 
 
 if __name__ == "__main__":
