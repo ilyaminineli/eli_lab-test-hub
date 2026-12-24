@@ -6305,7 +6305,7 @@ remain with us.</textarea>
         durationInput.addEventListener("change",()=>{durationInput.value=String(Math.max(2,Math.min(120,Number(durationInput.value)||8)));draw(elapsed)});
         backdrop.addEventListener("change",()=>draw(elapsed));
         if(sceneSelect){
-          const textScene=document.createElement("select");textScene.id="textSceneMirror";textScene.className="title-select";textScene.setAttribute("aria-label","Scene plate source");
+          const textScene=document.createElement("select");textScene.id="textSceneMirror";textScene.className="title-select";textScene.setAttribute("aria-label","Choose a background plate from the Scenes library");
           [...sceneSelect.children].forEach(group=>{
             if(group.tagName==="OPTGROUP"){
               const copyGroup=document.createElement("optgroup");copyGroup.label=group.label;
