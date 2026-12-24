@@ -200,7 +200,7 @@ def main() -> None:
             scene_download = download_info.value
             assert scene_download.suggested_filename.endswith(".webm"), "Scene render should download as a WebM video."
             page_source = (ROOT / "index.html").read_text(encoding="utf-8")
-            scene_scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", page_source)
+            scene_scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", page_source)
             scene_script = next((script for script in scene_scripts if 'getElementById("personalCanvas")' in script), "")
             assert scene_script, "Could not locate the Scenes renderer script."
             assert "fillText" not in scene_script and "strokeText" not in scene_script, "Scene canvas must remain free of greeting copy."
