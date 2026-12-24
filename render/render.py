@@ -49,7 +49,7 @@ def main() -> None:
                 page.wait_for_timeout(120)
                 status = page.locator("#logoWebmStatus")
                 downloads = []
-                page.on("download", lambda item: downloads.append(item))
+                page.on("download", lambda item, bucket=downloads: bucket.append(item))
                 page.locator("#logoWebmExport").click()
                 page.wait_for_function(
                     "() => { const s=document.querySelector('#logoWebmStatus').textContent; "
