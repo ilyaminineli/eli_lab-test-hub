@@ -7,7 +7,7 @@ Local-first render workspace with independent **Titles**, **Logo**, **Countdown*
 - **Titles** — bilingual event title compositions, calendar date input, the built-in ELI_LAB SVG, custom SVG import, aspect ratio, palettes, composition presets and title/vector motion.
 - **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
 - **Countdown** — a deterministic New Year / custom countdown renderer with analog clock presets, timezone-aware Japanese date labels, and an evolving 25-second fireworks finale for the New Year / JIHANKI Clock preset.
-- **Scenes** — an independent background-scene library for the spoken New Year address: five main-speech compositions, three place interludes, and ten personalized environments. All 18 scenes are text-free, loop with restrained motion, and use a geometric analogue-film treatment: paper grain, gate weave, dust, light leaks, registration drift, layered silhouettes and muted print colours. The selector is grouped by speech, places and personal greetings.
+- **Scenes** — an independent background-scene library for the spoken New Year address: five main-speech compositions, three place interludes, ten personalized environments, and eight additional intercut plates. All 26 scenes are text-free and retain their original geometric compositions. Their motion is phase-locked to the selected loop period, with snowfall, low fog, drifting dust, light leaks, gate weave, registration drift and muted print colours. The selector is grouped by speech, places, personal greetings and intercuts. The browser renderer exports 1920 × 1080 / 30 fps WebM clips from 2 seconds up to one hour; the selected duration is also the seamless loop period.
 
 ## Preset architecture
 
