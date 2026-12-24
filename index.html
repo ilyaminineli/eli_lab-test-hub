@@ -3120,7 +3120,7 @@
           x:((i*97)%997)/997,y:((i*193)%991)/991,
           speed:.012+((i*7)%11)*.001,cycles:1+(i%3),phase:i*1.71,size:1+(i%3)
         }));
-        function drawArchitecture(s,t,gate){
+        function drawArchitecture(s,t,gate,progress){
           const a=s.accent,ink="#090c0b",soft=a+"55",linec=a+"88";
           ctx.save();ctx.translate(gate,0);
           switch(s.kind){
@@ -3397,7 +3397,7 @@
           ctx.globalAlpha=.18;ctx.strokeStyle=s.accent;ctx.lineWidth=2;
           for(let k=0;k<13;k++){const y=H*(.08+k*.067)+Math.sin(t+k)*3;line([[0,y],[W,y+Math.sin(t+k)*4]],s.accent+"18",1)}
           ctx.globalAlpha=1;
-          drawArchitecture(s,t,gate*.45);
+          drawArchitecture(s,t,gate*.45,progress);
           // Snow and low fog add environmental movement without altering the geometric plates.
           if(["archive","station","city","tram","mountain","japan","road","morning","glasshouse","canal","lantern","field"].includes(s.kind)){
             ctx.save();ctx.globalCompositeOperation="screen";
@@ -3457,6 +3457,7 @@
         async function exportScene(){
           if(recording)return;
           const seconds=Math.max(2,Math.min(3600,Math.round(Number(durationInput.value)||24)));
+          const resumeAfter=!paused;
           durationInput.value=String(seconds);loopSeconds=seconds;
           if(!canvas.captureStream||typeof MediaRecorder==="undefined"){exportStatus.textContent="WEBM NOT SUPPORTED IN THIS BROWSER";return}
           const stream=canvas.captureStream(30),mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
@@ -3464,7 +3465,7 @@
           const chunks=[];
           try{
             const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
-            recording=true;exportButton.disabled=true;exportButton.textContent="RENDERING…";paused=false;play.textContent="Ⅱ PAUSE";cancelAnimationFrame(raf);transitionAt=0;start=performance.now();draw(start);
+            recording=true;exportButton.disabled=true;play.disabled=true;exportButton.textContent="RENDERING…";paused=false;play.textContent="Ⅱ PAUSE";cancelAnimationFrame(raf);transitionAt=0;start=performance.now();draw(start);
             exportStatus.textContent="RENDERING / "+seconds+" SEC / SEAMLESS LOOP";
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const finished=new Promise((resolve,reject)=>{recorder.onerror=e=>reject(e.error||new Error("MediaRecorder failed"));recorder.onstop=resolve});
@@ -3472,7 +3473,7 @@
             const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="eli-lab-scene-"+String(index+1).padStart(2,"0")+"-"+seconds+"s-loop.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="READY / "+seconds+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(error){exportStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
-          finally{stream.getTracks().forEach(track=>track.stop());recording=false;exportButton.disabled=false;exportButton.textContent="↓ RENDER WEBM";if(!paused){start=performance.now();raf=requestAnimationFrame(draw)}}
+          finally{stream.getTracks().forEach(track=>track.stop());recording=false;paused=!resumeAfter;play.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";exportButton.disabled=false;exportButton.textContent="↓ RENDER WEBM";if(resumeAfter){start=performance.now();raf=requestAnimationFrame(draw)}}
         }
         exportButton.addEventListener("click",exportScene);
         durationInput.addEventListener("change",()=>{const seconds=Math.max(2,Math.min(3600,Math.round(Number(durationInput.value)||24)));durationInput.value=String(seconds);loopSeconds=seconds;exportStatus.textContent="SEAMLESS LOOP / "+seconds+" SEC"});
