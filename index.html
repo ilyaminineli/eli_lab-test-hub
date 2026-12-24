@@ -4573,12 +4573,19 @@ remain with us.</textarea>
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
             recorder.start(250);webmStatus.textContent="RENDERING / 8 SEC / 30 FPS";
-            const frames=Math.round(DURATION*30);
-            for(let frame=0;frame<frames;frame++){
-              elapsed=frame/30;draw(elapsed%DURATION);
-              await new Promise(resolve=>setTimeout(resolve,1000/30));
-            }
-            if(recorder.state!=="inactive")recorder.stop();await stopped;
+            await new Promise((resolve,reject)=>{
+              const recordStart=performance.now();
+              function frame(now){
+                try{
+                  elapsed=Math.min(DURATION,(now-recordStart)/1000);
+                  draw(elapsed%DURATION);
+                  if(elapsed>=DURATION){if(recorder.state!=="inactive")recorder.stop();resolve()}
+                  else requestAnimationFrame(frame);
+                }catch(error){reject(error)}
+              }
+              draw(0);requestAnimationFrame(frame);
+            });
+            await stopped;
             const blob=new Blob(chunks,{type:mime});
             if(!blob.size)throw new Error("No video frames were captured");
             const url=URL.createObjectURL(blob),link=document.createElement("a");
