@@ -55,7 +55,8 @@ def main() -> None:
                     "() => { const s=document.querySelector('#logoWebmStatus').textContent; "
                     "return s.startsWith('READY') || s.startsWith('EXPORT FAILED') "
                     "|| s.startsWith('FRAME DEADLINE') || s.startsWith('TAB HIDDEN') "
-                    "|| s.startsWith('FRAME-CONTROLLED'); }",
+                    "|| s.startsWith('FRAME-CONTROLLED') || s.startsWith('WEBM NOT') "
+                    "|| s.startsWith('NO WEBM') || s.startsWith('KEEP THE LOGO'); }",
                     timeout=45000,
                 )
                 state = status.inner_text()
