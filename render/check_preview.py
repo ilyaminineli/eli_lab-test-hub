@@ -152,6 +152,29 @@ def main() -> None:
             page.locator("#countdownLeadIn").fill("00:00:10")
             assert "--countdown-seconds 10" in page.locator("#countdownExportCommand").inner_text()
             assert "--target-utc" in page.locator("#countdownExportCommand").inner_text()
+            page.locator('[data-tool-tab="scenes"]').click()
+            assert page.locator("#panel-scenes").is_visible()
+            assert page.locator("#panel-countdown").is_hidden(), "Scenes must be independent of Countdown."
+            scene_select = page.locator("#personalRecipient")
+            assert scene_select.locator("option").count() == 18, "Expected 18 speech, place and personal scenes."
+            assert scene_select.locator("optgroup").count() == 3, "Scenes should be grouped by speech, places and personal greetings."
+            assert page.locator("#personalStatus").inner_text() == "SCENE 01 / 18"
+            scene_canvas = page.locator("#personalCanvas")
+            def scene_hash() -> int:
+                return scene_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+            opening_hash = scene_hash()
+            page.wait_for_timeout(250)
+            moving_hash = scene_hash()
+            assert moving_hash != opening_hash, "Scene backgrounds should animate continuously."
+            scene_select.select_option("10")
+            assert page.locator("#personalStatus").inner_text() == "SCENE 11 / 18"
+            page.wait_for_timeout(1000)
+            boiler_hash = scene_hash()
+            assert boiler_hash != opening_hash, "Recipient scene selection should render a distinct background."
+            scene_select.select_option("17")
+            assert page.locator("#personalStatus").inner_text() == "SCENE 18 / 18"
+            assert "fillText" not in (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0], "Scene canvas must remain free of greeting copy."
+
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
 
@@ -170,7 +193,7 @@ def main() -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-    print("local Title Studio, countdown tabs, and Logo preview verified: " + ", ".join(EXPECTED))
+    print("local Title Studio, Countdown, 18 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
 
 
 if __name__ == "__main__":
