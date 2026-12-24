@@ -2223,9 +2223,11 @@
               <button class="title-btn" id="titleReplay">
                 ↻ &nbsp; RESTART
               </button>
+              <button class="title-btn primary" id="titleWebmExport" type="button">↓ RENDER WEBM</button>
               <span class="title-status" id="titleStatus"
                 >PLAYING / 8 SEC LOOP</span
               >
+              <span class="title-status" id="titleWebmStatus">WEBM / 1920 × 1080 / 30 FPS</span>
             </div>
             <div class="title-toolbar-right">
               <label class="title-status" for="titlePreset">PRESET</label>
@@ -2378,7 +2380,7 @@
             <div>
               MASTER EXPORT /
               <span id="titleOutputSpec"
-                >1920 × 1080 · 30 FPS · 8 SEC · H.264 MP4</span
+                >1920 × 1080 · 30 FPS · 8 SEC · WEBM / CLI MP4</span
               ><br /><code id="titleExportCommand"
                 >python render/title_render.py --scene new-year-address-2027
                 --aspect 16:9 --palette signal</code
@@ -3794,6 +3796,9 @@ remain with us.</textarea>
         const status = document.getElementById("titleStatus"),
           exportCommand = document.getElementById("titleExportCommand");
         const outputSpec = document.getElementById("titleOutputSpec");
+        const webmButton=document.getElementById("titleWebmExport");
+        const webmStatus=document.getElementById("titleWebmStatus");
+        let recording=false;
         let TITLE_PRESETS = {};
         function formatReiwaDate(iso) {
           if (!iso) return "";
@@ -4540,6 +4545,40 @@ remain with us.</textarea>
             play.textContent = "Ⅱ  PAUSE";
           }
         }
+        async function exportTitleWebm(){
+          if(recording)return;
+          if(!canvas.captureStream||typeof MediaRecorder==="undefined"){webmStatus.textContent="WEBM NOT SUPPORTED";return}
+          let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
+          if(!track||!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(30);track=null}
+          const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
+          if(!mime){stream.getTracks().forEach(t=>t.stop());webmStatus.textContent="NO WEBM CODEC";return}
+          const chunks=[],resumeAfter=!paused;
+          try{
+            const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
+            recording=true;webmButton.disabled=true;play.disabled=true;webmButton.textContent="RENDERING…";
+            cancelAnimationFrame(raf);
+            recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+            const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
+            recorder.start(250);
+            const frames=Math.round(DURATION*30);
+            for(let frame=0;frame<frames;frame++){
+              elapsed=frame/30;draw(elapsed%DURATION);if(track)track.requestFrame();
+              await new Promise(resolve=>setTimeout(resolve,1000/30));
+            }
+            if(recorder.state!=="inactive")recorder.stop();await stopped;
+            const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
+            link.href=url;link.download="eli-lab-title-"+titlePreset.value+"-"+aspect.value.replace(":","x")+".webm";
+            document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+            webmStatus.textContent="READY / 8 SEC / "+(blob.size/1048576).toFixed(1)+" MB";
+          }catch(error){webmStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
+          finally{
+            stream.getTracks().forEach(t=>t.stop());recording=false;webmButton.disabled=false;play.disabled=false;webmButton.textContent="↓ RENDER WEBM";
+            paused=!resumeAfter;
+            if(resumeAfter){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}
+            else draw(elapsed%DURATION);
+          }
+        }
+        webmButton.addEventListener("click",exportTitleWebm);
         function changeSvgSource() {
           const v = svgSource.value;
           if (v === "none") {
