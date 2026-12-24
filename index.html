@@ -6326,28 +6326,39 @@ remain with us.</textarea>
           const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));
           durationInput.value=String(duration);
           if(!canvas.captureStream||typeof MediaRecorder==="undefined"){exportStatus.textContent="WEBM NOT SUPPORTED";return}
-          let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
-          if(!track||!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(FPS);track=null}
-          captureTrack=track&&track.requestFrame?track:null;
           const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
-          if(!mime){stream.getTracks().forEach(t=>t.stop());exportStatus.textContent="NO WEBM CODEC";return}
-          const chunks=[];const resumeAfter=!paused;
+          if(!mime){exportStatus.textContent="NO WEBM CODEC";return}
+          const chunks=[],resumeAfter=!paused;
+          let stream=null;
           try{
+            stream=canvas.captureStream(FPS);
             const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
-            recording=true;paused=false;play.disabled=true;exportButton.disabled=true;play.textContent="RENDERING";state.textContent="RENDER / "+duration+" SEC";
-            cancelAnimationFrame(raf);recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+            recording=true;paused=false;play.disabled=true;exportButton.disabled=true;play.textContent="RENDERING";
+            state.textContent="RENDER / "+duration+" SEC";
+            exportStatus.textContent="RENDERING / "+duration+" SEC / 30 FPS";
+            cancelAnimationFrame(raf);
+            recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
             recorder.start(250);
-            for(let i=0;i<Math.round(duration*FPS);i++){
-              elapsed=i/FPS;draw(elapsed);if(captureTrack)captureTrack.requestFrame();
+            const frames=Math.round(duration*FPS);
+            for(let i=0;i<frames;i++){
+              elapsed=i/FPS;draw(elapsed);
               await new Promise(resolve=>setTimeout(resolve,1000/FPS));
             }
-            if(recorder.state!=="inactive")recorder.stop();await stopped;
+            if(recorder.state!=="inactive")recorder.stop();
+            await stopped;
             const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
-            link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+            link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";
+            document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="RENDER READY / "+duration+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(e){exportStatus.textContent="RENDER FAILED / "+(e.message||"UNKNOWN ERROR")}
-          finally{stream.getTracks().forEach(t=>t.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;exportButton.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";state.textContent=paused?"TEXT INSERT / HOLD":"TEXT INSERT / PLAYING";if(resumeAfter&&!panel.hidden){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}}
+          finally{
+            if(stream)stream.getTracks().forEach(t=>t.stop());
+            captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;exportButton.disabled=false;
+            play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";
+            state.textContent=paused?"TEXT INSERT / HOLD":"TEXT INSERT / PLAYING";
+            if(resumeAfter&&!panel.hidden){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}
+          }
         }
         exportButton.addEventListener("click",renderWebm);
         const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
