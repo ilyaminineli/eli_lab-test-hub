@@ -1,240 +1,155 @@
 #!/usr/bin/env python3
-"""Frame-controlled ELI_LAB SVG motion renderer."""
+"""Render the unified ELI_LAB identity animation as a silent WebM master."""
 from __future__ import annotations
-import argparse, base64, json, shutil, sys
+import argparse
+import base64
+import json
+import shutil
+import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "assets" / "logo" / "parts"
+SOURCE = ROOT / "assets" / "logo" / "source" / "eli_lab-logo.svg"
 OUTPUT_NAME = "eli-lab-logo-identity.webm"
 
-def load_parts():
+def load_parts() -> list[str]:
     parts = []
-    for i in range(6):
-        path = PARTS / f"{i}.svg"
+    for index in range(6):
+        path = PARTS / f"{index}.svg"
         if not path.exists():
             raise FileNotFoundError(path)
         root = ET.parse(path).getroot()
-        node = next((e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "path"), None)
+        node = next((item for item in root.iter() if item.tag.rsplit("}", 1)[-1] == "path"), None)
         if node is None or not node.attrib.get("d"):
             raise ValueError(f"No path data in {path}")
         parts.append(node.attrib["d"])
-    source = ET.parse(ROOT / "assets/logo/source/eli_lab-logo.svg").getroot()
-    original = [e.attrib.get("d") for e in source.iter() if e.tag.rsplit("}", 1)[-1] == "path"]
+    source = ET.parse(SOURCE).getroot()
+    original = [item.attrib.get("d") for item in source.iter() if item.tag.rsplit("}", 1)[-1] == "path"]
     if original != parts:
-        raise ValueError("Component geometry does not match the combined source logo.")
+        raise ValueError("The six component paths do not match the combined source logo.")
     return parts
 
-def make_page(paths, width, height, fps):
-    html = r"""<!doctype html><html><head><meta charset="utf-8"><style>
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b0a}
-    canvas{display:block;width:100vw;height:100vh}
-    </style></head><body><canvas id="out" width="__W__" height="__H__"></canvas><script>
-    const DATA=__PATHS__, W=__W__, H=__H__, FPS=__FPS__;
-    const OFF=[[-178,132],[178,-132],[-230,-18],[155,112],[-88,168],[0,-190]];
-    const canvas=document.getElementById('out'), c=canvas.getContext('2d',{alpha:false,desynchronized:true});
-    const paths=DATA.map(d=>new Path2D(d));
-    const meas=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    meas.style.cssText='position:absolute;left:-100px;top:-100px;visibility:hidden';
-    const lengths=DATA.map(d=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);meas.appendChild(p);return p});
-    document.body.appendChild(meas); const lens=lengths.map(p=>p.getTotalLength());
-    const clamp=x=>Math.max(0,Math.min(1,x));
-    const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-    const out=x=>1-Math.pow(1-clamp(x),3);
-    const back=x=>{x=clamp(x);const k=1.35;return 1+(k+1)*Math.pow(x-1,3)+k*Math.pow(x-1,2)};
-    const bgCanvas=document.createElement('canvas');bgCanvas.width=W;bgCanvas.height=H;
-    const b=bgCanvas.getContext('2d',{alpha:false});
-    function buildBackground(){
-      const g=b.createRadialGradient(W*.5,H*.48,H*.04,W*.5,H*.48,W*.62);
-      g.addColorStop(0,'#17201a');g.addColorStop(.53,'#101511');g.addColorStop(1,'#090b0a');
-      b.fillStyle=g;b.fillRect(0,0,W,H);
-      b.save();b.strokeStyle='rgba(145,163,147,.07)';b.lineWidth=1;
-      for(let x=0;x<=W;x+=48){b.beginPath();b.moveTo(x+.5,0);b.lineTo(x+.5,H);b.stroke()}
-      for(let y=0;y<=H;y+=48){b.beginPath();b.moveTo(0,y+.5);b.lineTo(W,y+.5);b.stroke()}
-      b.restore();
-      const glow=b.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,W*.32);
-      glow.addColorStop(0,'rgba(214,243,106,.045)');glow.addColorStop(1,'rgba(214,243,106,0)');
-      b.fillStyle=glow;b.fillRect(0,0,W,H);
-      b.save();b.strokeStyle='rgba(156,175,159,.085)';b.lineWidth=1;b.beginPath();
-      b.moveTo(W*.14,H*.5);b.lineTo(W*.86,H*.5);b.moveTo(W*.5,H*.13);b.lineTo(W*.5,H*.87);b.stroke();
-      b.strokeStyle='rgba(160,176,161,.07)';b.beginPath();b.arc(W*.5,H*.5,Math.min(W,H)*.32,0,Math.PI*2);b.stroke();
-      b.setLineDash([2,11]);b.strokeStyle='rgba(160,176,161,.05)';b.beginPath();b.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);b.stroke();b.restore();
-    }
-    buildBackground();
-    const filmCanvas=document.createElement('canvas');filmCanvas.width=320;filmCanvas.height=180;
-    const filmContext=filmCanvas.getContext('2d'),filmImage=filmContext.createImageData(320,180);
-    let filmSeed=271828;
-    for(let i=0;i<filmImage.data.length;i+=4){filmSeed=(filmSeed*16807)%2147483647;const n=filmSeed%256;filmImage.data[i]=n;filmImage.data[i+1]=n;filmImage.data[i+2]=n;filmImage.data[i+3]=34;}
-    filmContext.putImageData(filmImage,0,0);
-    function background(){c.drawImage(bgCanvas,0,0)}
-    function drawFilmFinish(t){
-      c.save();c.globalAlpha=.12;c.globalCompositeOperation='screen';c.drawImage(filmCanvas,0,0,W,H);c.restore();
-      c.save();c.strokeStyle='rgba(185,201,181,.22)';c.lineWidth=1;c.strokeRect(18.5,18.5,W-37,H-37);
-      c.strokeStyle='rgba(214,243,106,.2)';c.lineWidth=1;
-      const tick=18;
-      for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){c.beginPath();c.moveTo(x,y);c.lineTo(x+(x< W/2?tick:-tick),y);c.stroke()}
-      c.fillStyle='rgba(214,243,106,.12)';
-      for(let y=48;y<H-36;y+=Math.max(34,Math.round(H/12))){
-        c.fillRect(8,y,9,Math.max(9,H*.012));c.fillRect(W-17,y,9,Math.max(9,H*.012));
-      }
-      c.strokeStyle='rgba(214,243,106,.12)';c.lineWidth=1;
-      const scanY=H*(.12+.76*((t*1.35)%1));c.beginPath();c.moveTo(W*.08,scanY);c.lineTo(W*.92,scanY);c.stroke();
-      c.strokeStyle='rgba(225,233,221,.12)';
-      for(let i=0;i<3;i++){const x=W*(.17+i*.31)+Math.sin(t*5+i*2.4)*7;c.beginPath();c.moveTo(x,0);c.lineTo(x+Math.sin(i+t)*2,H);c.stroke()}
-      for(let i=0;i<9;i++){const x=W*(.09+((i*37)%83)/100)+Math.sin(t*2+i)*5,y=H*((i*29%91)/100);c.globalAlpha=.16+.08*Math.sin(t*4+i);c.fillStyle='#dce8dc';c.beginPath();c.arc(x,y,1+(i%3)*.45,0,Math.PI*2);c.fill()}
-      c.restore();
-    }
-    function strokePartial(i,u,color='#d6f36a',width=2.1,glow=0){
-      u=clamp(u);if(u<=0)return;
-      c.save();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.globalAlpha=Math.min(1,u*1.8);
-      if(glow){c.shadowColor=color;c.shadowBlur=glow}
-      c.setLineDash([lens[i],lens[i]]);c.lineDashOffset=lens[i]*(1-out(u));c.stroke(paths[i]);c.restore();
-    }
-    function pathHead(i,u,color='#eff9b3',radius=5){
-      if(u<=0||u>=1)return;
-      const pt=lengths[i].getPointAtLength(lens[i]*clamp(u));
-      c.save();const grad=c.createRadialGradient(pt.x,pt.y,0,pt.x,pt.y,radius*3.4);
-      grad.addColorStop(0,color);grad.addColorStop(.22,'rgba(214,243,106,.72)');grad.addColorStop(1,'rgba(214,243,106,0)');
-      c.fillStyle=grad;c.beginPath();c.arc(pt.x,pt.y,radius*3.4,0,Math.PI*2);c.fill();
-      c.fillStyle='#f8ffe2';c.beginPath();c.arc(pt.x,pt.y,radius*.48,0,Math.PI*2);c.fill();c.restore();
-    }
-    function drawOrbits(t){
-      c.save();c.translate(687.6,372.9);c.strokeStyle='rgba(214,243,106,.19)';c.lineWidth=1.2;
-      for(let j=0;j<3;j++){
-        const r=[310,365,420][j],start=t*(j%2?-.8:.65)+j*1.6;
-        c.beginPath();c.arc(0,0,r,start,start+Math.PI*(1.05+j*.12));c.stroke();
-        for(let k=0;k<12;k++){const a=start+k*Math.PI/6,inner=r-((k%3===0)?12:5);c.beginPath();c.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.stroke()}
-        const a=start+Math.PI*(1.05+j*.12);c.fillStyle=j===1?'#d6f36a':'#a3c7bb';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,4+j,0,Math.PI*2);c.fill();
-      }
-      c.restore();
-    }
-    function draw(mode,t){
-      background();const scale=W*.705/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
-      c.save();c.translate(x0+Math.sin(t*Math.PI*6)*.75,y0+Math.cos(t*Math.PI*4)*.55);c.scale(scale,scale);
-      const states=paths.map((p,i)=>{let x=0,y=0,a=1,tr=0,dash=lens[i];
-        if(mode==='identity'){const u=clamp((t-(.08+i*.105))/1.55),e=1-Math.pow(1-u,3);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=.25+.75*e}
-        else if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
-        else if(mode==='trace'){const u=clamp((t-(.075+i*.018))/.53);a=smooth((t-.62)/.12);tr=u>0?1-smooth((t-.56)/.12):0;dash=lens[i]*(1-out(u))}
-        else if(mode==='phase'){a=smooth((t-.24)/.32)*(.84+.16*Math.sin(t*195+i*3.1))}
-        else if(mode==='drift'){const p=t*Math.PI*2+i*.47;x=Math.sin(p)*3.2;y=Math.cos(p)*2.4;a=.96+.04*Math.sin(t*Math.PI*2)}
-        return {x,y,a,tr,dash};
-      });
-      if(mode==='phase'){
-        const life=Math.sin(Math.PI*clamp((t-.08)/.69)),strength=Math.max(0,life)*(.7+.3*Math.sin(t*90)),decay=1-smooth((t-.53)/.25);
-        c.save();c.translate(30*(1-smooth(t/.62)),0);c.globalAlpha=strength*.82*decay;c.strokeStyle='#a3c7bb';c.lineWidth=3.0;paths.forEach(p=>c.stroke(p));c.restore();
-        c.save();c.translate(-26*(1-smooth(t/.62)),0);c.globalAlpha=strength*.65*decay;c.strokeStyle='#cf9a91';c.lineWidth=3.0;paths.forEach(p=>c.stroke(p));c.restore();
-      }
-      if(mode==='trace'){
-        c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';
-        states.forEach((s,i)=>{c.globalAlpha=s.tr;c.setLineDash([lens[i]]);c.lineDashOffset=s.dash;c.stroke(paths[i])});c.restore();
-      }
-      if(mode==='orbit'){
-        drawOrbits(t);
-        paths.forEach((p,i)=>{
-          const u=clamp((t-(.025+i*.04))/.38);
-          strokePartial(i,u,'#d6f36a',2.15,8);pathHead(i,u,'#eff9b3',3.5);
-          const f=smooth((t-(.53+i*.025))/.13);if(f){c.save();c.globalAlpha=f;c.fillStyle='#edf1eb';c.fill(p);c.restore()}
-        });
-      }
-      else if(mode==='comet'){
-        paths.forEach((p,i)=>{
-          const u=clamp((t-(.02+i*.035))/.45);
-          strokePartial(i,u,'rgba(214,243,106,.25)',10,16);
-          strokePartial(i,u,'#d6f36a',2.4,9);pathHead(i,u,'#efffbd',7.5);
-          const f=smooth((t-.68)/.13);if(f){c.save();c.globalAlpha=f;c.fillStyle='#edf1eb';c.fill(p);c.restore()}
-        });
-      }
-      else if(mode==='raster'){
-        const progress=smooth((t-.03)/.74),scanY=745.83*progress;
-        c.save();c.strokeStyle='rgba(214,243,106,.34)';c.lineWidth=1;
-        for(let y=0;y<scanY;y+=5){c.globalAlpha=.12;c.beginPath();c.moveTo(-40,y);c.lineTo(1420,y);c.stroke()}c.restore();
-        paths.forEach((p,i)=>{const u=clamp((t-(.02+i*.015))/.7);strokePartial(i,u,'rgba(214,243,106,.75)',1.5,0)});
-        c.save();c.beginPath();c.rect(-10,0,1395,scanY);c.clip();c.fillStyle='#edf1eb';paths.forEach(p=>c.fill(p));c.restore();
-        if(progress<1){const g=c.createLinearGradient(0,scanY-18,0,scanY+18);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,.9)');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(-30,scanY-18,1435,36)}
-      }
-      else if(mode==='fragment'){
-        paths.forEach((p,i)=>{
-          const u=clamp((t-(.02+i*.028))/.48),compress=smooth(u/.82);
-          if(u<.86){c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.lineCap='round';c.lineJoin='round';c.globalAlpha=.9;
-            const dash=14+compress*35,gap=Math.max(.4,17*(1-compress));c.setLineDash([dash,gap]);c.lineDashOffset=-t*(110+i*15);c.stroke(p);c.restore();}
-          else{c.save();c.strokeStyle='#d6f36a';c.lineWidth=2.1;c.setLineDash([lens[i],lens[i]]);c.lineDashOffset=lens[i]*(1-out((u-.86)/.14));c.stroke(p);c.restore()}
-          if(u>.88){c.save();c.globalAlpha=smooth((u-.88)/.12);c.fillStyle='#edf1eb';c.fill(p);c.restore()}
-        });
-      }
-      else if(mode==='cascade'){
-        const order=[5,2,4,0,1,3];
-        order.forEach((idx,slot)=>{
-          const delay=.02+slot*.09,u=clamp((t-delay)/.23);
-          strokePartial(idx,u,'#d6f36a',2.3,5);
-          if(u>.78){c.save();c.globalAlpha=smooth((u-.78)/.22);c.fillStyle='#edf1eb';c.fill(paths[idx]);c.restore()}
-          if(u>0&&u<.96)pathHead(idx,u,'#f5ffcf',3.2);
-        });
-      }
-      if(!['orbit','comet','raster','fragment','cascade'].includes(mode))       c.fillStyle='#edf1eb';states.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.globalAlpha=s.a;c.fill(paths[i]);c.restore()});
-      c.restore();
-      let ba=0,by=0;
-      if(mode==='trace'){ba=.8*(1-smooth((t-.84)/.08));by=H*(.11+.76*clamp((t-.1)/.82))}
-      if(mode==='phase'){ba=.45*(1-smooth((t-.52)/.11));by=H*(.22+.55*clamp(t/.75))}
-      if(mode==='raster'){ba=.8*(1-smooth((t-.72)/.1));by=H*(.13+.74*smooth((t-.03)/.74))}
-      if(mode==='comet'){const p=c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.min(W,H)*.32);p.addColorStop(0,'rgba(214,243,106,.06)');p.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=p;c.fillRect(0,0,W,H)}
-      if(ba>0){const g=c.createLinearGradient(W*.08,0,W*.92,0);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,'+(ba*.9)+')');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(W*.08,by,W*.84,2)}
-      drawFilmFinish(t);
-    }
-    window.recordClip=async function(mode,duration){
-      const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';
-      if(!MediaRecorder.isTypeSupported(mime))throw new Error('WebM MediaRecorder is not supported in this browser.');
-      const stream=canvas.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:22000000}),chunks=[];
-      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-      const stopped=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=e=>reject(e.error||new Error('Recorder failed'))});
-      rec.start(250);const start=performance.now();
-      await new Promise(resolve=>{function tick(now){const elapsed=(now-start)/1000;draw(mode,clamp(elapsed/duration));if(elapsed>=duration){rec.stop();resolve()}else requestAnimationFrame(tick)}draw(mode,0);requestAnimationFrame(tick)});
-      await stopped;stream.getTracks().forEach(t=>t.stop());
-      const blob=new Blob(chunks,{type:mime}),buf=await blob.arrayBuffer(),bytes=new Uint8Array(buf);let binary='',step=32768;
-      for(let i=0;i<bytes.length;i+=step)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+step,bytes.length)));
-      return {base64:btoa(binary),size:blob.size};
-    };
-    draw('identity',0);
-    </script></body></html>"""
+def make_page(paths: list[str], width: int, height: int, fps: int) -> str:
+    html = r"""<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b0a}
+canvas{display:block;width:100vw;height:100vh}
+</style></head><body><canvas id="out" width="__W__" height="__H__"></canvas><script>
+const DATA=__PATHS__,W=__W__,H=__H__,FPS=__FPS__;
+const OFF=[[-210,132],[185,-142],[-250,-20],[168,120],[-112,185],[0,-210]];
+const canvas=document.getElementById('out'),c=canvas.getContext('2d',{alpha:false});
+const paths=DATA.map(d=>new Path2D(d));
+const clamp=v=>Math.max(0,Math.min(1,v));
+const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+const ease=v=>1-Math.pow(1-clamp(v),3);
+const noise=document.createElement('canvas');noise.width=320;noise.height=180;
+const nc=noise.getContext('2d'),nd=nc.createImageData(320,180);
+let seed=271828;
+for(let i=0;i<nd.data.length;i+=4){seed=(seed*16807)%2147483647;const n=seed%256;nd.data[i]=n;nd.data[i+1]=n;nd.data[i+2]=n;nd.data[i+3]=38}
+nc.putImageData(nd,0,0);
+function draw(t){
+  const bg=c.createRadialGradient(W*.5,H*.46,H*.04,W*.5,H*.5,W*.72);
+  bg.addColorStop(0,'#17201a');bg.addColorStop(.58,'#101511');bg.addColorStop(1,'#090b0a');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.save();c.strokeStyle='rgba(145,163,147,.055)';c.lineWidth=1;
+  for(let x=0;x<=W;x+=48){c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,H);c.stroke()}
+  for(let y=0;y<=H;y+=48){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke()}
+  c.restore();
+  const scale=W*.71/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
+  const exposure=Math.max(0,1-Math.abs(t-2.45)/.55);
+  c.save();c.translate(x0+Math.sin(t*Math.PI/3)*.7,y0+Math.cos(t*Math.PI/3)*.45);c.scale(scale,scale);
+  paths.forEach((path,i)=>{
+    const u=smooth((t-(.12+i*.105))/1.65),x=OFF[i][0]*(1-ease(u)),y=OFF[i][1]*(1-ease(u));
+    c.save();c.translate(x,y);
+    if(u<.98){c.globalAlpha=.22+.78*ease(u);c.strokeStyle='#a3c7bb';c.lineWidth=2.2;c.stroke(path)}
+    c.globalAlpha=.35+.65*ease(u);c.fillStyle='#edf1eb';c.shadowColor='#d6f36a';c.shadowBlur=exposure*8;c.fill(path);
+    c.restore();
+  });
+  c.restore();
+  if(exposure>0){
+    const y=H*(.18+.64*smooth((t-1.95)/1.0)),g=c.createLinearGradient(W*.12,0,W*.88,0);
+    g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,'+(exposure*.32)+')');g.addColorStop(1,'rgba(214,243,106,0)');
+    c.fillStyle=g;c.fillRect(W*.12,y,W*.76,2);
+  }
+  c.save();c.globalAlpha=.13;c.globalCompositeOperation='screen';c.drawImage(noise,0,0,W,H);c.restore();
+  c.save();c.strokeStyle='rgba(185,201,181,.2)';c.lineWidth=1;c.strokeRect(18.5,18.5,W-37,H-37);
+  c.strokeStyle='rgba(163,199,187,.22)';
+  for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){c.beginPath();c.moveTo(x,y);c.lineTo(x+(x<W/2?18:-18),y);c.stroke()}
+  c.fillStyle='#dce8dc';c.globalAlpha=.16;
+  for(let i=0;i<8;i++){const x=W*(.11+((i*37)%79)/100)+Math.sin(t*1.7+i)*4,y=H*((i*29%89)/100);c.beginPath();c.arc(x,y,1+(i%3)*.35,0,Math.PI*2);c.fill()}
+  c.strokeStyle='rgba(163,199,187,.18)';c.globalAlpha=1;
+  const scan=H*(.12+.76*((t/8)%1));c.beginPath();c.moveTo(W*.08,scan);c.lineTo(W*.92,scan);c.stroke();c.restore();
+}
+window.recordClip=async function(duration){
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  if(!mime)throw new Error('This Chromium build has no WebM MediaRecorder.');
+  const stream=canvas.captureStream(FPS),chunks=[],rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const stopped=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=e=>reject(e.error||new Error('WebM recorder failed'))});
+  rec.start(250);const start=performance.now();
+  await new Promise(resolve=>{function tick(now){const t=(now-start)/1000;draw(Math.min(t,duration));if(t>=duration){rec.stop();resolve()}else requestAnimationFrame(tick)}draw(0);requestAnimationFrame(tick)});
+  await stopped;stream.getTracks().forEach(track=>track.stop());
+  const blob=new Blob(chunks,{type:mime});
+  if(!blob.size)throw new Error('The WebM output is empty.');
+  const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+32768,bytes.length)));
+  return {base64:btoa(binary),size:blob.size,mime};
+};
+draw(0);
+</script></body></html>"""
     return (html.replace("__W__", str(width)).replace("__H__", str(height))
             .replace("__FPS__", str(fps)).replace("__PATHS__", json.dumps(paths)))
 
-def render_one(page, output, duration):
-    print(f"Rendering unified identity sequence ({duration}s WebM)…", flush=True)
-    result = page.evaluate("async duration => await window.recordClip('identity', duration)", duration)
-    target = output / OUTPUT_NAME
-    target.write_bytes(base64.b64decode(result["base64"]))
-    if not target.exists() or target.stat().st_size == 0:
-        raise RuntimeError("WebM render produced an empty file.")
-    print(f"  wrote {target} ({target.stat().st_size/1048576:.2f} MiB)", flush=True)
-
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--output",type=Path,default=ROOT/"renders")
-    p.add_argument("--width",type=int,default=1920);p.add_argument("--height",type=int,default=1080)
-    p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=8.0)
-    a=p.parse_args()
-    if a.width<640 or a.height<360 or a.width%2 or a.height%2:raise ValueError("Use even dimensions of at least 640x360.")
-    if not 1<=a.fps<=60:raise ValueError("FPS must be between 1 and 60.")
-    if not 3<=a.duration<=30:raise ValueError("Duration must be between 3 and 30 seconds.")
-    paths=load_parts();a.output.mkdir(parents=True,exist_ok=True)
-    with sync_playwright() as pw:
-        exe=shutil.which("chromium") or shutil.which("chromium-browser")
-        browser=pw.chromium.launch(headless=True,executable_path=exe,args=["--no-sandbox","--disable-dev-shm-usage"])
-        page=browser.new_page(viewport={"width":a.width,"height":a.height},device_scale_factor=1)
-        page.set_content(make_page(paths,a.width,a.height,a.fps),wait_until="load")
-        render_one(page,a.output,a.duration)
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "renders")
+    parser.add_argument("--width", type=int, default=1920)
+    parser.add_argument("--height", type=int, default=1080)
+    parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--duration", type=float, default=8.0)
+    args = parser.parse_args()
+    if args.width < 640 or args.height < 360 or args.width % 2 or args.height % 2:
+        raise ValueError("Use even dimensions of at least 640x360.")
+    if not 1 <= args.fps <= 60:
+        raise ValueError("FPS must be between 1 and 60.")
+    if not 3 <= args.duration <= 30:
+        raise ValueError("Duration must be between 3 and 30 seconds.")
+    if not shutil.which("chromium") and not shutil.which("chromium-browser"):
+        raise RuntimeError("Install Chromium or run playwright install chromium.")
+    paths = load_parts()
+    args.output.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        executable = shutil.which("chromium") or shutil.which("chromium-browser")
+        browser = playwright.chromium.launch(executable_path=executable, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
+        page.set_content(make_page(paths, args.width, args.height, args.fps), wait_until="load")
+        result = page.evaluate("duration => window.recordClip(duration)", args.duration)
         browser.close()
-    spec={"project":"ELI_LAB Identity Motion","format":"WebM / VP9 with VP8 fallback",
-          "width":a.width,"height":a.height,"fps":a.fps,"duration_seconds":a.duration,
-          "frame_count":int(round(a.fps*a.duration)),"audio":"none",
-          "source":"six source SVG parts verified against combined original logo",
-          "render":OUTPUT_NAME}
-    (a.output/"render-spec.json").write_text(json.dumps(spec,indent=2)+"\n",encoding="utf-8")
-    print("Render complete.")
+    target = args.output / OUTPUT_NAME
+    target.write_bytes(base64.b64decode(result["base64"]))
+    if not target.exists() or not target.stat().st_size:
+        raise RuntimeError("WebM render produced an empty file.")
+    spec = {
+        "project": "ELI_LAB Identity Motion",
+        "format": result["mime"],
+        "width": args.width,
+        "height": args.height,
+        "fps": args.fps,
+        "duration_seconds": args.duration,
+        "frame_count": round(args.fps * args.duration),
+        "audio": "none",
+        "source": "six source SVG parts verified against combined original logo",
+        "render": OUTPUT_NAME,
+    }
+    (args.output / "render-spec.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    print(f"Rendered {target} ({target.stat().st_size / 1048576:.2f} MiB)")
 
-if __name__=="__main__":
-    try:main()
+if __name__ == "__main__":
+    try:
+        main()
     except Exception as exc:
-        print(f"ERROR: {exc}",file=sys.stderr);raise
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise
