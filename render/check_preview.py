@@ -173,6 +173,10 @@ def main() -> None:
             assert boiler_hash != opening_hash, "Recipient scene selection should render a distinct background."
             scene_select.select_option("25")
             assert page.locator("#personalStatus").inner_text() == "SCENE 26 / 26"
+            for scene_index in range(18, 26):
+                scene_select.select_option(str(scene_index))
+                page.wait_for_timeout(40)
+            assert page.locator("#personalStatus").inner_text() == "SCENE 26 / 26"
             scene_select.select_option("18")
             assert page.locator("#personalStatus").inner_text() == "SCENE 19 / 26"
             assert page.locator("#personalDuration").input_value() == "24"
@@ -184,7 +188,8 @@ def main() -> None:
                 page.locator("#personalExport").click()
             scene_download = download_info.value
             assert scene_download.suggested_filename.endswith(".webm"), "Scene render should download as a WebM video."
-            assert "fillText" not in (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0], "Scene canvas must remain free of greeting copy."
+            scene_script = (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0]
+            assert "fillText" not in scene_script and "strokeText" not in scene_script, "Scene canvas must remain free of greeting copy."
 
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
