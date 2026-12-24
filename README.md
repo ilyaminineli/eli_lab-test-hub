@@ -1,13 +1,14 @@
 # ELI_LAB — Modular Motion Studio
 
-Local-first render workspace with independent **Titles**, **Logo**, **Countdown**, and **Scenes** sections.
+Local-first render workspace with independent **Titles**, **Logo**, **Countdown**, **Scenes**, and **Texts** sections.
 
 ## Sections
 
-- **Titles** — bilingual event title compositions, calendar date input, the built-in ELI_LAB SVG, custom SVG import, aspect ratio, palettes, composition presets and title/vector motion.
+- **Titles** — bilingual event title compositions, calendar date input, built-in/custom SVG artwork, aspect ratios, palettes, composition presets and title/vector motion. Every preset now shares the analogue film finish: gate weave, grain, moving dust, fine scratches, registration marks and a restrained light leak. The browser preview and CLI renderer use fixed frame-step capture before encoding.
 - **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
 - **Countdown** — a deterministic New Year / custom countdown renderer with analog clock presets, timezone-aware Japanese date labels, and an evolving 25-second fireworks finale for the New Year / JIHANKI Clock preset.
 - **Scenes** — an independent background-scene library for the spoken New Year address: five main-speech compositions, three place interludes, ten personalized environments, and eight additional intercut plates. All 26 scenes are text-free and retain their original geometric compositions. Their motion is phase-locked to the selected loop period, with snowfall, low fog, drifting dust, light leaks, gate weave, registration drift and muted print colours. The selector is grouped by speech, places, personal greetings and intercuts. The browser renderer exports 1920 × 1080 / 30 fps WebM clips from 2 seconds up to one hour; the selected duration is also the seamless loop period.
+- **Texts** — an independent typographic insert desk with three editable tracks (kicker, primary and secondary), five compositions, six reveal behaviours, scene-plate or matte backgrounds, alignment, scale, vertical placement and grain controls. It exports clean 1920 × 1080 / 30 fps WebM clips up to 120 seconds.
 
 ## Preset architecture
 
