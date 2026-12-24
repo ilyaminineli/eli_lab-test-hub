@@ -313,7 +313,20 @@ function drawScreenFinish(sec){
   for(let i=0;i<3;i++){const x=(i*631+phase*(i+1)*W)%W;c.globalAlpha=.045;c.fillStyle='#e8e9df';c.fillRect(x,0,1,H)}
   const leak=c.createRadialGradient(W*.02,H*.08,0,W*.02,H*.08,W*.72),leakAlpha=.025+.018*(.5+.5*Math.sin(phase*Math.PI*2));
   leak.addColorStop(0,'rgba(211,151,101,'+leakAlpha+')');leak.addColorStop(1,'rgba(211,151,101,0)');
-  c.globalAlpha=1;c.fillStyle=leak;c.fillRect(0,0,W,H);c.restore();
+  c.globalAlpha=1;c.fillStyle=leak;c.fillRect(0,0,W,H)
+  # Film transport: perforations, frame ticks and a travelling exposure line.
+  c.globalCompositeOperation='source-over'
+  for i in range(12):
+    y=H*(.085+i*.075);c.globalAlpha=.17;c.fillStyle='#080a08'
+    c.fillRect(W*.012,y-8,W*.012,16);c.fillRect(W*.976,y-8,W*.012,16)
+    c.strokeStyle='rgba(220,222,210,.22)';c.lineWidth=1
+    c.strokeRect(W*.012,y-8,W*.012,16);c.strokeRect(W*.976,y-8,W*.012,16)
+  c.globalAlpha=.22;c.strokeStyle='rgba(221,224,212,.42)';c.lineWidth=1
+  for i in range(17):
+    x=W*(.12+i*.047);c.beginPath();c.moveTo(x,H*.026);c.lineTo(x,H*(.041 if i%4==0 else .033));c.moveTo(x,H*.974);c.lineTo(x,H*(.959 if i%4==0 else .967));c.stroke()
+  scan_y=H*(.12+.76*phase);c.globalAlpha=.12;c.fillStyle='#e6d5ad';c.fillRect(W*.035,scan_y,W*.93,1)
+  c.globalAlpha=.045+.035*(.5+.5*math.sin(phase*math.pi*2));c.fillStyle='#e6b66d';c.fillRect(0,0,W,H)
+  c.restore();
 }
 
 function draw(sec){
