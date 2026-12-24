@@ -48,19 +48,23 @@ def main() -> None:
                 page.locator(f'.mode-btn[data-mode="{mode}"]').click()
                 page.wait_for_timeout(120)
                 status = page.locator("#logoWebmStatus")
-                with page.expect_download(timeout=45000) as download_info:
-                    page.locator("#logoWebmExport").click()
-                download = download_info.value
+                downloads = []
+                page.on("download", lambda item: downloads.append(item))
+                page.locator("#logoWebmExport").click()
                 page.wait_for_function(
-                    "() => document.querySelector('#logoWebmStatus').textContent.startsWith('READY') "
-                    "|| document.querySelector('#logoWebmStatus').textContent.startsWith('EXPORT FAILED')",
+                    "() => { const s=document.querySelector('#logoWebmStatus').textContent; "
+                    "return s.startsWith('READY') || s.startsWith('EXPORT FAILED') "
+                    "|| s.startsWith('FRAME DEADLINE') || s.startsWith('TAB HIDDEN') "
+                    "|| s.startsWith('FRAME-CONTROLLED'); }",
                     timeout=45000,
                 )
                 state = status.inner_text()
                 if not state.startswith("READY"):
                     raise RuntimeError(f"{mode} WebM export failed: {state}")
+                if len(downloads) != 1:
+                    raise RuntimeError(f"{mode} WebM export reported READY without one download.")
                 target = args.output / f"eli-lab-logo-{mode}.webm"
-                download.save_as(target)
+                downloads[0].save_as(target)
                 if not target.exists() or not target.stat().st_size:
                     raise RuntimeError(f"{mode} WebM output is empty.")
                 rendered.append({
