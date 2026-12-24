@@ -2081,6 +2081,26 @@
       .personal-caption strong{display:block;margin-top:7px;font:500 15px var(--display);color:var(--ink)}
       .personal-caption p{margin:0;color:#9ba59d;font-size:10px;line-height:1.7}
       @media(max-width:560px){.personal-head{align-items:flex-start;flex-direction:column}.personal-toolbar{align-items:flex-start;flex-direction:column}.personal-caption{grid-template-columns:1fr}}
+      .text-studio{margin:22px 0 54px;border:1px solid var(--line);background:#0d100e;box-shadow:0 24px 70px #0004}
+      .text-studio-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:21px 22px 18px;border-bottom:1px solid var(--line);background:#111613}
+      .text-studio-head h2{font:500 clamp(25px,3.2vw,39px)/1 var(--display);letter-spacing:-.065em;margin:8px 0 7px}
+      .text-studio-head h2 span{color:var(--acid)}
+      .text-studio-head p{margin:0;max-width:660px;color:#9ba59d;font-size:10px;line-height:1.7}
+      .text-monitor{width:100%;max-width:1155px;aspect-ratio:16/9;margin:0 auto;background:#080b0a;overflow:hidden}
+      .text-monitor canvas{width:100%;height:100%;display:block}
+      .text-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px 18px;background:#0e120f;border-top:1px solid var(--line)}
+      .text-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+      .text-field label{font-size:8px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+      .text-field input,.text-field select,.text-field textarea{width:100%;min-width:0;border:1px solid #303a33;background:#0b0f0c;color:var(--ink);padding:10px 11px;font:11px var(--mono);border-radius:0}
+      .text-field textarea{min-height:82px;resize:vertical;line-height:1.5}
+      .text-field input:focus,.text-field select:focus,.text-field textarea:focus{outline:1px solid var(--acid);border-color:var(--acid)}
+      .text-field input[type="range"]{padding:0;accent-color:var(--acid)}
+      .text-copy-grid{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:14px;padding:16px 18px}
+      .text-note{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.7}
+      .text-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#111613}
+      .text-toolbar-group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+      @media(max-width:850px){.text-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.text-copy-grid{grid-template-columns:1fr 1fr}.text-copy-grid .text-field:nth-child(2){grid-column:span 2}}
+      @media(max-width:560px){.text-studio-head{align-items:flex-start;flex-direction:column}.text-controls,.text-copy-grid{grid-template-columns:1fr}.text-copy-grid .text-field:nth-child(2){grid-column:auto}.text-toolbar{align-items:flex-start;flex-direction:column}}
       .title-field input[type="date"] {
         color-scheme: dark;
         accent-color: var(--acid);
@@ -2151,6 +2171,16 @@
           aria-selected="false"
         >
           04 / SCENES
+        </button>
+        <button
+          class="tool-tab"
+          type="button"
+          role="tab"
+          data-tool-tab="texts"
+          aria-controls="panel-texts"
+          aria-selected="false"
+        >
+          05 / TEXTS
         </button>
       </nav>
       <section
@@ -3028,6 +3058,116 @@
             <span class="title-status" id="personalExportStatus">SEAMLESS LOOP / 24 SEC</span>
           </div>
           <div class="countdown-note">BACKGROUND PLATES ONLY / NO TITLES · NO NAMES · NO SPOKEN TEXT. WEBM EXPORT / 1920 × 1080 / 30 FPS. SELECTED DURATION IS ALSO THE LOOP PERIOD.</div>
+        </section>
+      </section>
+      <section class="tool-panel" id="panel-texts" data-tool-panel="texts" role="tabpanel" hidden>
+        <section class="text-studio" aria-label="Analogue text insert studio">
+          <div class="text-studio-head">
+            <div>
+              <div class="kicker">05 / TYPOGRAPHIC INSERTS</div>
+              <h2>Text <span>Studio</span></h2>
+              <p>Build animated text inserts over the selected 04 / SCENES plate or a clean archive ground. Independent kicker, primary and secondary tracks; analogue registration, raster, typewriter and mechanical reveals. Text remains editable and exportable as a clean visual master.</p>
+            </div>
+            <div class="countdown-state" id="textState">TEXT INSERT / READY</div>
+          </div>
+          <div class="text-monitor"><canvas id="textCanvas" width="1920" height="1080" aria-label="Animated analogue text insert preview"></canvas></div>
+          <div class="text-toolbar">
+            <div class="text-toolbar-group">
+              <button class="title-btn primary" id="textPlay" type="button">Ⅱ PAUSE</button>
+              <button class="title-btn" id="textReplay" type="button">↻ RESTART</button>
+              <span class="title-status" id="textReadout">00:00 / 08:00</span>
+            </div>
+            <div class="text-toolbar-group">
+              <label class="title-status" for="textBackdrop">BACKGROUND</label>
+              <select class="title-select" id="textBackdrop">
+                <option value="scene" selected>04 / SCENES — SELECTED PLATE</option>
+                <option value="archive">DARK ARCHIVE GROUND</option>
+                <option value="paper">PAPER / MATTE GROUND</option>
+                <option value="oxide">OXIDE / DARK GROUND</option>
+              </select>
+              <label class="title-status" for="textDuration">DURATION</label>
+              <input id="textDuration" type="number" min="2" max="120" value="8" style="width:68px;border:1px solid #303a33;background:#0b0f0c;color:var(--ink);padding:9px;font:11px var(--mono)" />
+              <span class="title-status">SEC</span>
+              <button class="title-btn primary" id="textExport" type="button">↓ RENDER WEBM</button>
+            </div>
+          </div>
+          <div class="text-controls">
+            <div class="text-field">
+              <label for="textStyle">COMPOSITION</label>
+              <select id="textStyle">
+                <option value="archive" selected>01 / ARCHIVE PLATE</option>
+                <option value="center">02 / CENTER REGISTER</option>
+                <option value="terminal">03 / TERMINAL SLATE</option>
+                <option value="lower">04 / LOWER THIRD</option>
+                <option value="caption">05 / CAPTION STRIP</option>
+              </select>
+            </div>
+            <div class="text-field">
+              <label for="textMotion">TEXT MOTION</label>
+              <select id="textMotion">
+                <option value="register" selected>01 / REGISTRATION SNAP</option>
+                <option value="raster">02 / RASTER EXPOSURE</option>
+                <option value="type">03 / TYPEWRITER</option>
+                <option value="mechanical">04 / MECHANICAL LINES</option>
+                <option value="slide">05 / PAPER SLIDE</option>
+                <option value="dissolve">06 / SOFT DISSOLVE</option>
+              </select>
+            </div>
+            <div class="text-field">
+              <label for="textAlign">ALIGNMENT</label>
+              <select id="textAlign">
+                <option value="left" selected>LEFT</option>
+                <option value="center">CENTER</option>
+                <option value="right">RIGHT</option>
+              </select>
+            </div>
+            <div class="text-field">
+              <label for="textScale">PRIMARY SCALE</label>
+              <input id="textScale" type="range" min="48" max="150" value="100" />
+            </div>
+            <div class="text-field">
+              <label for="textPosition">VERTICAL POSITION</label>
+              <input id="textPosition" type="range" min="25" max="78" value="61" />
+            </div>
+            <div class="text-field">
+              <label for="textPalette">INK / SIGNAL</label>
+              <select id="textPalette">
+                <option value="paper" selected>MATTE PAPER</option>
+                <option value="signal">SIGNAL LIME</option>
+                <option value="oxide">OXIDE</option>
+                <option value="amber">AMBER</option>
+                <option value="mono">MONOCHROME</option>
+              </select>
+            </div>
+            <div class="text-field">
+              <label for="textGrain">FILM GRAIN</label>
+              <input id="textGrain" type="range" min="0" max="100" value="42" />
+            </div>
+            <div class="text-field">
+              <label for="textFrame">FRAME / REGISTER</label>
+              <select id="textFrame">
+                <option value="full" selected>FULL FRAME</option>
+                <option value="corners">CORNER MARKS</option>
+                <option value="none">NO FRAME</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-copy-grid">
+            <div class="text-field">
+              <label for="textKicker">TRACK 01 / KICKER</label>
+              <input id="textKicker" type="text" value="ELI_LAB / NEW YEAR 2027" maxlength="64" />
+            </div>
+            <div class="text-field">
+              <label for="textPrimary">TRACK 02 / PRIMARY TEXT</label>
+              <textarea id="textPrimary" maxlength="180">The things we make
+remain with us.</textarea>
+            </div>
+            <div class="text-field">
+              <label for="textSecondary">TRACK 03 / SECONDARY TEXT</label>
+              <input id="textSecondary" type="text" value="A YEAR OF MAKING, MEETING AND MOVING FORWARD" maxlength="120" />
+            </div>
+          </div>
+          <div class="text-note" id="textExportStatus">1920 × 1080 / 30 FPS / WEBM. Each track enters in sequence; the final hold and exit are included in the selected clip duration. The scene background follows the selected 04 / SCENES plate.</div>
         </section>
       </section>
       <footer class="bottom">
@@ -5881,6 +6021,231 @@
       })();
     </script>
 
+    <script>
+      (() => {
+        const canvas=document.getElementById("textCanvas");
+        if(!canvas)return;
+        const ctx=canvas.getContext("2d",{alpha:false});
+        const sceneCanvas=document.getElementById("personalCanvas");
+        const sceneSelect=document.getElementById("personalRecipient");
+        const backdrop=document.getElementById("textBackdrop");
+        const style=document.getElementById("textStyle");
+        const motion=document.getElementById("textMotion");
+        const align=document.getElementById("textAlign");
+        const scale=document.getElementById("textScale");
+        const position=document.getElementById("textPosition");
+        const palette=document.getElementById("textPalette");
+        const grain=document.getElementById("textGrain");
+        const frame=document.getElementById("textFrame");
+        const kicker=document.getElementById("textKicker");
+        const primary=document.getElementById("textPrimary");
+        const secondary=document.getElementById("textSecondary");
+        const durationInput=document.getElementById("textDuration");
+        const play=document.getElementById("textPlay");
+        const exportButton=document.getElementById("textExport");
+        const state=document.getElementById("textState");
+        const readout=document.getElementById("textReadout");
+        const exportStatus=document.getElementById("textExportStatus");
+        const W=canvas.width,H=canvas.height,FPS=30;
+        const clamp=v=>Math.max(0,Math.min(1,v));
+        const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+        const out=v=>1-Math.pow(1-clamp(v),3);
+        const inks={
+          paper:{paper:"#e8e9df",secondary:"#b9c0b8",accent:"#d4d9ce",ground:"#111411"},
+          signal:{paper:"#eef2e7",secondary:"#c6d3b8",accent:"#d6f36a",ground:"#090d0a"},
+          oxide:{paper:"#eee3dc",secondary:"#c9aaa0",accent:"#d78f7d",ground:"#110d0d"},
+          amber:{paper:"#f0e7d6",secondary:"#cdb98e",accent:"#e6b66d",ground:"#100d08"},
+          mono:{paper:"#e6e9e8",secondary:"#aeb9b9",accent:"#d4dcdf",ground:"#090c0e"}
+        };
+        let started=performance.now(),elapsed=0,paused=false,raf=0,recording=false,captureTrack=null;
+        const noise=document.createElement("canvas");noise.width=256;noise.height=144;
+        const nc=noise.getContext("2d"),nd=nc.createImageData(noise.width,noise.height);
+        let seed=173;
+        for(let i=0;i<nd.data.length;i+=4){seed=(seed*16807)%2147483647;const v=seed%256;nd.data[i]=v;nd.data[i+1]=v;nd.data[i+2]=v;nd.data[i+3]=255}
+        nc.putImageData(nd,0,0);
+        const noisePattern=ctx.createPattern(noise,"repeat");
+        function wrapLines(value,maxWidth,font){
+          ctx.font=font;
+          const result=[];
+          String(value||"").split("\n").forEach(paragraph=>{
+            const words=paragraph.split(/\s+/).filter(Boolean);
+            if(!words.length){result.push("");return}
+            let line="";
+            for(const word of words){
+              const next=line?line+" "+word:word;
+              if(line&&ctx.measureText(next).width>maxWidth){result.push(line);line=word}else line=next;
+            }
+            result.push(line);
+          });
+          return result;
+        }
+        function drawTracked(text,x,y,tracking,alignMode){
+          const chars=[...text],width=chars.reduce((sum,ch)=>sum+ctx.measureText(ch).width,0)+Math.max(0,chars.length-1)*tracking;
+          let cursor=alignMode==="center"?x-width/2:alignMode==="right"?x-width:x;
+          for(const ch of chars){ctx.fillText(ch,cursor,y);cursor+=ctx.measureText(ch).width+tracking}
+        }
+        function drawGround(sec,ink){
+          if(backdrop.value==="scene"&&sceneCanvas){ctx.drawImage(sceneCanvas,0,0,W,H);return}
+          ctx.fillStyle=ink.ground;ctx.fillRect(0,0,W,H);
+          const g=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,W*.78);
+          g.addColorStop(0,backdrop.value==="paper"?"#292e28":ink.ground);
+          g.addColorStop(1,ink.ground);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+          ctx.strokeStyle="rgba(190,205,190,.055)";ctx.lineWidth=1;
+          for(let x=0;x<W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+          for(let y=0;y<H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+          ctx.strokeStyle=ink.accent+"44";ctx.strokeRect(W*.055,H*.06,W*.89,H*.88);
+          for(const [x,y,sx,sy] of [[W*.055,H*.06,1,1],[W*.945,H*.06,-1,1],[W*.055,H*.94,1,-1],[W*.945,H*.94,-1,-1]]){
+            ctx.beginPath();ctx.moveTo(x+sx*24,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*24);ctx.stroke();
+          }
+        }
+        function drawFrame(ink){
+          if(frame.value==="none")return;
+          ctx.save();ctx.strokeStyle=ink.accent+"66";ctx.lineWidth=2;
+          const x=W*.055,y=H*.06,w=W*.89,h=H*.88;
+          if(frame.value==="full")ctx.strokeRect(x,y,w,h);
+          for(const [cx,cy,sx,sy] of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){
+            ctx.beginPath();ctx.moveTo(cx+sx*28,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+sy*28);ctx.stroke();
+          }
+          ctx.restore();
+        }
+        function drawTextTrack(text,x,y,maxWidth,size,color,mode,phase,alignMode,tracking=0,lineGap=1.2){
+          if(!text)return;
+          const font='500 '+size+'px "Space Grotesk","Noto Sans",Arial,sans-serif';
+          const lines=wrapLines(text,maxWidth,font),lineHeight=size*lineGap;
+          const total=lines.length;
+          ctx.save();ctx.font=font;ctx.textBaseline="middle";ctx.textAlign="left";
+          const echo=mode==="register";
+          lines.forEach((line,i)=>{
+            const local=clamp((phase-i*.12)/.76);
+            if(local<=0)return;
+            const yy=y+(i-(total-1)/2)*lineHeight;
+            const progress=out(local),width=ctx.measureText(line).width+Math.max(0,line.length-1)*tracking;
+            const xx=alignMode==="center"?x:alignMode==="right"?x-width:x;
+            if(echo&&local<1){
+              ctx.globalAlpha=.35*(1-local);ctx.fillStyle="#b9d8d0";drawTracked(line,xx-8*(1-local),yy,tracking, "left");
+              ctx.globalAlpha=.25*(1-local);ctx.fillStyle=inkOxide();drawTracked(line,xx+8*(1-local),yy,tracking,"left");
+            }
+            ctx.globalAlpha=progress;ctx.fillStyle=color;
+            if(mode==="raster"){
+              ctx.save();ctx.beginPath();ctx.rect(xx-8,yy-size*.65,Math.max(0,width*progress),size*1.3);ctx.clip();
+              drawTracked(line,xx,yy,tracking,"left");ctx.restore();
+              if(local<1){ctx.globalAlpha=.75;ctx.fillStyle=inkAccent();ctx.fillRect(xx-8+width*progress,yy-size*.66,Math.max(3,size*.025),size*1.32)}
+            }else if(mode==="type"){
+              const count=Math.ceil(line.length*progress);
+              drawTracked(line.slice(0,count),xx,yy,tracking,"left");
+              if(local>.1&&local<.96){ctx.globalAlpha=.85;ctx.fillRect(xx+Math.min(width,ctx.measureText(line.slice(0,count)).width+count*tracking)+5,yy-size*.48,3,size*.9)}
+            }else if(mode==="mechanical"){
+              ctx.globalAlpha=progress;ctx.save();ctx.beginPath();ctx.rect(xx-8,yy-size*.68,width*progress+16,size*1.36);ctx.clip();
+              drawTracked(line,xx,yy,tracking,"left");ctx.restore();
+            }else if(mode==="slide"){
+              ctx.globalAlpha=progress;drawTracked(line,xx,yy+(1-progress)*32,tracking,"left");
+            }else{
+              ctx.globalAlpha=progress;drawTracked(line,xx,yy,tracking,"left");
+            }
+          });
+          ctx.restore();
+        }
+        let activeInk=null;
+        function inkOxide(){return "#d78f7d"}
+        function inkAccent(){return activeInk?activeInk.accent:"#d6f36a"}
+        function draw(sec){
+          const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));
+          const ink=inks[palette.value]||inks.paper;activeInk=ink;
+          const gateX=Math.sin(sec*2.1)*1.35,gateY=Math.sin(sec*1.7)*.8;
+          ctx.save();ctx.translate(gateX,gateY);
+          drawGround(sec,ink);
+          const layout=style.value,alignMode=layout==="center"?"center":align.value;
+          const x=layout==="center"?W*.5:layout==="terminal"?W*.13:layout==="caption"?W*.09:alignMode==="right"?W*.87:alignMode==="center"?W*.5:W*.13;
+          const y=H*(Number(position.value)/100);
+          if(layout==="terminal"||layout==="caption"){
+            ctx.strokeStyle=ink.accent+"88";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.09,y-H*.17);ctx.lineTo(W*.91,y-H*.17);ctx.stroke();
+            if(layout==="terminal"){ctx.beginPath();ctx.moveTo(W*.09,y+H*.19);ctx.lineTo(W*.91,y+H*.19);ctx.stroke()}
+            else{ctx.fillStyle="#05070699";ctx.fillRect(0,y-H*.22,W,H*.43)}
+          }
+          const intro=clamp((sec-.18)/1.05),exit=clamp((duration-sec-.45)/.7),phase=intro;
+          const motionMode=motion.value;
+          const primaryScale=Number(scale.value)/100;
+          const mainSize=Math.min(W*.064,H*.12)*primaryScale;
+          const secondarySize=Math.min(W*.022,H*.04);
+          const kickerSize=Math.min(W*.013,H*.023);
+          const mainMax=layout==="center"?W*.82:W*.76;
+          const motionOffset=motionMode==="slide"?(1-out(phase))*W*.035:0;
+          const textX=x+motionOffset;
+          const kPhase=clamp((sec-.02)/.75),sPhase=clamp((sec-.55)/.9);
+          ctx.globalAlpha=exit;
+          ctx.fillStyle=ink.accent;ctx.font='500 '+kickerSize+'px "DM Mono",monospace';ctx.textBaseline="middle";
+          const kickerAlign=alignMode;
+          if(kicker.value)drawTracked(kicker.value,textX,y-H*.17,Math.max(1,kickerSize*.16),kickerAlign);
+          drawTextTrack(primary.value,textX,y,mainMax,mainSize,ink.paper,motionMode,phase,alignMode,Math.max(0,mainSize*.012),1.18);
+          ctx.globalAlpha=exit*.85;ctx.fillStyle=ink.secondary;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
+          if(secondary.value)drawTracked(secondary.value,textX,y+H*.16,Math.max(1,secondarySize*.1),alignMode);
+          if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=ink.accent;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
+          if(layout==="archive"){
+            ctx.globalAlpha=.55;ctx.fillStyle=ink.secondary;ctx.font='400 15px "DM Mono",monospace';
+            ctx.textAlign="right";ctx.fillText("ELI_LAB / TEXT INSERT",W*.87,H*.91);
+          }
+          drawFrame(ink);
+          ctx.restore();
+          // Analogue finish: restrained grain, floating dust, gate scratches and light leak.
+          const amount=Number(grain.value)/100;
+          ctx.save();ctx.globalAlpha=amount*.075;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=noisePattern;ctx.fillRect(0,0,W,H);ctx.restore();
+          ctx.save();ctx.globalCompositeOperation="screen";
+          for(let i=0;i<24;i++){const x=(i*317+sec*(4+(i%4))*9)%W,y=(i*197+sec*(2+(i%3))*5)%H;ctx.globalAlpha=amount*(.08+(i%4)*.025);ctx.fillStyle="#e9eee6";ctx.fillRect(x,y,1+(i%2),1+(i%2))}
+          for(let i=0;i<3;i++){const x=(i*631+sec*(8+i*2))%W;ctx.globalAlpha=amount*.12;ctx.fillStyle="#e8e9df";ctx.fillRect(x,0,1,H)}
+          const leak=ctx.createRadialGradient(W*.02,H*.1,0,W*.02,H*.1,W*.7);leak.addColorStop(0,"rgba(212,155,105,"+(amount*(.10+.04*Math.sin(sec*1.7))+")");leak.addColorStop(1,"rgba(212,155,105,0)");ctx.globalAlpha=1;ctx.fillStyle=leak;ctx.fillRect(0,0,W,H);
+          ctx.restore();
+          readout.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(Math.floor(sec%60)).padStart(2,"0")+" / "+String(Math.floor(duration/60)).padStart(2,"0")+":"+String(Math.floor(duration%60)).padStart(2,"0");
+        }
+        function tick(now){if(!paused)elapsed=(now-started)/1000;draw(elapsed);raf=requestAnimationFrame(tick)}
+        function restart(){elapsed=0;started=performance.now();draw(0);paused=false;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}
+        play.addEventListener("click",()=>{paused=!paused;if(paused){play.textContent="▶ RESUME";state.textContent="TEXT INSERT / HOLD"}else{started=performance.now()-elapsed*1000;play.textContent="Ⅱ PAUSE";state.textContent="TEXT INSERT / PLAYING"}});
+        document.getElementById("textReplay").addEventListener("click",restart);
+        [backdrop,style,motion,align,scale,position,palette,grain,frame,kicker,primary,secondary].forEach(el=>el.addEventListener("input",()=>draw(elapsed)));
+        durationInput.addEventListener("change",()=>{durationInput.value=String(Math.max(2,Math.min(120,Number(durationInput.value)||8)));draw(elapsed)});
+        backdrop.addEventListener("change",()=>draw(elapsed));
+        if(sceneSelect){
+          const textScene=document.createElement("select");textScene.id="textSceneMirror";textScene.className="title-select";textScene.setAttribute("aria-label","Scene plate source");
+          [...sceneSelect.options].forEach(opt=>{const copy=document.createElement("option");copy.value=opt.value;copy.textContent=opt.textContent;textScene.appendChild(copy)});
+          textScene.value=sceneSelect.value;
+          const label=document.createElement("label");label.className="title-status";label.htmlFor="textSceneMirror";label.textContent="SCENE PLATE";
+          document.querySelector("#panel-texts .text-toolbar-group").prepend(textScene,label);
+          textScene.addEventListener("change",()=>{sceneSelect.value=textScene.value;sceneSelect.dispatchEvent(new Event("change",{bubbles:true}));draw(elapsed)});
+          sceneSelect.addEventListener("change",()=>{textScene.value=sceneSelect.value;draw(elapsed)});
+        }
+        async function renderWebm(){
+          if(recording)return;
+          const duration=Math.max(2,Math.min(120,Number(durationInput.value)||8));
+          durationInput.value=String(duration);
+          if(!canvas.captureStream||typeof MediaRecorder==="undefined"){exportStatus.textContent="WEBM NOT SUPPORTED";return}
+          let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
+          if(!track||!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(FPS);track=null}
+          captureTrack=track&&track.requestFrame?track:null;
+          const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
+          if(!mime){stream.getTracks().forEach(t=>t.stop());exportStatus.textContent="NO WEBM CODEC";return}
+          const chunks=[];const resumeAfter=!paused;
+          try{
+            const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
+            recording=true;paused=false;play.disabled=true;exportButton.disabled=true;play.textContent="RENDERING";state.textContent="RENDER / "+duration+" SEC";
+            cancelAnimationFrame(raf);recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+            const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
+            recorder.start(250);
+            for(let i=0;i<Math.round(duration*FPS);i++){
+              draw(i/FPS);if(captureTrack)captureTrack.requestFrame();
+              await new Promise(resolve=>setTimeout(resolve,1000/FPS));
+            }
+            if(recorder.state!=="inactive")recorder.stop();await stopped;
+            const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
+            link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+            exportStatus.textContent="RENDER READY / "+duration+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
+          }catch(e){exportStatus.textContent="RENDER FAILED / "+(e.message||"UNKNOWN ERROR")}
+          finally{stream.getTracks().forEach(t=>t.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;exportButton.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";state.textContent=paused?"TEXT INSERT / HOLD":"TEXT INSERT / PLAYING";if(resumeAfter){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}}
+        }
+        exportButton.addEventListener("click",renderWebm);
+        const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if(reduce){paused=true;play.textContent="▶ RESUME";state.textContent="TEXT INSERT / REDUCED MOTION"}
+        draw(0);if(!paused)raf=requestAnimationFrame(tick);
+      })();
+    </script>
     <script>
       (() => {
         const tabs = [...document.querySelectorAll("[data-tool-tab]")];
