@@ -279,11 +279,13 @@ def main() -> None:
             assert page.locator('[data-palette="signal"]').get_attribute("aria-pressed") == "true"
             canvas_hash = page.locator("#logoCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.25,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             assert canvas_hash != 0, "Unified Logo canvas must render visible pixels."
-            with page.expect_download(timeout=30000) as logo_download_info:
-                page.locator("#logoWebmExport").click()
-            logo_download = logo_download_info.value
-            assert logo_download.suggested_filename == "eli-lab-logo-identity.webm"
-            assert page.locator("#logoWebmStatus").inner_text().startswith("READY"), "Logo WebM render should finish cleanly."
+            logo_downloads = []
+            page.on("download", lambda download: logo_downloads.append(download))
+            page.locator("#logoWebmExport").click()
+            page.wait_for_function("(() => { const s=document.querySelector('#logoWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('EXPORT FAILED') || s.startsWith('WEBM NOT') || s.startsWith('WEBM ENCODER'); })()", timeout=30000)
+            logo_status = page.locator("#logoWebmStatus").inner_text()
+            assert logo_status.startswith("READY"), "Logo WebM render failed: " + logo_status
+            assert len(logo_downloads) == 1 and logo_downloads[0].suggested_filename == "eli-lab-logo-identity.webm", "Logo WebM download did not complete."
             assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
             browser.close()
     finally:
