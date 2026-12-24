@@ -236,10 +236,13 @@ def main() -> None:
             page.wait_for_timeout(250)
             title_after = page.locator("#titleCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             assert title_after != title_before, "Title analogue finishing should animate."
-            with page.expect_download(timeout=20000) as title_download_info:
-                page.locator("#titleWebmExport").click()
-            title_download = title_download_info.value
-            assert title_download.suggested_filename.endswith(".webm"), "Title master should export to WebM."
+            title_downloads = []
+            page.on("download", lambda download: title_downloads.append(download))
+            page.locator("#titleWebmExport").click()
+            page.wait_for_function("(() => { const s=document.querySelector('#titleWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('RENDER FAILED') || s.startsWith('NO WEBM') || s.startsWith('WEBM NOT'); })()", timeout=20000)
+            title_render_status = page.locator("#titleWebmStatus").inner_text()
+            assert title_render_status.startswith("READY"), "Title WebM render failed: " + title_render_status
+            assert len(title_downloads) == 1 and title_downloads[0].suggested_filename.endswith(".webm"), "Title WebM download did not complete."
             page.locator('[data-tool-tab="logo"]').click()
             assert page.locator("#panel-logo").is_visible()
 
