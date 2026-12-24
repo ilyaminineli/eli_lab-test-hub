@@ -6340,12 +6340,18 @@ remain with us.</textarea>
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
             recorder.start(250);
-            const frames=Math.round(duration*FPS);
-            for(let i=0;i<frames;i++){
-              elapsed=i/FPS;draw(elapsed);
-              await new Promise(resolve=>setTimeout(resolve,1000/FPS));
-            }
-            if(recorder.state!=="inactive")recorder.stop();
+            await new Promise((resolve,reject)=>{
+              const recordStart=performance.now();
+              function frame(now){
+                try{
+                  elapsed=Math.min(duration,(now-recordStart)/1000);
+                  draw(elapsed);
+                  if(elapsed>=duration){if(recorder.state!=="inactive")recorder.stop();resolve()}
+                  else requestAnimationFrame(frame);
+                }catch(error){reject(error)}
+              }
+              draw(0);requestAnimationFrame(frame);
+            });
             await stopped;
             const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");
             link.href=url;link.download="eli-lab-text-insert-"+style.value+"-"+duration+"s.webm";
