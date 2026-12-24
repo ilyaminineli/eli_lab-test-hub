@@ -106,6 +106,16 @@ def main() -> None:
             assert "--countdown-seconds 30" in page.locator("#countdownExportCommand").inner_text(), "Export duration must match the date pair."
             expected_target_utc = page.locator("#countdownTarget").evaluate("(el) => new Date(el.value).toISOString().replace('.000Z','Z')")
             assert expected_target_utc in page.locator("#countdownExportCommand").inner_text(), "Export target must match the local target instant."
+            page.locator("#countdownLeadIn").fill("00:00:01")
+            page.locator("#countdownLeadIn").dispatch_event("change")
+            page.locator("#countdownHold").fill("1")
+            with page.expect_download(timeout=20000) as countdown_download_info:
+                page.locator("#countdownWebmExport").click()
+            countdown_download = countdown_download_info.value
+            assert countdown_download.suggested_filename.endswith(".webm"), "Countdown should export a browser WebM."
+            assert page.locator("#countdownWebmStatus").inner_text().startswith("READY"), "Countdown WebM render should finish cleanly."
+            page.locator("#countdownLeadIn").fill("00:00:30")
+            page.locator("#countdownLeadIn").dispatch_event("change")
             # The target is the fixed anchor. Duration changes move only the start.
             page.locator("#countdownLeadIn").fill("00:01:00")
             page.locator("#countdownLeadIn").dispatch_event("change")
@@ -156,9 +166,9 @@ def main() -> None:
             assert page.locator("#panel-scenes").is_visible()
             assert page.locator("#panel-countdown").is_hidden(), "Scenes must be independent of Countdown."
             scene_select = page.locator("#personalRecipient")
-            assert scene_select.locator("option").count() == 26, "Expected 26 speech, place, personal and intercut scenes."
-            assert scene_select.locator("optgroup").count() == 4, "Scenes should be grouped by speech, places, personal greetings and intercuts."
-            assert page.locator("#personalStatus").inner_text() == "SCENE 01 / 26"
+            assert scene_select.locator("option").count() == 36, "Expected 36 speech, place, personal, intercut and art-insert scenes."
+            assert scene_select.locator("optgroup").count() == 5, "Scenes should be grouped by speech, places, personal greetings, intercuts and art inserts."
+            assert page.locator("#personalStatus").inner_text() == "SCENE 01 / 36"
             scene_canvas = page.locator("#personalCanvas")
             def scene_hash() -> int:
                 return scene_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
@@ -167,16 +177,16 @@ def main() -> None:
             moving_hash = scene_hash()
             assert moving_hash != opening_hash, "Scene backgrounds should animate continuously."
             scene_select.select_option("10")
-            assert page.locator("#personalStatus").inner_text() == "SCENE 11 / 26"
+            assert page.locator("#personalStatus").inner_text() == "SCENE 11 / 36"
             page.wait_for_timeout(1000)
             boiler_hash = scene_hash()
             assert boiler_hash != opening_hash, "Recipient scene selection should render a distinct background."
-            scene_select.select_option("25")
-            assert page.locator("#personalStatus").inner_text() == "SCENE 26 / 26"
-            for scene_index in range(18, 26):
+            scene_select.select_option("35")
+            assert page.locator("#personalStatus").inner_text() == "SCENE 36 / 36"
+            for scene_index in range(26, 36):
                 scene_select.select_option(str(scene_index))
                 page.wait_for_timeout(40)
-            assert page.locator("#personalStatus").inner_text() == "SCENE 26 / 26"
+            assert page.locator("#personalStatus").inner_text() == "SCENE 36 / 36"
             scene_select.select_option("18")
             assert page.locator("#personalStatus").inner_text() == "SCENE 19 / 26"
             assert page.locator("#personalDuration").input_value() == "24"
@@ -194,8 +204,17 @@ def main() -> None:
             page.locator('[data-tool-tab="texts"]').click()
             assert page.locator("#panel-texts").is_visible()
             assert page.locator("#panel-scenes").is_hidden(), "Texts must be an independent desk."
-            assert page.locator("#textSceneMirror option").count() == 26
-            assert page.locator("#textSceneMirror optgroup").count() == 4
+            assert page.locator("#textSceneMirror option").count() == 36
+            assert page.locator("[data-text-sample-style]").count() == 5, "Texts should expose all five comparison compositions."
+            page.locator("#textCompareReset").click()
+            assert page.locator("#textKicker").input_value() == "NEW YEAR / 2027"
+            assert page.locator("#textPrimary").input_value() == "Happy New Year, my friends."
+            assert page.locator("#textSecondary").input_value() == "あけましておめでとうございます"
+            for sample_style in ("archive", "center", "terminal", "lower", "caption"):
+                page.locator(f'[data-text-sample-style="{sample_style}"]').click()
+                assert page.locator("#textStyle").input_value() == sample_style
+                assert page.locator("#textPrimary").input_value() == "Happy New Year, my friends."
+            assert page.locator("#textSceneMirror optgroup").count() == 5
             page.locator("#textPrimary").fill("A different kind of signal")
             page.locator("#textMotion").select_option("type")
             page.locator("#textStyle").select_option("archive")
