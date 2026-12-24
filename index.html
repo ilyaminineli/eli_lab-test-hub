@@ -6139,8 +6139,8 @@ remain with us.</textarea>
             const progress=out(local),width=ctx.measureText(line).width+Math.max(0,line.length-1)*tracking;
             const xx=alignMode==="center"?x:alignMode==="right"?x-width:x;
             if(echo&&local<1){
-              ctx.globalAlpha=.35*(1-local);ctx.fillStyle="#b9d8d0";drawTracked(line,xx-8*(1-local),yy,tracking, "left");
-              ctx.globalAlpha=.25*(1-local);ctx.fillStyle=inkOxide();drawTracked(line,xx+8*(1-local),yy,tracking,"left");
+              ctx.globalAlpha=.35*(1-local)*opacity;ctx.fillStyle="#b9d8d0";drawTracked(line,xx-8*(1-local),yy,tracking, "left");
+              ctx.globalAlpha=.25*(1-local)*opacity;ctx.fillStyle=inkOxide();drawTracked(line,xx+8*(1-local),yy,tracking,"left");
             }
             ctx.globalAlpha=progress*opacity;ctx.fillStyle=color;
             if(mode==="raster"){
@@ -6189,12 +6189,12 @@ remain with us.</textarea>
           const motionOffset=motionMode==="slide"?(1-out(phase))*W*.035:0;
           const textX=x+motionOffset;
           const kPhase=clamp((sec-.02)/.75),sPhase=clamp((sec-.55)/.9);
-          ctx.globalAlpha=exit;
+          ctx.globalAlpha=exit*out(kPhase);
           ctx.fillStyle=ink.accent;ctx.font='500 '+kickerSize+'px "DM Mono",monospace';ctx.textBaseline="middle";
           const kickerAlign=alignMode;
           if(kicker.value)drawTracked(kicker.value,textX,y-H*.17,Math.max(1,kickerSize*.16),kickerAlign);
           drawTextTrack(primary.value,textX,y,mainMax,mainSize,ink.paper,motionMode,phase,alignMode,Math.max(0,mainSize*.012),1.18,exit);
-          ctx.globalAlpha=exit*.85;ctx.fillStyle=ink.secondary;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
+          ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=ink.secondary;ctx.font='400 '+secondarySize+'px "DM Mono",monospace';
           if(secondary.value)drawTracked(secondary.value,textX,y+H*.16,Math.max(1,secondarySize*.1),alignMode);
           if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=ink.accent;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
           if(layout==="archive"){
