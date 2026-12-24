@@ -3798,6 +3798,7 @@ remain with us.</textarea>
         const outputSpec = document.getElementById("titleOutputSpec");
         const webmButton=document.getElementById("titleWebmExport");
         const webmStatus=document.getElementById("titleWebmStatus");
+        const replayButton=document.getElementById("titleReplay");
         let recording=false;
         let TITLE_PRESETS = {};
         function formatReiwaDate(iso) {
@@ -4022,7 +4023,8 @@ remain with us.</textarea>
             pal = palette.value;
           const dims = ratio === "4:3" ? [1440, 1080] : [1920, 1080];
           outputSpec.textContent =
-            dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · H.264 MP4";
+            dims[0] + " × " + dims[1] + " · 30 FPS · 8 SEC · WEBM / CLI MP4";
+          webmStatus.textContent="WEBM / "+dims[0]+" × "+dims[1]+" / 30 FPS";
           const quoted = (value) =>
             '"' + String(value).replace(/"/g, '\\"') + '"';
           let command =
@@ -4555,7 +4557,7 @@ remain with us.</textarea>
           const chunks=[],resumeAfter=!paused;
           try{
             const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});
-            recording=true;webmButton.disabled=true;play.disabled=true;webmButton.textContent="RENDERING…";
+            recording=true;webmButton.disabled=true;play.disabled=true;replayButton.disabled=true;webmButton.textContent="RENDERING…";
             cancelAnimationFrame(raf);
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||Error("Recorder failed"))});
@@ -4572,7 +4574,7 @@ remain with us.</textarea>
             webmStatus.textContent="READY / 8 SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(error){webmStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
           finally{
-            stream.getTracks().forEach(t=>t.stop());recording=false;webmButton.disabled=false;play.disabled=false;webmButton.textContent="↓ RENDER WEBM";
+            stream.getTracks().forEach(t=>t.stop());recording=false;webmButton.disabled=false;play.disabled=false;replayButton.disabled=false;webmButton.textContent="↓ RENDER WEBM";
             paused=!resumeAfter;
             if(resumeAfter){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}
             else draw(elapsed%DURATION);
