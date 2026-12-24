@@ -6289,10 +6289,6 @@ remain with us.</textarea>
           ctx.globalAlpha=exit*.85*out(sPhase);ctx.fillStyle=secondaryInk;ctx.font='400 '+secondarySize+'px "DM Mono","Noto Sans JP",sans-serif';
           if(secondary.value)drawTracked(secondary.value,textX,y+H*.16,Math.max(1,secondarySize*.1),alignMode);
           if(motionMode==="raster"&&intro<1){ctx.globalAlpha=.22;ctx.fillStyle=signalInk;ctx.fillRect(W*.08,y+H*.10,W*.84,2)}
-          if(layout==="archive"){
-            ctx.globalAlpha=.55;ctx.fillStyle=secondaryInk;ctx.font='400 15px "DM Mono",monospace';
-            ctx.textAlign="right";ctx.fillText("ELI_LAB / TEXT INSERT",W*.87,H*.91);
-          }
           drawFrame(frameInk);
           ctx.restore();
           // Analogue finish: restrained grain, floating dust, gate scratches and light leak.
