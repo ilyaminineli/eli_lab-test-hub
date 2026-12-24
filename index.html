@@ -3175,7 +3175,7 @@
               circle(W*.5,H*.28,78,"#111716",a+"77",5);
               circle(W*.5,H*.28,61,null,a+"44",2);
               for(let k=0;k<12;k++){const q=k*TAU/12-Math.PI/2;line([[W*.5+Math.cos(q)*64,H*.28+Math.sin(q)*64],[W*.5+Math.cos(q)*70,H*.28+Math.sin(q)*70]],a+"99",3)}
-              const trainX=((progress*1.35)%1.35)-.25;
+              const trainX=W*(.23+Math.sin(t)*.12);
               rect(W*trainX,H*.48,W*.22,H*.14,"#1a211f",a+"55",3);
               for(let k=0;k<3;k++)rect(W*(trainX+.025+k*.065),H*.505,W*.045,H*.045,a+"22",a+"66",2);
               break;
@@ -3227,7 +3227,7 @@
               polygon([[0,H*.66],[W*.18,H*.22],[W*.32,H*.58],[W*.52,H*.12],[W*.76,H*.65],[W,H*.28],[W,H],[0,H]],"#141a18",a+"44",3);
               polygon([[0,H*.73],[W*.23,H*.52],[W*.43,H*.70],[W*.69,H*.48],[W,H*.71],[W,H],[0,H]],"#0c1110",a+"55",2);
               line([[W*.05,H*.79],[W*.30,H*.69],[W*.55,H*.74],[W*.95,H*.58]],a+"88",4);
-              const x=W*(.14+((progress*1.05)%1.05));
+              const x=W*(.14+Math.sin(t)*.30);
               rect(x,H*.57,W*.13,H*.075,"#202725",a+"99",3);
               for(let k=0;k<3;k++)rect(x+W*(.012+k*.039),H*.585,W*.03,H*.032,a+"55",a+"55",1);
               break;
@@ -3357,7 +3357,7 @@
             case "harbour":{
               polygon([[0,H*.56],[W*.2,H*.49],[W*.35,H*.55],[W*.52,H*.48],[W*.7,H*.54],[W,H*.50],[W,H],[0,H]],"#121b1e",a+"44",2);
               line([[W*.08,H*.50],[W*.92,H*.50]],a+"66",3);
-              const ferryX=W*(.23+((progress*.34)%1)*.30);
+              const ferryX=W*(.33+Math.sin(t)*.15);
               polygon([[ferryX,H*.48],[ferryX+W*.20,H*.48],[ferryX+W*.17,H*.57],[ferryX+W*.04,H*.57]],"#161d1e",a+"99",3);
               rect(ferryX+W*.055,H*.42,W*.09,H*.06,a+"22",a+"77",2);
               for(let k=0;k<9;k++){const y=H*(.63+k*.034);line([[W*.20,y],[W*.48+Math.sin(t*2+k)*24,y+4],[W*.78,y]],a+"44",2)}
@@ -3366,15 +3366,15 @@
             case "underpass":{
               polygon([[W*.18,H*.12],[W*.82,H*.12],[W,H],[0,H]],"#111512",a+"55",3);
               for(let k=0;k<8;k++){const x=W*(.2+k*.085),top=H*(.14+k*.035);line([[x,top],[W*(.08+k*.015),H],[W*(.92-k*.015),H],[W-x,top]],a+"33",3)}
-              const beamX=W*(.08+progress*.84),beam=ctx.createLinearGradient(beamX-100,0,beamX+100,0);beam.addColorStop(0,a+"00");beam.addColorStop(.5,a+"20");beam.addColorStop(1,a+"00");rect(0,H*.2,W,H*.68,beam);
+              const beamX=W*(.5+.42*Math.sin(t)),beam=ctx.createLinearGradient(beamX-100,0,beamX+100,0);beam.addColorStop(0,a+"00");beam.addColorStop(.5,a+"20");beam.addColorStop(1,a+"00");rect(0,H*.2,W,H*.68,beam);
               line([[W*.5,H*.28],[W*.5,H]],a+"66",3);
               break;
             }
             case "field":{
               polygon([[0,H*.58],[W*.18,H*.52],[W*.38,H*.57],[W*.62,H*.50],[W*.82,H*.56],[W,H*.52],[W,H],[0,H]],"#111612",a+"44",2);
               line([[W*.27,H*.58],[W*.31,H*.17],[W*.35,H*.58]],a+"88",4);line([[W*.22,H*.34],[W*.40,H*.34]],a+"66",3);
-              const pulse=.55+.35*Math.sin(t*2);ctx.globalAlpha=pulse;circle(W*(.68+progress*.18),H*.48,13,a);ctx.globalAlpha=1;
-              for(let k=0;k<5;k++){ctx.globalAlpha=.10;circle(W*(.68+progress*.18),H*.48,42+k*26,null,a,2)}ctx.globalAlpha=1;
+              const pulse=.55+.35*Math.sin(t*2);ctx.globalAlpha=pulse;circle(W*(.68+Math.sin(t)*.18),H*.48,13,a);ctx.globalAlpha=1;
+              for(let k=0;k<5;k++){ctx.globalAlpha=.10;circle(W*(.68+Math.sin(t)*.18),H*.48,42+k*26,null,a,2)}ctx.globalAlpha=1;
               break;
             }
           }
@@ -3395,7 +3395,7 @@
           ctx.fillStyle=haze;ctx.fillRect(0,0,W,H);
           // Faint paper registration lines and offset colour plate.
           ctx.globalAlpha=.18;ctx.strokeStyle=s.accent;ctx.lineWidth=2;
-          for(let k=0;k<13;k++){const y=H*(.08+k*.067)+Math.sin(t*.12+k)*3;line([[0,y],[W,y+Math.sin(t+k)*4]],s.accent+"18",1)}
+          for(let k=0;k<13;k++){const y=H*(.08+k*.067)+Math.sin(t+k)*3;line([[0,y],[W,y+Math.sin(t+k)*4]],s.accent+"18",1)}
           ctx.globalAlpha=1;
           drawArchitecture(s,t,gate*.45);
           // Snow and low fog add environmental movement without altering the geometric plates.
@@ -3419,7 +3419,7 @@
           ctx.globalAlpha=.12;line([[W*(.18+.02*Math.sin(t)),H*.08],[W*(.19+.02*Math.sin(t)),H*.32]],"#e6dcc0",1);
           ctx.restore();
           // A moving edge leak, like light caught between film and gate.
-          const leakX=(progress%1)-.18;
+          const leakX=(.5+.5*Math.sin(t))*.85-.18;
           const leak=ctx.createLinearGradient(W*leakX,0,W*(leakX+.22),H*.8);
           leak.addColorStop(0,"#d7b27a00");leak.addColorStop(.5,"#d7b27a0b");leak.addColorStop(1,"#d7b27a00");
           ctx.fillStyle=leak;ctx.fillRect(0,0,W,H);
@@ -3468,7 +3468,7 @@
             exportStatus.textContent="RENDERING / "+seconds+" SEC / SEAMLESS LOOP";
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
             const finished=new Promise((resolve,reject)=>{recorder.onerror=e=>reject(e.error||new Error("MediaRecorder failed"));recorder.onstop=resolve});
-            recorder.start(500);await new Promise(resolve=>setTimeout(resolve,seconds*1000));draw(start+seconds*1000);await new Promise(resolve=>setTimeout(resolve,100));if(recorder.state!=="inactive")recorder.stop();await finished;
+            recorder.start(500);draw(start);await new Promise(resolve=>setTimeout(resolve,seconds*1000));paused=true;cancelAnimationFrame(raf);draw(start+seconds*1000);await new Promise(resolve=>setTimeout(resolve,100));if(recorder.state!=="inactive")recorder.stop();await finished;
             const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="eli-lab-scene-"+String(index+1).padStart(2,"0")+"-"+seconds+"s-loop.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="READY / "+seconds+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(error){exportStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
