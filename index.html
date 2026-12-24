@@ -321,6 +321,7 @@
         z-index: 3;
         filter: drop-shadow(0 12px 35px #0009);
         will-change: transform;
+        animation: logo-transport-weave 6s steps(12, end) infinite;
       }
       .logo {
         display: block;
@@ -483,12 +484,19 @@
         50% { transform: translate(-.3px, .2px); }
         75% { transform: translate(.2px, .3px); }
       }
+      @keyframes logo-transport-weave {
+        0%, 100% { transform: translate(0, 0); }
+        25% { transform: translate(.55px, -.35px); }
+        50% { transform: translate(-.45px, .25px); }
+        75% { transform: translate(.3px, .4px); }
+      }
       .stage[data-mode="drift"] .logo-film-finish {
         opacity: 0.42;
       }
       @media (prefers-reduced-motion: reduce) {
         .logo-film-finish:before,
-        .logo-film-finish:after {
+        .logo-film-finish:after,
+        .logo-wrap {
           animation: none !important;
         }
       }
