@@ -3186,6 +3186,7 @@ remain with us.</textarea>
         if(!canvas) return;
         const ctx=canvas.getContext("2d",{alpha:false});
         const select=document.getElementById("personalRecipient");
+        let tabActive=false;
         const status=document.getElementById("personalStatus");
         const play=document.getElementById("personalPlay");
         const W=canvas.width,H=canvas.height;
@@ -3586,7 +3587,7 @@ remain with us.</textarea>
           ctx.restore();
           if(recording&&captureTrack&&captureTrack.requestFrame)captureTrack.requestFrame();
           hasFrame=true;
-          if(!paused&&!reduced)raf=requestAnimationFrame(draw);
+          if(!paused&&!reduced&&tabActive)raf=requestAnimationFrame(draw);
         }
         function selectScene(n){
           cancelAnimationFrame(raf);
@@ -3621,7 +3622,7 @@ remain with us.</textarea>
             const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="eli-lab-scene-"+String(index+1).padStart(2,"0")+"-"+seconds+"s-loop.webm";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
             exportStatus.textContent="READY / "+seconds+" SEC / "+(blob.size/1048576).toFixed(1)+" MB";
           }catch(error){exportStatus.textContent="RENDER FAILED / "+(error.message||"UNKNOWN ERROR")}
-          finally{stream.getTracks().forEach(track=>track.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";exportButton.disabled=false;exportButton.textContent="↓ RENDER WEBM";if(resumeAfter){start=performance.now();raf=requestAnimationFrame(draw)}}
+          finally{stream.getTracks().forEach(track=>track.stop());captureTrack=null;recording=false;paused=!resumeAfter;play.disabled=false;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";exportButton.disabled=false;exportButton.textContent="↓ RENDER WEBM";if(resumeAfter&&tabActive){start=performance.now();raf=requestAnimationFrame(draw)}}
         }
         exportButton.addEventListener("click",exportScene);
         durationInput.addEventListener("change",()=>{const seconds=Math.max(2,Math.min(3600,Math.round(Number(durationInput.value)||24)));durationInput.value=String(seconds);loopSeconds=seconds;exportStatus.textContent="SEAMLESS LOOP / "+seconds+" SEC"});
@@ -3629,12 +3630,20 @@ remain with us.</textarea>
         document.getElementById("personalNext").addEventListener("click",()=>selectScene(index+1));
         play.addEventListener("click",()=>{
           paused=!paused;play.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";
-          if(!paused){start=performance.now();raf=requestAnimationFrame(draw)}
+          if(!paused){start=performance.now();cancelAnimationFrame(raf);if(tabActive)raf=requestAnimationFrame(draw)}
           else cancelAnimationFrame(raf);
         });
         selectScene(0);
         if(reduced)play.textContent="▶ RESUME";
         exportStatus.textContent="SEAMLESS LOOP / 24 SEC";
+        document.querySelectorAll("[data-tool-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+          tabActive=tab.dataset.toolTab==="scenes"||tab.dataset.toolTab==="texts";
+          cancelAnimationFrame(raf);
+          if(tabActive&&!paused&&!reduced){start=performance.now();raf=requestAnimationFrame(draw)}
+        }));
+        const initialTab=document.querySelector('[data-tool-tab][aria-selected="true"]');
+        tabActive=!!initialTab&&(initialTab.dataset.toolTab==="scenes"||initialTab.dataset.toolTab==="texts");
+        if(tabActive&&!paused&&!reduced)raf=requestAnimationFrame(draw);
       })();    </script>
     <script>
       (() => {
