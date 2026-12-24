@@ -74,7 +74,7 @@ def check_generated_javascript() -> None:
 
 
 def main() -> None:
-    assert BUILTIN_SVG.is_file(), "Default ELI_LAB SVG asset is missing."
+    assert BUILTIN_SVG.is_file(), "Default eli_lab SVG asset is missing."
     assert format_reiwa_date("2026-12-31") == "令和8年12月31日"
     assert format_reiwa_date("2019-05-01") == "令和元年5月1日"
     assert set(TITLE_PRESETS) == {

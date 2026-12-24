@@ -1,4 +1,4 @@
-"""Shared ELI_LAB palette registry for all render tools."""
+"""Shared eli_lab palette registry for all render tools."""
 
 PALETTES = {
     "signal": {

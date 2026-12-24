@@ -28,7 +28,7 @@ def main() -> None:
             page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded")
 
             page.wait_for_function(
-                "document.querySelector('#titleSvgStatus').textContent === 'ELI_LAB LOGO'",
+                "document.querySelector('#titleSvgStatus').textContent === 'eli_lab LOGO'",
                 timeout=10000,
             )
             assert page.locator("#panel-titles").is_visible()

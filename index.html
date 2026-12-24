@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#0b0d0c" />
     <meta
       name="description"
-      content="ELI_LAB motion and title studio — experimental identity graphics and event title rendering."
+      content="eli_lab motion and title studio — experimental identity graphics and event title rendering."
     />
-    <title>ELI_LAB — Motion & Title Studio</title>
+    <title>eli_lab — Motion & Title Studio</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap");
       :root {
@@ -325,8 +325,17 @@
         object-fit: contain;
         pointer-events: none;
       }
-      .logo-wrap { display: none !important; }
-      #stage .logo-film-finish, #stage .ambient, #stage .orbit, #stage .axis, #stage .crosshair, #stage .grid-label { display: none !important; }
+      .logo-wrap {
+        display: none !important;
+      }
+      #stage .logo-film-finish,
+      #stage .ambient,
+      #stage .orbit,
+      #stage .axis,
+      #stage .crosshair,
+      #stage .grid-label {
+        display: none !important;
+      }
       .logo-motion-copy {
         max-width: 680px;
         margin: 10px 0 18px;
@@ -334,12 +343,27 @@
         font-size: 11px;
         line-height: 1.7;
       }
-      .logo-control-deck { grid-template-columns: 1fr; }
-      .logo-motion-panel { min-height: 112px; }
-      .logo-export-controls { display:flex; align-items:center; gap:12px; }
-      .logo-action-bar .timeline { flex:1; }
-      .logo-action-bar .timeline-fill { transform-origin:left center; }
-      .logo-action-bar button:disabled { opacity:.45; cursor:wait; }
+      .logo-control-deck {
+        grid-template-columns: 1fr;
+      }
+      .logo-motion-panel {
+        min-height: 112px;
+      }
+      .logo-export-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo-action-bar .timeline {
+        flex: 1;
+      }
+      .logo-action-bar .timeline-fill {
+        transform-origin: left center;
+      }
+      .logo-action-bar button:disabled {
+        opacity: 0.45;
+        cursor: wait;
+      }
       .logo-wrap {
         width: min(71%, 900px);
         position: relative;
@@ -472,7 +496,12 @@
         pointer-events: none;
         opacity: 0.62;
         background:
-          linear-gradient(90deg, #090b0a 0 15px, transparent 15px calc(100% - 15px), #090b0a calc(100% - 15px)),
+          linear-gradient(
+            90deg,
+            #090b0a 0 15px,
+            transparent 15px calc(100% - 15px),
+            #090b0a calc(100% - 15px)
+          ),
           repeating-linear-gradient(0deg, transparent 0 3px, #dce8dc08 3px 4px);
         mix-blend-mode: screen;
       }
@@ -490,30 +519,73 @@
         inset: 18px;
         border: 1px solid #b9c9b51a;
         background:
-          linear-gradient(90deg, transparent 8%, #d6f36a16 8.06%, transparent 8.12%),
-          linear-gradient(90deg, transparent 91.8%, #d6f36a16 91.86%, transparent 91.92%),
-          repeating-linear-gradient(180deg, transparent 0 74px, #d6f36a16 74px 75px, transparent 75px 148px);
+          linear-gradient(
+            90deg,
+            transparent 8%,
+            #d6f36a16 8.06%,
+            transparent 8.12%
+          ),
+          linear-gradient(
+            90deg,
+            transparent 91.8%,
+            #d6f36a16 91.86%,
+            transparent 91.92%
+          ),
+          repeating-linear-gradient(
+            180deg,
+            transparent 0 74px,
+            #d6f36a16 74px 75px,
+            transparent 75px 148px
+          );
         opacity: 0.52;
         animation: logo-gate-weave 6s steps(12, end) infinite;
       }
       @keyframes logo-grain {
-        0% { transform: translate(0, 0); }
-        25% { transform: translate(-1%, 1%); }
-        50% { transform: translate(1%, -1%); }
-        75% { transform: translate(1%, 1%); }
-        100% { transform: translate(0, 0); }
+        0% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(-1%, 1%);
+        }
+        50% {
+          transform: translate(1%, -1%);
+        }
+        75% {
+          transform: translate(1%, 1%);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
       }
       @keyframes logo-gate-weave {
-        0%, 100% { transform: translate(0, 0); }
-        25% { transform: translate(.35px, -.25px); }
-        50% { transform: translate(-.3px, .2px); }
-        75% { transform: translate(.2px, .3px); }
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(0.35px, -0.25px);
+        }
+        50% {
+          transform: translate(-0.3px, 0.2px);
+        }
+        75% {
+          transform: translate(0.2px, 0.3px);
+        }
       }
       @keyframes logo-transport-weave {
-        0%, 100% { transform: translate(0, 0); }
-        25% { transform: translate(.55px, -.35px); }
-        50% { transform: translate(-.45px, .25px); }
-        75% { transform: translate(.3px, .4px); }
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(0.55px, -0.35px);
+        }
+        50% {
+          transform: translate(-0.45px, 0.25px);
+        }
+        75% {
+          transform: translate(0.3px, 0.4px);
+        }
       }
       .stage[data-mode="drift"] .logo-film-finish {
         opacity: 0.42;
@@ -2429,7 +2501,7 @@
         </div>
       </header>
       <section class="intro">
-        <!-- <div><div class="kicker">ELI_LAB / EXPERIMENTAL PRODUCTION</div><h1>Motion as <span>material.</span></h1></div> -->
+        <!-- <div><div class="kicker">eli_lab / EXPERIMENTAL PRODUCTION</div><h1>Motion as <span>material.</span></h1></div> -->
         <!-- <p class="intro-copy">A motion identity system built from the original six-part mark. The trace language now branches into <em>orbital etching, comet drawing, raster engraving, fragmented pulses</em> and sequential component choreography.</p> -->
       </section>
 
@@ -2501,7 +2573,7 @@
               <div class="kicker">01 / MOTION TITLES</div>
               <h2>Title <span>Studio</span></h2>
               <p>
-                Editable bilingual title compositions with optional ELI_LAB or
+                Editable bilingual title compositions with optional eli_lab or
                 custom SVG artwork. Vector motion, typography, film grain,
                 registration drift and analogue finishing render together in one
                 master.
@@ -2641,7 +2713,7 @@
                 class="title-select"
                 aria-label="SVG artwork source"
               >
-                <option value="eli_lab" selected>ELI_LAB LOGO</option>
+                <option value="eli_lab" selected>eli_lab LOGO</option>
                 <option value="none">NO SVG LAYER</option>
                 <option value="custom">CUSTOM SVG</option>
               </select>
@@ -2724,7 +2796,7 @@
             id="stage"
             data-mode="lock"
             data-palette="paper"
-            aria-label="Animated ELI LAB logo"
+            aria-label="Animated eli_lab logo"
           >
             <div class="ambient"></div>
             <div class="orbit"></div>
@@ -2735,18 +2807,23 @@
             <div class="crosshair d"></div>
             <div class="grid-label g-tl">SIGNAL / FORM</div>
             <div class="grid-label g-tr">1375.25 × 745.83</div>
-            <div class="grid-label g-bl">ELI_LAB — MARK 001</div>
+            <div class="grid-label g-bl">eli_lab — MARK 001</div>
             <div class="grid-label g-br">IDENTITY / WEBM</div>
             <div class="scan-columns"></div>
             <div class="scan-beam"></div>
             <div class="logo-film-finish" aria-hidden="true"></div>
-            <canvas id="logoCanvas" width="1920" height="1080" aria-label="Animated ELI LAB logo preview"></canvas>
+            <canvas
+              id="logoCanvas"
+              width="1920"
+              height="1080"
+              aria-label="Animated eli_lab logo preview"
+            ></canvas>
             <div class="logo-wrap">
               <svg
                 class="logo"
                 viewBox="0 0 1375.25 745.83"
                 role="img"
-                aria-label="Original ELI LAB geometric mark"
+                aria-label="Original eli_lab geometric mark"
               >
                 <g class="solid-layer">
                   <path
@@ -2779,41 +2856,132 @@
                     style="--i: 5"
                     d="M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
                   />
-                </g></svg>
-              
+                </g>
+              </svg>
             </div>
             <div class="mode-readout">
               <span class="read-dot"></span
-              ><span id="readout">IDENTITY SEQUENCE — COMPONENT REGISTRATION</span>
+              ><span id="readout"
+                >IDENTITY SEQUENCE — COMPONENT REGISTRATION</span
+              >
             </div>
           </div>
           <div class="control-deck">
             <div class="mode-panel">
-              <div class="panel-label">02 / Motion language — ten directions</div>
+              <div class="panel-label">
+                02 / Motion language — ten directions
+              </div>
               <div class="mode-grid">
-                <button class="mode-btn" data-mode="lock" aria-pressed="true"><span class="mode-num">01</span><span class="mode-name">Vector lock</span></button>
-                <button class="mode-btn" data-mode="trace" aria-pressed="false"><span class="mode-num">02</span><span class="mode-name">Trace / reveal</span></button>
-                <button class="mode-btn" data-mode="phase" aria-pressed="false"><span class="mode-num">03</span><span class="mode-name">Phase shift</span></button>
-                <button class="mode-btn" data-mode="drift" aria-pressed="false"><span class="mode-num">04</span><span class="mode-name">Signal drift</span></button>
-                <button class="mode-btn" data-mode="orbit" aria-pressed="false"><span class="mode-num">05</span><span class="mode-name">Orbit trace</span></button>
-                <button class="mode-btn" data-mode="comet" aria-pressed="false"><span class="mode-num">06</span><span class="mode-name">Comet trace</span></button>
-                <button class="mode-btn" data-mode="raster" aria-pressed="false"><span class="mode-num">07</span><span class="mode-name">Raster etch</span></button>
-                <button class="mode-btn" data-mode="fragment" aria-pressed="false"><span class="mode-num">08</span><span class="mode-name">Fragment pulse</span></button>
-                <button class="mode-btn" data-mode="cascade" aria-pressed="false"><span class="mode-num">09</span><span class="mode-name">Cascade trace</span></button>
-                <button class="mode-btn" data-mode="identity" aria-pressed="false"><span class="mode-num">10</span><span class="mode-name">Identity sequence</span></button>
+                <button class="mode-btn" data-mode="lock" aria-pressed="true">
+                  <span class="mode-num">01</span
+                  ><span class="mode-name">Vector lock</span>
+                </button>
+                <button class="mode-btn" data-mode="trace" aria-pressed="false">
+                  <span class="mode-num">02</span
+                  ><span class="mode-name">Trace / reveal</span>
+                </button>
+                <button class="mode-btn" data-mode="phase" aria-pressed="false">
+                  <span class="mode-num">03</span
+                  ><span class="mode-name">Phase shift</span>
+                </button>
+                <button class="mode-btn" data-mode="drift" aria-pressed="false">
+                  <span class="mode-num">04</span
+                  ><span class="mode-name">Signal drift</span>
+                </button>
+                <button class="mode-btn" data-mode="orbit" aria-pressed="false">
+                  <span class="mode-num">05</span
+                  ><span class="mode-name">Orbit trace</span>
+                </button>
+                <button class="mode-btn" data-mode="comet" aria-pressed="false">
+                  <span class="mode-num">06</span
+                  ><span class="mode-name">Comet trace</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="raster"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">07</span
+                  ><span class="mode-name">Raster etch</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="fragment"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">08</span
+                  ><span class="mode-name">Fragment pulse</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="cascade"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">09</span
+                  ><span class="mode-name">Cascade trace</span>
+                </button>
+                <button
+                  class="mode-btn"
+                  data-mode="identity"
+                  aria-pressed="false"
+                >
+                  <span class="mode-num">10</span
+                  ><span class="mode-name">Identity sequence</span>
+                </button>
               </div>
             </div>
             <div class="param-panel">
               <div>
                 <div class="panel-label">03 / Performance parameters</div>
-                <div class="param-row"><label class="param-name" for="logoTempo">Tempo</label><input class="range" id="logoTempo" type="range" min="0.55" max="1.7" step="0.05" value="1"><output class="param-value" id="logoTempoValue">1.00×</output></div>
-                <div class="param-row" style="margin-top:13px"><label class="param-name" for="logoEnergy">Displacement</label><input class="range" id="logoEnergy" type="range" min="0.35" max="1.8" step="0.05" value="1"><output class="param-value" id="logoEnergyValue">1.00×</output></div>
+                <div class="param-row">
+                  <label class="param-name" for="logoTempo">Tempo</label
+                  ><input
+                    class="range"
+                    id="logoTempo"
+                    type="range"
+                    min="0.55"
+                    max="1.7"
+                    step="0.05"
+                    value="1"
+                  /><output class="param-value" id="logoTempoValue"
+                    >1.00×</output
+                  >
+                </div>
+                <div class="param-row" style="margin-top: 13px">
+                  <label class="param-name" for="logoEnergy">Displacement</label
+                  ><input
+                    class="range"
+                    id="logoEnergy"
+                    type="range"
+                    min="0.35"
+                    max="1.8"
+                    step="0.05"
+                    value="1"
+                  /><output class="param-value" id="logoEnergyValue"
+                    >1.00×</output
+                  >
+                </div>
               </div>
               <div class="palette-row">
                 <span class="palette-label">Mark colour</span>
-                <button class="swatch paper" data-palette="paper" aria-label="Paper white" aria-pressed="true"></button>
-                <button class="swatch signal" data-palette="signal" aria-label="Signal lime" aria-pressed="false"></button>
-                <button class="swatch oxide" data-palette="oxide" aria-label="Oxide" aria-pressed="false"></button>
+                <button
+                  class="swatch paper"
+                  data-palette="paper"
+                  aria-label="Paper white"
+                  aria-pressed="true"
+                ></button>
+                <button
+                  class="swatch signal"
+                  data-palette="signal"
+                  aria-label="Signal lime"
+                  aria-pressed="false"
+                ></button>
+                <button
+                  class="swatch oxide"
+                  data-palette="oxide"
+                  aria-label="Oxide"
+                  aria-pressed="false"
+                ></button>
               </div>
             </div>
           </div>
@@ -2821,32 +2989,77 @@
             <div class="playback">
               <button class="action" id="logoPlayPause">Ⅱ &nbsp; PAUSE</button>
               <button class="action" id="logoReplay">↻ &nbsp; RESTART</button>
-              <span class="transport-status" id="logoTransport">PLAYING / LOOP</span>
+              <span class="transport-status" id="logoTransport"
+                >PLAYING / LOOP</span
+              >
             </div>
-            <div class="timeline" aria-hidden="true"><div class="timeline-fill" id="logoTimelineFill"></div></div>
+            <div class="timeline" aria-hidden="true">
+              <div class="timeline-fill" id="logoTimelineFill"></div>
+            </div>
             <div class="logo-export-controls">
-              <button class="action primary" id="logoWebmExport">EXPORT WEBM</button>
-              <span class="transport-status" id="logoWebmStatus">1920 × 1080 · 30 FPS · 8 SEC</span>
+              <button class="action primary" id="logoWebmExport">
+                EXPORT WEBM
+              </button>
+              <span class="transport-status" id="logoWebmStatus"
+                >1920 × 1080 · 30 FPS · 8 SEC</span
+              >
             </div>
           </div>
         </section>
         <section class="notes">
-          <article class="note"><h2>01 / Vector &amp; contour</h2><p>Vector lock, Trace / Reveal and Cascade preserve the original six-part construction: assemble, draw, then register.</p></article>
-          <article class="note"><h2>02 / Signal behaviour</h2><p>Phase shift, Signal drift and Fragment pulse explore chromatic misregistration, ambient movement and broken contours resolving into the mark.</p></article>
-          <article class="note"><h2>03 / Instrument studies</h2><p>Orbit trace, Comet trace and Raster etch treat the logo as a calibrated object, a moving signal and an exposed image. Identity sequence remains available as an additional direction.</p></article>
+          <article class="note">
+            <h2>01 / Vector &amp; contour</h2>
+            <p>
+              Vector lock, Trace / Reveal and Cascade preserve the original
+              six-part construction: assemble, draw, then register.
+            </p>
+          </article>
+          <article class="note">
+            <h2>02 / Signal behaviour</h2>
+            <p>
+              Phase shift, Signal drift and Fragment pulse explore chromatic
+              misregistration, ambient movement and broken contours resolving
+              into the mark.
+            </p>
+          </article>
+          <article class="note">
+            <h2>03 / Instrument studies</h2>
+            <p>
+              Orbit trace, Comet trace and Raster etch treat the logo as a
+              calibrated object, a moving signal and an exposed image. Identity
+              sequence remains available as an additional direction.
+            </p>
+          </article>
         </section>
-        <section class="render-ready" aria-label="Logo WebM export specifications">
+        <section
+          class="render-ready"
+          aria-label="Logo WebM export specifications"
+        >
           <div class="render-copy">
             <h2>03 / WebM delivery</h2>
-            <p>Render the selected motion direction directly from the browser preview. Mode, palette, tempo and displacement are carried into the silent WebM export.</p>
+            <p>
+              Render the selected motion direction directly from the browser
+              preview. Mode, palette, tempo and displacement are carried into
+              the silent WebM export.
+            </p>
             <code>WEBM / VP9 (VP8 fallback) · 1920 × 1080 · 30 FPS</code>
           </div>
           <div class="render-spec">
-            <div class="spec-line"><span>Master frame</span><span>1920 × 1080</span></div>
-            <div class="spec-line"><span>Frame rate</span><span>30 fps</span></div>
-            <div class="spec-line"><span>Duration</span><span>8 seconds / seamless hold</span></div>
-            <div class="spec-line"><span>Container</span><span>WebM / VP9</span></div>
-            <div class="spec-line"><span>Audio</span><span>None / silent visual master</span></div>
+            <div class="spec-line">
+              <span>Master frame</span><span>1920 × 1080</span>
+            </div>
+            <div class="spec-line">
+              <span>Frame rate</span><span>30 fps</span>
+            </div>
+            <div class="spec-line">
+              <span>Duration</span><span>8 seconds / seamless hold</span>
+            </div>
+            <div class="spec-line">
+              <span>Container</span><span>WebM / VP9</span>
+            </div>
+            <div class="spec-line">
+              <span>Audio</span><span>None / silent visual master</span>
+            </div>
           </div>
         </section>
       </section>
@@ -3483,7 +3696,7 @@ Happy New Year, my friends.</textarea>
         </section>
       </section>
       <footer class="bottom">
-        <span>ELI_LAB / EXPERIMENTAL PRODUCTION</span
+        <span>eli_lab / EXPERIMENTAL PRODUCTION</span
         ><span class="right">IDENTITY MOTION STUDY — 002 / VECTOR FIRST</span>
       </footer>
     </main>
@@ -6077,204 +6290,644 @@ Happy New Year, my friends.</textarea>
     </script>
     <script>
       (() => {
-        const panel=document.getElementById("panel-logo"),stage=document.getElementById("stage"),canvas=document.getElementById("logoCanvas");
-        if(!panel||!stage||!canvas)return;
-        const ctx=canvas.getContext("2d",{alpha:true}),paths=[...document.querySelectorAll(".solid-layer .mark-path")].map(n=>new Path2D(n.getAttribute("d")));
-        const W=canvas.width,H=canvas.height,FPS=30,DURATION=8,VIEW_W=1375.25,VIEW_H=745.83;
-        const OFF=[[-210,132],[185,-142],[-250,-20],[168,120],[-112,185],[0,-210]],ORDER=[5,2,4,0,1,3];
-        const palettes={paper:{mark:"#edf1eb",accent:"#c8d1c9",echo:"#dbe5dc"},signal:{mark:"#d6f36a",accent:"#a3c7bb",echo:"#d6f36a"},oxide:{mark:"#e4a18e",accent:"#cbbab3",echo:"#e4a18e"}};
-        const descriptions={
-          lock:["01 / VECTOR LOCK — COMPONENT ASSEMBLY","VECTOR LOCK"],
-          trace:["02 / TRACE — CONTOUR TO SOLID","TRACE / REVEAL"],
-          phase:["03 / PHASE SHIFT — REGISTRATION ERROR","PHASE SHIFT"],
-          drift:["04 / SIGNAL DRIFT — AMBIENT STATE","SIGNAL DRIFT"],
-          orbit:["05 / ORBIT TRACE — ORBITAL REGISTRATION","ORBIT TRACE"],
-          comet:["06 / COMET TRACE — LUMINOUS PATH HEADS","COMET TRACE"],
-          raster:["07 / RASTER ETCH — SCANLINE REVEAL","RASTER ETCH"],
-          fragment:["08 / FRAGMENT PULSE — DASH TO SOLID","FRAGMENT PULSE"],
-          cascade:["09 / CASCADE TRACE — COMPONENT SEQUENCE","CASCADE TRACE"],
-          identity:["10 / IDENTITY — COMPONENT REGISTRATION","IDENTITY SEQUENCE"]
+        const panel = document.getElementById("panel-logo"),
+          stage = document.getElementById("stage"),
+          canvas = document.getElementById("logoCanvas");
+        if (!panel || !stage || !canvas) return;
+        const ctx = canvas.getContext("2d", { alpha: true }),
+          paths = [...document.querySelectorAll(".solid-layer .mark-path")].map(
+            (n) => new Path2D(n.getAttribute("d")),
+          );
+        const W = canvas.width,
+          H = canvas.height,
+          FPS = 30,
+          DURATION = 8,
+          VIEW_W = 1375.25,
+          VIEW_H = 745.83;
+        const OFF = [
+            [-210, 132],
+            [185, -142],
+            [-250, -20],
+            [168, 120],
+            [-112, 185],
+            [0, -210],
+          ],
+          ORDER = [5, 2, 4, 0, 1, 3];
+        const palettes = {
+          paper: { mark: "#edf1eb", accent: "#c8d1c9", echo: "#dbe5dc" },
+          signal: { mark: "#d6f36a", accent: "#a3c7bb", echo: "#d6f36a" },
+          oxide: { mark: "#e4a18e", accent: "#cbbab3", echo: "#e4a18e" },
         };
-        const $=id=>document.getElementById(id),modeButtons=[...panel.querySelectorAll(".mode-btn")],swatches=[...panel.querySelectorAll(".swatch")];
-        const play=$("logoPlayPause"),replay=$("logoReplay"),exportButton=$("logoWebmExport"),status=$("logoWebmStatus"),transport=$("logoTransport"),timeline=$("logoTimelineFill");
-        const tempo=$("logoTempo"),energy=$("logoEnergy");
-        let mode="lock",palette="paper",speed=1,power=1,elapsed=0,started=performance.now(),paused=false,exporting=false,raf=0;
-        const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v)),ease=v=>1-Math.pow(1-clamp(v),3);
-        function draw(t){
-          const p=palettes[palette],phase=(t*speed)%DURATION,u=clamp(phase/3.2),scale=W*.71/VIEW_W,x0=(W-VIEW_W*scale)/2,y0=(H-VIEW_H*scale)/2;
-          const bg=ctx.createRadialGradient(W*.5,H*.46,H*.04,W*.5,H*.5,W*.72);
-          bg.addColorStop(0,"#19211b");bg.addColorStop(.7,"#0c100d");bg.addColorStop(1,"#090b0a");
-          ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-          ctx.save();ctx.strokeStyle="rgba(139,154,141,.035)";ctx.lineWidth=1;
-          for(let gx=0;gx<=W;gx+=48){ctx.beginPath();ctx.moveTo(gx+.5,0);ctx.lineTo(gx+.5,H);ctx.stroke();}
-          for(let gy=0;gy<=H;gy+=48){ctx.beginPath();ctx.moveTo(0,gy+.5);ctx.lineTo(W,gy+.5);ctx.stroke();}
-          ctx.strokeStyle="rgba(184,201,189,.08)";ctx.beginPath();ctx.moveTo(W*.5,0);ctx.lineTo(W*.5,H);ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.stroke();
+        const descriptions = {
+          lock: ["01 / VECTOR LOCK — COMPONENT ASSEMBLY", "VECTOR LOCK"],
+          trace: ["02 / TRACE — CONTOUR TO SOLID", "TRACE / REVEAL"],
+          phase: ["03 / PHASE SHIFT — REGISTRATION ERROR", "PHASE SHIFT"],
+          drift: ["04 / SIGNAL DRIFT — AMBIENT STATE", "SIGNAL DRIFT"],
+          orbit: ["05 / ORBIT TRACE — ORBITAL REGISTRATION", "ORBIT TRACE"],
+          comet: ["06 / COMET TRACE — LUMINOUS PATH HEADS", "COMET TRACE"],
+          raster: ["07 / RASTER ETCH — SCANLINE REVEAL", "RASTER ETCH"],
+          fragment: ["08 / FRAGMENT PULSE — DASH TO SOLID", "FRAGMENT PULSE"],
+          cascade: ["09 / CASCADE TRACE — COMPONENT SEQUENCE", "CASCADE TRACE"],
+          identity: [
+            "10 / IDENTITY — COMPONENT REGISTRATION",
+            "IDENTITY SEQUENCE",
+          ],
+        };
+        const $ = (id) => document.getElementById(id),
+          modeButtons = [...panel.querySelectorAll(".mode-btn")],
+          swatches = [...panel.querySelectorAll(".swatch")];
+        const play = $("logoPlayPause"),
+          replay = $("logoReplay"),
+          exportButton = $("logoWebmExport"),
+          status = $("logoWebmStatus"),
+          transport = $("logoTransport"),
+          timeline = $("logoTimelineFill");
+        const tempo = $("logoTempo"),
+          energy = $("logoEnergy");
+        let mode = "lock",
+          palette = "paper",
+          speed = 1,
+          power = 1,
+          elapsed = 0,
+          started = performance.now(),
+          paused = false,
+          exporting = false,
+          raf = 0;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const clamp = (v) => Math.max(0, Math.min(1, v)),
+          smooth = (v) => ((v = clamp(v)), v * v * (3 - 2 * v)),
+          ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
+        function draw(t) {
+          const p = palettes[palette],
+            phase = (t * speed) % DURATION,
+            u = clamp(phase / 3.2),
+            scale = (W * 0.71) / VIEW_W,
+            x0 = (W - VIEW_W * scale) / 2,
+            y0 = (H - VIEW_H * scale) / 2;
+          const bg = ctx.createRadialGradient(
+            W * 0.5,
+            H * 0.46,
+            H * 0.04,
+            W * 0.5,
+            H * 0.5,
+            W * 0.72,
+          );
+          bg.addColorStop(0, "#19211b");
+          bg.addColorStop(0.7, "#0c100d");
+          bg.addColorStop(1, "#090b0a");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+          ctx.save();
+          ctx.strokeStyle = "rgba(139,154,141,.035)";
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx <= W; gx += 48) {
+            ctx.beginPath();
+            ctx.moveTo(gx + 0.5, 0);
+            ctx.lineTo(gx + 0.5, H);
+            ctx.stroke();
+          }
+          for (let gy = 0; gy <= H; gy += 48) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy + 0.5);
+            ctx.lineTo(W, gy + 0.5);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = "rgba(184,201,189,.08)";
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5, 0);
+          ctx.lineTo(W * 0.5, H);
+          ctx.moveTo(0, H * 0.5);
+          ctx.lineTo(W, H * 0.5);
+          ctx.stroke();
           ctx.restore();
-          ctx.save();ctx.translate(x0+Math.sin(t* Math.PI/3)*.55,y0+Math.cos(t*Math.PI/3)*.35);ctx.scale(scale,scale);
-          const drawSolid=(i,alpha=1,dx=0,dy=0,sc=1)=>{ctx.save();ctx.globalAlpha=alpha;ctx.translate(dx,dy);if(sc!==1){ctx.translate(VIEW_W/2,VIEW_H/2);ctx.scale(sc,sc);ctx.translate(-VIEW_W/2,-VIEW_H/2)}ctx.fillStyle=p.mark;ctx.fill(paths[i]);ctx.restore()};
-          const drawStroke=(i,alpha=1,dash=0,offset=0,color=p.accent,width=2.4)=>{ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";ctx.lineCap="round";if(dash)ctx.setLineDash([dash,dash*.72]);ctx.lineDashOffset=offset;ctx.stroke(paths[i]);ctx.restore()};
-          if(mode==="lock"||mode==="identity"){
-            paths.forEach((path,i)=>{const v=smooth((phase*speed-(.08+i*.09))/(mode==="identity"?1.9:1.55)),d=mode==="identity"?1.0:power;
-              const dx=OFF[i][0]*(1-ease(v))*d,dy=OFF[i][1]*(1-ease(v))*d;
-              if(v<.99)drawStroke(i,.2+.7*ease(v),0,0,p.accent,2.4);
-              drawSolid(i,.2+.8*ease(v),dx,dy,.88+.12*ease(v));
+          ctx.save();
+          ctx.translate(
+            x0 + Math.sin((t * Math.PI) / 3) * 0.55,
+            y0 + Math.cos((t * Math.PI) / 3) * 0.35,
+          );
+          ctx.scale(scale, scale);
+          const drawSolid = (i, alpha = 1, dx = 0, dy = 0, sc = 1) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(dx, dy);
+            if (sc !== 1) {
+              ctx.translate(VIEW_W / 2, VIEW_H / 2);
+              ctx.scale(sc, sc);
+              ctx.translate(-VIEW_W / 2, -VIEW_H / 2);
+            }
+            ctx.fillStyle = p.mark;
+            ctx.fill(paths[i]);
+            ctx.restore();
+          };
+          const drawStroke = (
+            i,
+            alpha = 1,
+            dash = 0,
+            offset = 0,
+            color = p.accent,
+            width = 2.4,
+          ) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            if (dash) ctx.setLineDash([dash, dash * 0.72]);
+            ctx.lineDashOffset = offset;
+            ctx.stroke(paths[i]);
+            ctx.restore();
+          };
+          if (mode === "lock" || mode === "identity") {
+            paths.forEach((path, i) => {
+              const v = smooth(
+                  (phase * speed - (0.08 + i * 0.09)) /
+                    (mode === "identity" ? 1.9 : 1.55),
+                ),
+                d = mode === "identity" ? 1.0 : power;
+              const dx = OFF[i][0] * (1 - ease(v)) * d,
+                dy = OFF[i][1] * (1 - ease(v)) * d;
+              if (v < 0.99)
+                drawStroke(i, 0.2 + 0.7 * ease(v), 0, 0, p.accent, 2.4);
+              drawSolid(i, 0.2 + 0.8 * ease(v), dx, dy, 0.88 + 0.12 * ease(v));
             });
-            const ex=Math.max(0,1-Math.abs(phase-2.45)/.52);
-            if(ex>0){ctx.save();ctx.globalAlpha=ex*.4;ctx.fillStyle=p.accent;ctx.fillRect(-80,VIEW_H*(.18+.64*smooth((phase-1.95)/1)),VIEW_W+160,2/scale);ctx.restore();}
-          } else if(mode==="trace"){
-            paths.forEach((path,i)=>{const v=clamp((phase*speed-i*.11)/1.65),dash=1600*(1-ease(v))+.1;drawStroke(i,v<1?.95:0,dash,-dash*ease(v),p.accent,3);drawSolid(i,ease((phase*speed-.85-i*.11)/.55));});
-          } else if(mode==="phase"){
-            const fade=1-smooth((phase-1.7)/1.1);
-            paths.forEach((path,i)=>{drawSolid(i,fade*.55,Math.sin(phase*2+i)*12,0);});
-            paths.forEach((path,i)=>{ctx.save();ctx.globalAlpha=fade*.55;ctx.translate(-13,0);ctx.fillStyle="#a3c7bb";ctx.fill(path);ctx.restore();ctx.save();ctx.globalAlpha=fade*.4;ctx.translate(13,0);ctx.fillStyle="#d3a0a7";ctx.fill(path);ctx.restore();});
-            paths.forEach((path,i)=>drawSolid(i,smooth((phase-.35)/1.25)));
-          } else if(mode==="drift"){
-            paths.forEach((path,i)=>{const dx=Math.sin(phase*.85+i*1.7)*power*8,dy=Math.cos(phase*.7+i*1.2)*power*6;drawSolid(i,.82,dx,dy,1+Math.sin(phase+i)*.003);});
-          } else if(mode==="orbit"){
-            paths.forEach((path,i)=>{const v=clamp((phase-i*.12)/1.9),dash=1700*(1-ease(v))+.1;drawStroke(i,.9,dash,-dash*ease(v),p.accent,3);drawSolid(i,ease((phase-.8-i*.1)/.6));});
-            ctx.save();ctx.strokeStyle=p.accent;ctx.globalAlpha=.38;ctx.lineWidth=1.2;ctx.translate(VIEW_W/2,VIEW_H/2);ctx.rotate(phase*.28);for(const r of [260,315,370]){ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke()}ctx.restore();
-          } else if(mode==="comet"){
-            paths.forEach((path,i)=>{drawSolid(i,.28);const v=(phase*speed*.75+i*.17)%2.8,dash=230;drawStroke(i,.9,dash,-v*600,p.echo,4);});
-          } else if(mode==="raster"){
-            const reveal=clamp((phase*speed)/2.5),cut=VIEW_H*reveal;
-            ctx.save();ctx.beginPath();ctx.rect(-10,-10,VIEW_W+20,cut+10);ctx.clip();paths.forEach((path,i)=>drawSolid(i,1));ctx.restore();
-            ctx.save();ctx.strokeStyle=p.accent;ctx.globalAlpha=.8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-40,cut);ctx.lineTo(VIEW_W+40,cut);ctx.stroke();ctx.restore();
-          } else if(mode==="fragment"){
-            paths.forEach((path,i)=>{const v=clamp((phase*speed-i*.08)/2.2),dash=220*(1-v)+1;drawStroke(i,1-v*.45,dash,-phase*95,p.accent,3);drawSolid(i,smooth((v-.55)/.45));});
-          } else if(mode==="cascade"){
-            ORDER.forEach((i,j)=>{const v=clamp((phase*speed-j*.28)/1.15);drawStroke(i,1-ease(v),90,-phase*180,p.accent,3);drawSolid(i,ease(v),0,0,.84+.16*ease(v));});
+            const ex = Math.max(0, 1 - Math.abs(phase - 2.45) / 0.52);
+            if (ex > 0) {
+              ctx.save();
+              ctx.globalAlpha = ex * 0.4;
+              ctx.fillStyle = p.accent;
+              ctx.fillRect(
+                -80,
+                VIEW_H * (0.18 + 0.64 * smooth((phase - 1.95) / 1)),
+                VIEW_W + 160,
+                2 / scale,
+              );
+              ctx.restore();
+            }
+          } else if (mode === "trace") {
+            paths.forEach((path, i) => {
+              const v = clamp((phase * speed - i * 0.11) / 1.65),
+                dash = 1600 * (1 - ease(v)) + 0.1;
+              drawStroke(
+                i,
+                v < 1 ? 0.95 : 0,
+                dash,
+                -dash * ease(v),
+                p.accent,
+                3,
+              );
+              drawSolid(i, ease((phase * speed - 0.85 - i * 0.11) / 0.55));
+            });
+          } else if (mode === "phase") {
+            const fade = 1 - smooth((phase - 1.7) / 1.1);
+            paths.forEach((path, i) => {
+              drawSolid(i, fade * 0.55, Math.sin(phase * 2 + i) * 12, 0);
+            });
+            paths.forEach((path, i) => {
+              ctx.save();
+              ctx.globalAlpha = fade * 0.55;
+              ctx.translate(-13, 0);
+              ctx.fillStyle = "#a3c7bb";
+              ctx.fill(path);
+              ctx.restore();
+              ctx.save();
+              ctx.globalAlpha = fade * 0.4;
+              ctx.translate(13, 0);
+              ctx.fillStyle = "#d3a0a7";
+              ctx.fill(path);
+              ctx.restore();
+            });
+            paths.forEach((path, i) =>
+              drawSolid(i, smooth((phase - 0.35) / 1.25)),
+            );
+          } else if (mode === "drift") {
+            paths.forEach((path, i) => {
+              const dx = Math.sin(phase * 0.85 + i * 1.7) * power * 8,
+                dy = Math.cos(phase * 0.7 + i * 1.2) * power * 6;
+              drawSolid(i, 0.82, dx, dy, 1 + Math.sin(phase + i) * 0.003);
+            });
+          } else if (mode === "orbit") {
+            paths.forEach((path, i) => {
+              const v = clamp((phase - i * 0.12) / 1.9),
+                dash = 1700 * (1 - ease(v)) + 0.1;
+              drawStroke(i, 0.9, dash, -dash * ease(v), p.accent, 3);
+              drawSolid(i, ease((phase - 0.8 - i * 0.1) / 0.6));
+            });
+            ctx.save();
+            ctx.strokeStyle = p.accent;
+            ctx.globalAlpha = 0.38;
+            ctx.lineWidth = 1.2;
+            ctx.translate(VIEW_W / 2, VIEW_H / 2);
+            ctx.rotate(phase * 0.28);
+            for (const r of [260, 315, 370]) {
+              ctx.beginPath();
+              ctx.arc(0, 0, r, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (mode === "comet") {
+            paths.forEach((path, i) => {
+              drawSolid(i, 0.28);
+              const v = (phase * speed * 0.75 + i * 0.17) % 2.8,
+                dash = 230;
+              drawStroke(i, 0.9, dash, -v * 600, p.echo, 4);
+            });
+          } else if (mode === "raster") {
+            const reveal = clamp((phase * speed) / 2.5),
+              cut = VIEW_H * reveal;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(-10, -10, VIEW_W + 20, cut + 10);
+            ctx.clip();
+            paths.forEach((path, i) => drawSolid(i, 1));
+            ctx.restore();
+            ctx.save();
+            ctx.strokeStyle = p.accent;
+            ctx.globalAlpha = 0.8;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-40, cut);
+            ctx.lineTo(VIEW_W + 40, cut);
+            ctx.stroke();
+            ctx.restore();
+          } else if (mode === "fragment") {
+            paths.forEach((path, i) => {
+              const v = clamp((phase * speed - i * 0.08) / 2.2),
+                dash = 220 * (1 - v) + 1;
+              drawStroke(i, 1 - v * 0.45, dash, -phase * 95, p.accent, 3);
+              drawSolid(i, smooth((v - 0.55) / 0.45));
+            });
+          } else if (mode === "cascade") {
+            ORDER.forEach((i, j) => {
+              const v = clamp((phase * speed - j * 0.28) / 1.15);
+              drawStroke(i, 1 - ease(v), 90, -phase * 180, p.accent, 3);
+              drawSolid(i, ease(v), 0, 0, 0.84 + 0.16 * ease(v));
+            });
           }
           ctx.restore();
           // Restrained transport: no full-frame static texture or enlarged noise.
-          ctx.save();ctx.strokeStyle="rgba(185,201,181,.17)";ctx.lineWidth=1;ctx.strokeRect(18.5,18.5,W-37,H-37);
-          ctx.strokeStyle=p.accent;ctx.globalAlpha=.2;for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<W/2?18:-18),y);ctx.stroke();}
-          ctx.fillStyle=p.accent;ctx.globalAlpha=.12;for(let i=0;i<5;i++){const x=W*(.12+((i*37)%75)/100)+Math.sin(t*1.2+i)*1.5,y=H*((i*29%89)/100);ctx.fillRect(x,y,1.2,1.2);}
-          ctx.strokeStyle=p.accent;ctx.globalAlpha=.12;const scan=H*(.12+.76*((t/DURATION)%1));ctx.beginPath();ctx.moveTo(W*.08,scan);ctx.lineTo(W*.92,scan);ctx.stroke();
+          ctx.save();
+          ctx.strokeStyle = "rgba(185,201,181,.17)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(18.5, 18.5, W - 37, H - 37);
+          ctx.strokeStyle = p.accent;
+          ctx.globalAlpha = 0.2;
+          for (const x of [24, W - 24])
+            for (let y = 34; y < H - 24; y += Math.round(H / 14)) {
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(x + (x < W / 2 ? 18 : -18), y);
+              ctx.stroke();
+            }
+          ctx.fillStyle = p.accent;
+          ctx.globalAlpha = 0.12;
+          for (let i = 0; i < 5; i++) {
+            const x =
+                W * (0.12 + ((i * 37) % 75) / 100) +
+                Math.sin(t * 1.2 + i) * 1.5,
+              y = H * (((i * 29) % 89) / 100);
+            ctx.fillRect(x, y, 1.2, 1.2);
+          }
+          ctx.strokeStyle = p.accent;
+          ctx.globalAlpha = 0.12;
+          const scan = H * (0.12 + 0.76 * ((t / DURATION) % 1));
+          ctx.beginPath();
+          ctx.moveTo(W * 0.08, scan);
+          ctx.lineTo(W * 0.92, scan);
+          ctx.stroke();
           ctx.restore();
         }
-        function setMode(next,restart=true){if(!descriptions[next])return;mode=next;stage.dataset.mode=next;if(restart){elapsed=0;started=performance.now();}modeButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));$("readout").textContent=descriptions[mode][0];$("monitorMode").textContent=descriptions[mode][1];paused=false;play.textContent="Ⅱ  PAUSE";transport.textContent=mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";draw(elapsed);}
-        modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
-        swatches.forEach(b=>b.addEventListener("click",()=>{palette=b.dataset.palette;swatches.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw(elapsed);}));
-        tempo.addEventListener("input",()=>{speed=Number(tempo.value);$("logoTempoValue").textContent=speed.toFixed(2)+"×";});
-        energy.addEventListener("input",()=>{power=Number(energy.value);$("logoEnergyValue").textContent=power.toFixed(2)+"×";});
-        function setPaused(value){paused=value;if(!paused)started=performance.now()-elapsed*1000;play.textContent=paused?"▶  RESUME":"Ⅱ  PAUSE";transport.textContent=paused?"PAUSED / HOLD":mode==="drift"?"PLAYING / CONTINUOUS":"PLAYING / LOOP";}
-        play.addEventListener("click",()=>setPaused(!paused));
-        replay.addEventListener("click",()=>{elapsed=0;started=performance.now();setPaused(false);draw(0);});
-        function tick(now){if(!paused&&!exporting&&!document.hidden&&!panel.hidden){elapsed=(now-started)/1000;draw(elapsed);timeline.style.transform="scaleX("+((elapsed%DURATION)/DURATION)+")";}raf=requestAnimationFrame(tick);}
-        const bytes=(...parts)=>{const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;};
-        const hex=id=>Uint8Array.from(id.match(/../g).map(v=>parseInt(v,16)));
-        const sizeVint=value=>{let length=1;while(length<8&&value>=Math.pow(2,7*length)-1)length++;const out=new Uint8Array(length);let n=value;for(let i=length-1;i>=0;i--){out[i]=n&255;n=Math.floor(n/256);}out[0]|=1<<(8-length);return out;};
-        const element=(id,data)=>bytes(hex(id),sizeVint(data.length),data);
-        const uint=value=>{let n=BigInt(value),arr=[];do{arr.unshift(Number(n&255n));n>>=8n;}while(n>0n);return Uint8Array.from(arr);};
-        const str=value=>new TextEncoder().encode(value);
-        const float64=value=>{const a=new Uint8Array(8);new DataView(a.buffer).setFloat64(0,value,false);return a;};
-        const float32=value=>{const a=new Uint8Array(4);new DataView(a.buffer).setFloat32(0,value,false);return a;};
-        function muxWebm(encoded,codec){
-          const codecId=codec.startsWith("vp09")?"V_VP9":"V_VP8";
-          const ebml=element("1a45dfa3",bytes(
-            element("4286",uint(1)),element("42f7",uint(1)),element("42f2",uint(4)),
-            element("42f3",uint(8)),element("4282",str("webm")),element("4287",uint(4)),element("4285",uint(2))
-          ));
-          const info=element("1549a966",bytes(
-            element("2ad7b1",uint(1000000)),element("4489",float64(DURATION*1000)),
-            element("4d80",str("ELI_LAB")),element("5741",str("ELI_LAB"))
-          ));
-          const video=element("e0",bytes(
-            element("b0",uint(W)),element("ba",uint(H)),element("2383e3",float32(FPS))
-          ));
-          const track=element("ae",bytes(
-            element("d7",uint(1)),element("73c5",uint(1)),element("83",uint(1)),
-            element("9c",uint(0)),element("23e383",uint(Math.round(1000000000/FPS))),
-            element("86",str(codecId)),video
-          ));
-          const tracks=element("1654ae6b",track);
-          const clusters=[],clusterOffsets=[];
-          for(let start=0;start<encoded.length;start+=FPS){
-            const group=encoded.slice(start,start+FPS),base=Math.round(group[0].timestamp/1000),blocks=[];
-            for(const frame of group){
-              const relative=Math.round(frame.timestamp/1000)-base;
-              const stamp=new Uint8Array(2);new DataView(stamp.buffer).setInt16(0,relative,false);
-              const flags=Uint8Array.of(frame.type==="key"?0x80:0x00);
-              blocks.push(element("a3",bytes(Uint8Array.of(0x81),stamp,flags,frame.data)));
-            }
-            clusters.push(element("1f43b675",bytes(element("e7",uint(base)),...blocks)));
+        function setMode(next, restart = true) {
+          if (!descriptions[next]) return;
+          mode = next;
+          stage.dataset.mode = next;
+          if (restart) {
+            elapsed = 0;
+            started = performance.now();
           }
-          let segmentOffset=info.length+tracks.length;
-          const cues=[];
-          clusters.forEach((cluster,index)=>{
-            clusterOffsets.push(segmentOffset);segmentOffset+=cluster.length;
-            cues.push(element("bb",bytes(
-              element("b3",uint(index*1000)),
-              element("b7",bytes(element("f7",uint(1)),element("f1",uint(clusterOffsets[index]))))
-            )));
-          });
-          const cueIndex=element("1c53bb6b",bytes(...cues));
-          const segment=element("18538067",bytes(info,tracks,...clusters,cueIndex));
-          return bytes(ebml,segment);
+          modeButtons.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.mode === mode)),
+          );
+          $("readout").textContent = descriptions[mode][0];
+          $("monitorMode").textContent = descriptions[mode][1];
+          paused = false;
+          play.textContent = "Ⅱ  PAUSE";
+          transport.textContent =
+            mode === "drift" ? "PLAYING / CONTINUOUS" : "PLAYING / LOOP";
+          draw(elapsed);
         }
-        async function exportWebm(){
-          if(exporting)return;
-          if(typeof VideoEncoder==="undefined"||typeof VideoFrame==="undefined"){
-            status.textContent="WEB CODECS NOT SUPPORTED IN THIS BROWSER";return;
+        modeButtons.forEach((b) =>
+          b.addEventListener("click", () => setMode(b.dataset.mode)),
+        );
+        swatches.forEach((b) =>
+          b.addEventListener("click", () => {
+            palette = b.dataset.palette;
+            swatches.forEach((x) =>
+              x.setAttribute("aria-pressed", String(x === b)),
+            );
+            draw(elapsed);
+          }),
+        );
+        tempo.addEventListener("input", () => {
+          speed = Number(tempo.value);
+          $("logoTempoValue").textContent = speed.toFixed(2) + "×";
+        });
+        energy.addEventListener("input", () => {
+          power = Number(energy.value);
+          $("logoEnergyValue").textContent = power.toFixed(2) + "×";
+        });
+        function setPaused(value) {
+          paused = value;
+          if (!paused) started = performance.now() - elapsed * 1000;
+          play.textContent = paused ? "▶  RESUME" : "Ⅱ  PAUSE";
+          transport.textContent = paused
+            ? "PAUSED / HOLD"
+            : mode === "drift"
+              ? "PLAYING / CONTINUOUS"
+              : "PLAYING / LOOP";
+        }
+        play.addEventListener("click", () => setPaused(!paused));
+        replay.addEventListener("click", () => {
+          elapsed = 0;
+          started = performance.now();
+          setPaused(false);
+          draw(0);
+        });
+        function tick(now) {
+          if (!paused && !exporting && !document.hidden && !panel.hidden) {
+            elapsed = (now - started) / 1000;
+            draw(elapsed);
+            timeline.style.transform =
+              "scaleX(" + (elapsed % DURATION) / DURATION + ")";
           }
-          if(document.hidden){status.textContent="KEEP THE LOGO TAB VISIBLE DURING EXPORT";return;}
-          exporting=true;exportButton.disabled=true;play.disabled=true;replay.disabled=true;modeButtons.forEach(b=>b.disabled=true);
-          status.textContent="PREPARING / WEB CODECS";
-          let encoder=null;
-          try{
-            const base={width:W,height:H,bitrate:14000000,framerate:FPS,hardwareAcceleration:"no-preference"};
-            let config=null;
-            for(const codec of ["vp09.00.10.08","vp8"]){
-              const candidate={...base,codec};
-              const support=await VideoEncoder.isConfigSupported(candidate);
-              if(support.supported){config=support.config;break;}
+          raf = requestAnimationFrame(tick);
+        }
+        const bytes = (...parts) => {
+          const size = parts.reduce((n, p) => n + p.length, 0),
+            out = new Uint8Array(size);
+          let offset = 0;
+          for (const part of parts) {
+            out.set(part, offset);
+            offset += part.length;
+          }
+          return out;
+        };
+        const hex = (id) =>
+          Uint8Array.from(id.match(/../g).map((v) => parseInt(v, 16)));
+        const sizeVint = (value) => {
+          let length = 1;
+          while (length < 8 && value >= Math.pow(2, 7 * length) - 1) length++;
+          const out = new Uint8Array(length);
+          let n = value;
+          for (let i = length - 1; i >= 0; i--) {
+            out[i] = n & 255;
+            n = Math.floor(n / 256);
+          }
+          out[0] |= 1 << (8 - length);
+          return out;
+        };
+        const element = (id, data) =>
+          bytes(hex(id), sizeVint(data.length), data);
+        const uint = (value) => {
+          let n = BigInt(value),
+            arr = [];
+          do {
+            arr.unshift(Number(n & 255n));
+            n >>= 8n;
+          } while (n > 0n);
+          return Uint8Array.from(arr);
+        };
+        const str = (value) => new TextEncoder().encode(value);
+        const float64 = (value) => {
+          const a = new Uint8Array(8);
+          new DataView(a.buffer).setFloat64(0, value, false);
+          return a;
+        };
+        const float32 = (value) => {
+          const a = new Uint8Array(4);
+          new DataView(a.buffer).setFloat32(0, value, false);
+          return a;
+        };
+        function muxWebm(encoded, codec) {
+          const codecId = codec.startsWith("vp09") ? "V_VP9" : "V_VP8";
+          const ebml = element(
+            "1a45dfa3",
+            bytes(
+              element("4286", uint(1)),
+              element("42f7", uint(1)),
+              element("42f2", uint(4)),
+              element("42f3", uint(8)),
+              element("4282", str("webm")),
+              element("4287", uint(4)),
+              element("4285", uint(2)),
+            ),
+          );
+          const info = element(
+            "1549a966",
+            bytes(
+              element("2ad7b1", uint(1000000)),
+              element("4489", float64(DURATION * 1000)),
+              element("4d80", str("eli_lab")),
+              element("5741", str("eli_lab")),
+            ),
+          );
+          const video = element(
+            "e0",
+            bytes(
+              element("b0", uint(W)),
+              element("ba", uint(H)),
+              element("2383e3", float32(FPS)),
+            ),
+          );
+          const track = element(
+            "ae",
+            bytes(
+              element("d7", uint(1)),
+              element("73c5", uint(1)),
+              element("83", uint(1)),
+              element("9c", uint(0)),
+              element("23e383", uint(Math.round(1000000000 / FPS))),
+              element("86", str(codecId)),
+              video,
+            ),
+          );
+          const tracks = element("1654ae6b", track);
+          const clusters = [],
+            clusterOffsets = [];
+          for (let start = 0; start < encoded.length; start += FPS) {
+            const group = encoded.slice(start, start + FPS),
+              base = Math.round(group[0].timestamp / 1000),
+              blocks = [];
+            for (const frame of group) {
+              const relative = Math.round(frame.timestamp / 1000) - base;
+              const stamp = new Uint8Array(2);
+              new DataView(stamp.buffer).setInt16(0, relative, false);
+              const flags = Uint8Array.of(frame.type === "key" ? 0x80 : 0x00);
+              blocks.push(
+                element(
+                  "a3",
+                  bytes(Uint8Array.of(0x81), stamp, flags, frame.data),
+                ),
+              );
             }
-            if(!config)throw new Error("No supported WebCodecs VP9 or VP8 encoder.");
-            const encoded=[];
-            encoder=new VideoEncoder({
-              output:chunk=>{
-                const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
-                encoded.push({timestamp:chunk.timestamp,type:chunk.type,data});
+            clusters.push(
+              element("1f43b675", bytes(element("e7", uint(base)), ...blocks)),
+            );
+          }
+          let segmentOffset = info.length + tracks.length;
+          const cues = [];
+          clusters.forEach((cluster, index) => {
+            clusterOffsets.push(segmentOffset);
+            segmentOffset += cluster.length;
+            cues.push(
+              element(
+                "bb",
+                bytes(
+                  element("b3", uint(index * 1000)),
+                  element(
+                    "b7",
+                    bytes(
+                      element("f7", uint(1)),
+                      element("f1", uint(clusterOffsets[index])),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          });
+          const cueIndex = element("1c53bb6b", bytes(...cues));
+          const segment = element(
+            "18538067",
+            bytes(info, tracks, ...clusters, cueIndex),
+          );
+          return bytes(ebml, segment);
+        }
+        async function exportWebm() {
+          if (exporting) return;
+          if (
+            typeof VideoEncoder === "undefined" ||
+            typeof VideoFrame === "undefined"
+          ) {
+            status.textContent = "WEB CODECS NOT SUPPORTED IN THIS BROWSER";
+            return;
+          }
+          if (document.hidden) {
+            status.textContent = "KEEP THE LOGO TAB VISIBLE DURING EXPORT";
+            return;
+          }
+          exporting = true;
+          exportButton.disabled = true;
+          play.disabled = true;
+          replay.disabled = true;
+          modeButtons.forEach((b) => (b.disabled = true));
+          status.textContent = "PREPARING / WEB CODECS";
+          let encoder = null;
+          try {
+            const base = {
+              width: W,
+              height: H,
+              bitrate: 14000000,
+              framerate: FPS,
+              hardwareAcceleration: "no-preference",
+            };
+            let config = null;
+            for (const codec of ["vp09.00.10.08", "vp8"]) {
+              const candidate = { ...base, codec };
+              const support = await VideoEncoder.isConfigSupported(candidate);
+              if (support.supported) {
+                config = support.config;
+                break;
+              }
+            }
+            if (!config)
+              throw new Error("No supported WebCodecs VP9 or VP8 encoder.");
+            const encoded = [];
+            encoder = new VideoEncoder({
+              output: (chunk) => {
+                const data = new Uint8Array(chunk.byteLength);
+                chunk.copyTo(data);
+                encoded.push({
+                  timestamp: chunk.timestamp,
+                  type: chunk.type,
+                  data,
+                });
               },
-              error:error=>{status.textContent="ENCODER ERROR / "+error.message;}
+              error: (error) => {
+                status.textContent = "ENCODER ERROR / " + error.message;
+              },
             });
             encoder.configure(config);
-            const total=FPS*DURATION,frameDuration=Math.round(1000000/FPS);
-            for(let frame=0;frame<total;frame++){
-              if(document.hidden)throw new Error("TAB HIDDEN — EXPORT CANCELLED");
-              draw(frame/FPS);
-              const videoFrame=new VideoFrame(canvas,{timestamp:Math.round(frame*1000000/FPS),duration:frameDuration});
-              encoder.encode(videoFrame,{keyFrame:frame%FPS===0});
+            const total = FPS * DURATION,
+              frameDuration = Math.round(1000000 / FPS);
+            for (let frame = 0; frame < total; frame++) {
+              if (document.hidden)
+                throw new Error("TAB HIDDEN — EXPORT CANCELLED");
+              draw(frame / FPS);
+              const videoFrame = new VideoFrame(canvas, {
+                timestamp: Math.round((frame * 1000000) / FPS),
+                duration: frameDuration,
+              });
+              encoder.encode(videoFrame, { keyFrame: frame % FPS === 0 });
               videoFrame.close();
-              if(frame%FPS===FPS-1){
-                status.textContent="ENCODING / "+(frame+1)+" OF "+total+" FRAMES";
+              if (frame % FPS === FPS - 1) {
+                status.textContent =
+                  "ENCODING / " + (frame + 1) + " OF " + total + " FRAMES";
                 await encoder.flush();
-                await new Promise(resolve=>requestAnimationFrame(resolve));
+                await new Promise((resolve) => requestAnimationFrame(resolve));
               }
             }
             await encoder.flush();
-            if(encoded.length!==total)throw new Error("Frame count mismatch: encoded "+encoded.length+" of "+total+".");
-            encoded.sort((x,y)=>x.timestamp-y.timestamp);
-            const webm=muxWebm(encoded,config.codec);
-            const blob=new Blob([webm],{type:"video/webm"});
-            if(!blob.size)throw new Error("Empty WebM output.");
-            const url=URL.createObjectURL(blob),link=document.createElement("a");
-            link.href=url;link.download="eli-lab-logo-"+mode+".webm";link.click();
-            setTimeout(()=>URL.revokeObjectURL(url),30000);
-            status.textContent="READY / "+encoded.length+" FRAMES / "+(blob.size/1048576).toFixed(1)+" MB";
-          }catch(error){
-            status.textContent="EXPORT FAILED / "+error.message;
-          }finally{
-            if(encoder&&encoder.state!=="closed")encoder.close();
-            exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);
-            started=performance.now()-elapsed*1000;draw(elapsed);
+            if (encoded.length !== total)
+              throw new Error(
+                "Frame count mismatch: encoded " +
+                  encoded.length +
+                  " of " +
+                  total +
+                  ".",
+              );
+            encoded.sort((x, y) => x.timestamp - y.timestamp);
+            const webm = muxWebm(encoded, config.codec);
+            const blob = new Blob([webm], { type: "video/webm" });
+            if (!blob.size) throw new Error("Empty WebM output.");
+            const url = URL.createObjectURL(blob),
+              link = document.createElement("a");
+            link.href = url;
+            link.download = "eli-lab-logo-" + mode + ".webm";
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+            status.textContent =
+              "READY / " +
+              encoded.length +
+              " FRAMES / " +
+              (blob.size / 1048576).toFixed(1) +
+              " MB";
+          } catch (error) {
+            status.textContent = "EXPORT FAILED / " + error.message;
+          } finally {
+            if (encoder && encoder.state !== "closed") encoder.close();
+            exporting = false;
+            exportButton.disabled = false;
+            play.disabled = false;
+            replay.disabled = false;
+            modeButtons.forEach((b) => (b.disabled = false));
+            started = performance.now() - elapsed * 1000;
+            draw(elapsed);
           }
         }
-        exportButton.addEventListener("click",exportWebm);
-        document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!paused&&!exporting)started=performance.now()-elapsed*1000;});
-        if(reduced){paused=true;play.textContent="▶  RESUME";transport.textContent="STATIC / REDUCED MOTION";}
-        setMode("lock",false);if(reduced)setPaused(true);draw(0);raf=requestAnimationFrame(tick);
+        exportButton.addEventListener("click", exportWebm);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && !paused && !exporting)
+            started = performance.now() - elapsed * 1000;
+        });
+        if (reduced) {
+          paused = true;
+          play.textContent = "▶  RESUME";
+          transport.textContent = "STATIC / REDUCED MOTION";
+        }
+        setMode("lock", false);
+        if (reduced) setPaused(true);
+        draw(0);
+        raf = requestAnimationFrame(tick);
       })();
     </script>
 
@@ -6542,8 +7195,8 @@ Happy New Year, my friends.</textarea>
         async function loadBuiltin() {
           const response = await fetch("assets/logo/source/eli_lab-logo.svg");
           if (!response.ok)
-            throw new Error("Could not load the ELI_LAB source SVG.");
-          loadSvg(await response.text(), "ELI_LAB LOGO");
+            throw new Error("Could not load the eli_lab source SVG.");
+          loadSvg(await response.text(), "eli_lab LOGO");
         }
         function syncExport() {
           const ratio = aspect.value,
@@ -7283,7 +7936,7 @@ Happy New Year, my friends.</textarea>
             loadSvg(
               rawSvgMarkup,
               svgSource.value === "eli_lab"
-                ? "ELI_LAB LOGO"
+                ? "eli_lab LOGO"
                 : customSvgName || "CUSTOM SVG",
             );
           syncExport();
@@ -8385,7 +9038,7 @@ Happy New Year, my friends.</textarea>
           const title = (label.value || "COUNTDOWN").trim().toUpperCase();
           if (preset.layout === "terminal") {
             labelText(
-              "ELI_LAB / TEMPORAL SIGNAL",
+              "eli_lab / TEMPORAL SIGNAL",
               height * 0.115,
               p,
               "left",

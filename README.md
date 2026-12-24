@@ -1,4 +1,4 @@
-# ELI_LAB — Modular Motion Studio
+# eli_lab — Modular Motion Studio
 
 Local-first render workspace with independent **Titles**, **Logo**, **Countdown**, **Scenes**, and **Texts** sections.
 
@@ -30,7 +30,7 @@ The Nonbinary palette uses yellow as the signal accent, white for primary inform
 
 The calendar value is ISO `2026-12-31` and is formatted automatically as **令和8年12月31日**. The browser uses a date input; the command-line renderer accepts `--date-iso YYYY-MM-DD`.
 
-The ELI_LAB SVG at `assets/logo/source/eli_lab-logo.svg` is the default artwork. Use `--svg none` to disable it or pass a local SVG path for custom artwork.
+The eli_lab SVG at `assets/logo/source/eli_lab-logo.svg` is the default artwork. Use `--svg none` to disable it or pass a local SVG path for custom artwork.
 
 ## Local use
 
@@ -52,7 +52,7 @@ Open `http://127.0.0.1:8000`. A hosted Pages deployment is not part of the rende
 ## Rendering
 
 ```bash
-# Default 16:9 title with the ELI_LAB logo
+# Default 16:9 title with the eli_lab logo
 python render/title_render.py --scene new-year-address-2027
 
 # JIHANKI CRT title treatment

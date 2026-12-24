@@ -1,4 +1,4 @@
-# ELI_LAB Title Studio renderer
+# eli_lab Title Studio renderer
 
 The browser and Python renderer share `render/title_presets.json`. Each preset is a composition recipe, not a synonym for colour or motion: it declares layout, display treatment, palette, title reveal and SVG defaults. Those dimensions can still be overridden individually. All presets now receive the same restrained analogue finish: fine grain, gate weave, dust, vertical scratches, corner registration marks, film perforation windows, frame-edge ticks, a moving exposure line and a low-level light leak. CRT presets retain their additional scanlines, glass reflection and vignette.
 

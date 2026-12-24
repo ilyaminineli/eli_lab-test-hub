@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render one or all ELI_LAB Logo motion studies through the production browser preview."""
+"""Render one or all eli_lab Logo motion studies through the production browser preview."""
 from __future__ import annotations
 
 import argparse
@@ -88,7 +88,7 @@ def main() -> None:
         server.server_close()
 
     spec = {
-        "project": "ELI_LAB Logo Motion Studies",
+        "project": "eli_lab Logo Motion Studies",
         "source": "Production Logo Studio canvas renderer; six original vector paths",
         "master": {"width": 1920, "height": 1080, "fps": 30, "duration_seconds": 8},
         "renders": rendered,

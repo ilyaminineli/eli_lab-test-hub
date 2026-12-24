@@ -1,4 +1,4 @@
-# ELI_LAB Logo renderer
+# eli_lab Logo renderer
 
 The Logo Studio retains its original nine motion directions and adds the later Identity sequence as a tenth option. The selected motion, palette, tempo and displacement are shared by the live preview and WebM export.
 

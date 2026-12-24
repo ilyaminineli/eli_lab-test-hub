@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bilingual title compositor with the ELI_LAB SVG motion system."""
+"""Bilingual title compositor with the eli_lab SVG motion system."""
 from __future__ import annotations
 
 import argparse

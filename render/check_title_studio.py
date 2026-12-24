@@ -46,8 +46,8 @@ def main():
         raise SystemExit("Title date must use a calendar date input.")
     if "令和8年12月31日" not in source or "formatReiwaDate" not in source:
         raise SystemExit("The selected date must be rendered as Japanese Reiwa notation.")
-    if '<option value="eli_lab" selected>ELI_LAB LOGO</option>' not in source:
-        raise SystemExit("The ELI_LAB SVG must be selected by default.")
+    if '<option value="eli_lab" selected>eli_lab LOGO</option>' not in source:
+        raise SystemExit("The eli_lab SVG must be selected by default.")
     if "data-tool-panel=\"countdown\"" not in source or "countdown_render.py" not in source:
         raise SystemExit("Countdown renderer section is missing.")
     if "data-tool-panel=\"texts\"" not in source or "data-tool-tab=\"texts\"" not in source:

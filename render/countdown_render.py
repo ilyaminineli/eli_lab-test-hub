@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic ELI_LAB countdown renderer for New Year and YouTube countdowns."""
+"""Deterministic eli_lab countdown renderer for New Year and YouTube countdowns."""
 from __future__ import annotations
 
 import argparse
@@ -442,7 +442,7 @@ def render_frame(remaining,w,h,label_text,target_label,fmt,preset,palette,custom
         label(d,"新年",w,int(h*.165),tiny,palette["accent"])
         label(d,title,w,int(h*.31),small,palette["paper"])
     elif preset["layout"]=="terminal":
-        label(d,"ELI_LAB / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
+        label(d,"eli_lab / TEMPORAL SIGNAL",w,int(h*.115),tiny,palette["secondary"],"left")
         label(d,title,w,int(h*.22),small,palette["accent"],"left")
     elif preset["layout"]=="archive":
         label(d,"TEMPORAL ARCHIVE / COUNTDOWN",w,int(h*.135),tiny,palette["secondary"],"left")

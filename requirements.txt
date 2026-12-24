@@ -1,2 +1,2 @@
-# Install all Python dependencies required by ELI_LAB render tools.
+# Install all Python dependencies required by eli_lab render tools.
 -r render/requirements.txt

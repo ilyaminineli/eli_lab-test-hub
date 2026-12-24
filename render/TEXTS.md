@@ -1,4 +1,4 @@
-# ELI_LAB Text Studio
+# eli_lab Text Studio
 
 The Texts desk creates typographic inserts as independent visual masters. It is designed to sit over the text-free backgrounds from **04 / SCENES**, while also supporting its own dark archive, matte-paper and oxide grounds.
 
