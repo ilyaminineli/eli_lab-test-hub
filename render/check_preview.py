@@ -275,24 +275,35 @@ def main() -> None:
             assert page.locator("#panel-logo").is_visible()
             assert page.locator("#logoCanvas").count() == 1
             assert page.locator("#logoWebmExport").is_enabled()
+            assert page.locator(".mode-btn").count() == 10, "All nine legacy motion studies and the identity sequence must remain selectable."
+            mode_hashes = set()
+            for mode in ("lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade", "identity"):
+                page.locator(f'.mode-btn[data-mode="{mode}"]').click()
+                assert page.locator("#stage").get_attribute("data-mode") == mode
+                assert page.locator(f'.mode-btn[data-mode="{mode}"]').get_attribute("aria-pressed") == "true"
+                page.wait_for_timeout(180)
+                mode_hash = page.locator("#logoCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
+                mode_hashes.add(mode_hash)
+            assert len(mode_hashes) >= 8, "Logo motion directions should produce distinct rendered frames."
             page.locator('[data-palette="signal"]').click()
             assert page.locator('[data-palette="signal"]').get_attribute("aria-pressed") == "true"
-            canvas_hash = page.locator("#logoCanvas").evaluate("(c) => { const d=c.getContext('2d').getImageData(c.width*.25,c.height*.25,c.width*.5,c.height*.5).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
-            assert canvas_hash != 0, "Unified Logo canvas must render visible pixels."
+            page.locator("#logoTempo").fill("1.25")
+            page.locator("#logoEnergy").fill("1.20")
+            page.locator('.mode-btn[data-mode="trace"]').click()
             logo_downloads = []
             page.on("download", lambda download: logo_downloads.append(download))
             page.locator("#logoWebmExport").click()
-            page.wait_for_function("(() => { const s=document.querySelector('#logoWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('EXPORT FAILED') || s.startsWith('WEBM NOT') || s.startsWith('WEBM ENCODER'); })()", timeout=30000)
+            page.wait_for_function("(() => { const s=document.querySelector('#logoWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('EXPORT FAILED') || s.startsWith('FRAME DEADLINE') || s.startsWith('TAB HIDDEN'); })()", timeout=45000)
             logo_status = page.locator("#logoWebmStatus").inner_text()
-            assert logo_status.startswith("READY"), "Logo WebM render failed: " + logo_status
-            assert len(logo_downloads) == 1 and logo_downloads[0].suggested_filename == "eli-lab-logo-identity.webm", "Logo WebM download did not complete."
+            assert logo_status.startswith("READY") and "240 FRAMES" in logo_status, "Frame-controlled Logo WebM render failed: " + logo_status
+            assert len(logo_downloads) == 1 and logo_downloads[0].suggested_filename == "eli-lab-logo-trace.webm", "Logo WebM download did not complete."
             assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-    print("local Title Studio, Countdown, 36 analogue scene plates, and unified Logo WebM export verified.")
+    print("local Title Studio, Countdown, 36 analogue scene plates, and ten Logo motion studies with frame-controlled WebM export verified.")
 
 
 if __name__ == "__main__":
