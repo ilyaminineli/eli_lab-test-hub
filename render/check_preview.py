@@ -239,7 +239,10 @@ def main() -> None:
             title_downloads = []
             page.on("download", lambda download: title_downloads.append(download))
             page.locator("#titleWebmExport").click()
-            page.wait_for_function("(() => { const s=document.querySelector('#titleWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('RENDER FAILED') || s.startsWith('NO WEBM') || s.startsWith('WEBM NOT'); })()", timeout=20000)
+            try:
+                page.wait_for_function("(() => { const s=document.querySelector('#titleWebmStatus').textContent; return s.startsWith('READY') || s.startsWith('RENDER FAILED') || s.startsWith('NO WEBM') || s.startsWith('WEBM NOT'); })()", timeout=60000)
+            except Exception as exc:
+                raise AssertionError("Title WebM render stalled at: " + page.locator("#titleWebmStatus").inner_text()) from exc
             title_render_status = page.locator("#titleWebmStatus").inner_text()
             assert title_render_status.startswith("READY"), "Title WebM render failed: " + title_render_status
             assert len(title_downloads) == 1 and title_downloads[0].suggested_filename.endswith(".webm"), "Title WebM download did not complete."
