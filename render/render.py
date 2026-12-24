@@ -117,13 +117,14 @@ def main() -> None:
         raise ValueError("FPS must be between 1 and 60.")
     if not 3 <= args.duration <= 30:
         raise ValueError("Duration must be between 3 and 30 seconds.")
-    if not shutil.which("chromium") and not shutil.which("chromium-browser"):
-        raise RuntimeError("Install Chromium or run playwright install chromium.")
     paths = load_parts()
     args.output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         executable = shutil.which("chromium") or shutil.which("chromium-browser")
-        browser = playwright.chromium.launch(executable_path=executable, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        launch_options = {"args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+        if executable:
+            launch_options["executable_path"] = executable
+        browser = playwright.chromium.launch(**launch_options)
         page = browser.new_page(viewport={"width": args.width, "height": args.height}, device_scale_factor=1)
         page.set_content(make_page(paths, args.width, args.height, args.fps), wait_until="load")
         result = page.evaluate("duration => window.recordClip(duration)", args.duration)
