@@ -6171,7 +6171,7 @@ remain with us.</textarea>
           const ink=inks[palette.value]||inks.paper;activeInk=ink;
           const paperSurface=backdrop.value==="paper";
           const primaryInk=paperSurface?"#252923":ink.paper,secondaryInk=paperSurface?"#596258":ink.secondary,signalInk=paperSurface?"#78824c":ink.accent;
-          const frameInk={...ink,accent:signalInk};
+          const frameInk={...ink,accent:signalInk};activeInk=frameInk;
           const gateX=Math.sin(sec*2.1)*1.35,gateY=Math.sin(sec*1.7)*.8;
           ctx.save();ctx.translate(gateX,gateY);
           drawGround(sec,ink);
