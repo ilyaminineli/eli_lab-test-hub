@@ -78,7 +78,7 @@ def main() -> None:
     assert format_reiwa_date("2026-12-31") == "令和8年12月31日"
     assert format_reiwa_date("2019-05-01") == "令和元年5月1日"
     assert set(TITLE_PRESETS) == {
-        "broadcast-slate", "jihanki-terminal", "archive-plate", "identity-signal"
+        "broadcast-slate", "jihanki-terminal", "archive-plate", "identity-signal", "new-year-jihanki"
     }
     for name, preset in TITLE_PRESETS.items():
         assert preset["layout"] in {"center", "terminal", "archive"}, name
