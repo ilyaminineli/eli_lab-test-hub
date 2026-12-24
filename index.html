@@ -6181,13 +6181,15 @@ Happy New Year, my friends.</textarea>
             const total=FPS*DURATION,frameMs=1000/FPS,origin=performance.now();
             await new Promise((resolve,reject)=>{
               const step=now=>{
-                if(document.hidden){abortReason="TAB HIDDEN — EXPORT CANCELLED";reject(new Error(abortReason));return;}
-                if(frame>=total){resolve();return;}
-                const target=origin+frame*frameMs;
-                if(now+1<target){requestAnimationFrame(step);return;}
-                if(last&&now-last>180){abortReason="FRAME DEADLINE MISSED — RETRY EXPORT";reject(new Error(abortReason));return;}
-                draw(frame/FPS);track.requestFrame();last=now;frame++;
-                requestAnimationFrame(step);
+                try{
+                  if(document.hidden){abortReason="TAB HIDDEN — EXPORT CANCELLED";reject(new Error(abortReason));return;}
+                  if(frame>=total){resolve();return;}
+                  const target=origin+frame*frameMs;
+                  if(now+1<target){requestAnimationFrame(step);return;}
+                  if(last&&now-last>180){abortReason="FRAME DEADLINE MISSED — RETRY EXPORT";reject(new Error(abortReason));return;}
+                  draw(frame/FPS);track.requestFrame();last=now;frame++;
+                  requestAnimationFrame(step);
+                }catch(error){reject(error);}
               };
               draw(0);track.requestFrame();frame=1;last=performance.now();requestAnimationFrame(step);
             });
