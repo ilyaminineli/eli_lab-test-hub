@@ -5590,6 +5590,27 @@ remain with us.</textarea>
           c.globalCompositeOperation = "soft-light";
           c.globalAlpha = 0.22;
           c.drawImage(grain, 0, 0, width, height);
+          // JIHANKI film gate: small transport apertures, calibration ticks and a slow scan.
+          if(preset.layout==="jihanki"){
+            c.globalCompositeOperation="source-over";
+            for(let i=0;i<12;i++){
+              const y=height*(.085+i*.075);
+              c.globalAlpha=.22;c.fillStyle="#070907";
+              c.fillRect(width*.012,y-8,width*.012,16);c.fillRect(width*.976,y-8,width*.012,16);
+              c.strokeStyle="rgba(230,211,170,.24)";c.lineWidth=1;
+              c.strokeRect(width*.012,y-8,width*.012,16);c.strokeRect(width*.976,y-8,width*.012,16);
+            }
+            c.globalAlpha=.20;c.strokeStyle=p.accent;c.lineWidth=1;
+            for(let i=0;i<13;i++){
+              const x=width*(.14+i*.06);c.beginPath();
+              c.moveTo(x,height*.045);c.lineTo(x,height*(i%3===0?.065:.055));
+              c.moveTo(x,height*.955);c.lineTo(x,height*(i%3===0?.935:.945));c.stroke();
+            }
+            const scanY=height*((elapsed*.14)%1);
+            c.globalAlpha=.12;c.fillStyle=p.paper;c.fillRect(width*.035,scanY,width*.93,1);
+            c.globalAlpha=.08+.035*(.5+.5*Math.sin(elapsed*1.8));
+            c.fillStyle="#f0b56c";c.fillRect(0,0,width,height);
+          }
           c.restore();
         }
         function drawJihankiFireworks(progress, p) {
