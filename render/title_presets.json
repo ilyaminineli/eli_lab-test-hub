@@ -40,6 +40,16 @@
       "svg_source": "eli_lab",
       "svg_motion": "phase",
       "svg_scale": 0.82
+    },
+    "new-year-jihanki": {
+      "label": "New Year / JIHANKI",
+      "layout": "terminal",
+      "screen_profile": "crt",
+      "palette": "amber",
+      "title_motion": "raster",
+      "svg_source": "eli_lab",
+      "svg_motion": "raster",
+      "svg_scale": 0.68
     }
   }
 }
