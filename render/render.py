@@ -1,26 +1,14 @@
 #!/usr/bin/env python3
 """Frame-controlled ELI_LAB SVG motion renderer."""
 from __future__ import annotations
-import argparse, base64, json, shutil, subprocess, sys
+import argparse, base64, json, shutil, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright
-from svg_presets import SVG_MOTION_PRESETS
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = ROOT / "assets" / "logo" / "parts"
-NAMES = {
-    "lock": "01-vector-lock.mp4",
-    "trace": "02-trace-reveal.mp4",
-    "phase": "03-phase-shift.mp4",
-    "drift": "04-signal-drift.mp4",
-    "orbit": "05-orbit-trace.mp4",
-    "comet": "06-comet-trace.mp4",
-    "raster": "07-raster-etch.mp4",
-    "fragment": "08-fragment-pulse.mp4",
-    "cascade": "09-cascade-trace.mp4",
-}
-NEW_MODES = ["orbit", "comet", "raster", "fragment", "cascade"]
+OUTPUT_NAME = "eli-lab-logo-identity.webm"
 
 def load_parts():
     parts = []
@@ -126,7 +114,8 @@ def make_page(paths, width, height, fps):
       background();const scale=W*.705/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
       c.save();c.translate(x0+Math.sin(t*Math.PI*6)*.75,y0+Math.cos(t*Math.PI*4)*.55);c.scale(scale,scale);
       const states=paths.map((p,i)=>{let x=0,y=0,a=1,tr=0,dash=lens[i];
-        if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
+        if(mode==='identity'){const u=clamp((t-(.08+i*.105))/1.55),e=1-Math.pow(1-u,3);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=.25+.75*e}
+        else if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
         else if(mode==='trace'){const u=clamp((t-(.075+i*.018))/.53);a=smooth((t-.62)/.12);tr=u>0?1-smooth((t-.56)/.12):0;dash=lens[i]*(1-out(u))}
         else if(mode==='phase'){a=smooth((t-.24)/.32)*(.84+.16*Math.sin(t*195+i*3.1))}
         else if(mode==='drift'){const p=t*Math.PI*2+i*.47;x=Math.sin(p)*3.2;y=Math.cos(p)*2.4;a=.96+.04*Math.sin(t*Math.PI*2)}
@@ -206,50 +195,42 @@ def make_page(paths, width, height, fps):
       for(let i=0;i<bytes.length;i+=step)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+step,bytes.length)));
       return {base64:btoa(binary),size:blob.size};
     };
-    draw('lock',0);
+    draw('identity',0);
     </script></body></html>"""
     return (html.replace("__W__", str(width)).replace("__H__", str(height))
             .replace("__FPS__", str(fps)).replace("__PATHS__", json.dumps(paths)))
 
-def render_one(page, mode, output, width, height, fps, duration):
-    print(f"Rendering {mode} ({width}x{height}, {fps} fps, {duration}s)…", flush=True)
-    result = page.evaluate("async a => await window.recordClip(a[0],a[1])", [mode, duration])
-    temp = output / ("." + mode + ".webm")
-    temp.write_bytes(base64.b64decode(result["base64"]))
-    target = output / NAMES[mode]
-    subprocess.run([
-        "ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(temp),
-        "-an","-vf",f"scale=iw:ih:in_range=pc:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.25,fps={fps}",
-        "-frames:v",str(int(round(fps*duration))),"-c:v","libx264","-preset","medium","-crf","17",
-        "-pix_fmt","yuv420p","-color_range","tv","-profile:v","high","-r",str(fps),"-movflags","+faststart",str(target)
-    ],check=True)
-    temp.unlink(missing_ok=True)
-    print(f"  wrote {target} ({target.stat().st_size/1048576:.2f} MiB)",flush=True)
+def render_one(page, output, duration):
+    print(f"Rendering unified identity sequence ({duration}s WebM)…", flush=True)
+    result = page.evaluate("async duration => await window.recordClip('identity', duration)", duration)
+    target = output / OUTPUT_NAME
+    target.write_bytes(base64.b64decode(result["base64"]))
+    if not target.exists() or target.stat().st_size == 0:
+        raise RuntimeError("WebM render produced an empty file.")
+    print(f"  wrote {target} ({target.stat().st_size/1048576:.2f} MiB)", flush=True)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--mode",choices=["all","new",*SVG_MOTION_PRESETS],default="new")
     p.add_argument("--output",type=Path,default=ROOT/"renders")
     p.add_argument("--width",type=int,default=1920);p.add_argument("--height",type=int,default=1080)
-    p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=6.0)
+    p.add_argument("--fps",type=int,default=30);p.add_argument("--duration",type=float,default=8.0)
     a=p.parse_args()
-    if not shutil.which("ffmpeg"):raise RuntimeError("FFmpeg must be installed and available on PATH.")
     if a.width<640 or a.height<360 or a.width%2 or a.height%2:raise ValueError("Use even dimensions of at least 640x360.")
     if not 1<=a.fps<=60:raise ValueError("FPS must be between 1 and 60.")
     if not 3<=a.duration<=30:raise ValueError("Duration must be between 3 and 30 seconds.")
-    paths=load_parts();modes=list(NAMES) if a.mode=="all" else NEW_MODES if a.mode=="new" else [a.mode];a.output.mkdir(parents=True,exist_ok=True)
+    paths=load_parts();a.output.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         exe=shutil.which("chromium") or shutil.which("chromium-browser")
         browser=pw.chromium.launch(headless=True,executable_path=exe,args=["--no-sandbox","--disable-dev-shm-usage"])
         page=browser.new_page(viewport={"width":a.width,"height":a.height},device_scale_factor=1)
         page.set_content(make_page(paths,a.width,a.height,a.fps),wait_until="load")
-        for mode in modes:render_one(page,mode,a.output,a.width,a.height,a.fps,a.duration)
+        render_one(page,a.output,a.duration)
         browser.close()
-    spec={"project":"ELI_LAB Motion Identity Study 003 — Trace Variations","format":"MP4 / H.264 / yuv420p",
+    spec={"project":"ELI_LAB Identity Motion","format":"WebM / VP9 with VP8 fallback",
           "width":a.width,"height":a.height,"fps":a.fps,"duration_seconds":a.duration,
-          "frame_count":int(round(a.fps*a.duration)),"audio":"none","background":"#0B0D0C",
+          "frame_count":int(round(a.fps*a.duration)),"audio":"none",
           "source":"six source SVG parts verified against combined original logo",
-          "renders":[NAMES[m] for m in modes]}
+          "render":OUTPUT_NAME}
     (a.output/"render-spec.json").write_text(json.dumps(spec,indent=2)+"\n",encoding="utf-8")
     print("Render complete.")
 
