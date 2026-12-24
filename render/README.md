@@ -47,7 +47,7 @@ python render/render.py --mode phase --duration 8 --output renders/phase-8s
 python render/render.py --mode all --width 3840 --height 2160 --fps 30 --output renders/4k
 ```
 
-The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration. Use `--mode new` to render only the five trace-led variations or `--mode all` for the complete nine-preset set. A GitHub Actions smoke test renders every preset at a reduced frame size and verifies its encoded delivery properties.
+The renderer creates controlled motion frames in a browser canvas, records the stream, then encodes H.264 with FFmpeg. All nine directions now share a restrained analogue finish: deterministic fine grain, gate weave, dust, vertical scratches, frame-edge calibration ticks, perforation windows and a travelling exposure line. The logo geometry receives only a sub-pixel transport weave; the source paths are never altered. The final output is padded to the exact requested frame count so every clip has a clean, consistent duration. Use `--mode new` to render only the five trace-led variations or `--mode all` for the complete nine-preset set. A GitHub Actions smoke test renders every preset at a reduced frame size and verifies its encoded delivery properties.
 
 ## Motion directions
 
