@@ -146,6 +146,12 @@ canvas{display:block;width:100vw;height:100vh}
 const S=__SCENE__, SVG_MARKUP=__SVG__, W=__W__, H=__H__, FPS=__FPS__;
 const P=S.palette_values, L=S.title_layout||'center', canvas=document.getElementById('frame');
 const c=canvas.getContext('2d',{alpha:false});
+const filmNoise=document.createElement('canvas');filmNoise.width=320;filmNoise.height=180;
+const filmCtx=filmNoise.getContext('2d'),filmData=filmCtx.createImageData(320,180);
+let filmSeed=271828;
+for(let i=0;i<filmData.data.length;i+=4){filmSeed=(filmSeed*16807)%2147483647;const n=filmSeed%256;filmData.data[i]=n;filmData.data[i+1]=n;filmData.data[i+2]=n;filmData.data[i+3]=255}
+filmCtx.putImageData(filmData,0,0);
+const filmPattern=c.createPattern(filmNoise,'repeat');
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 const out=v=>1-Math.pow(1-clamp(v),3);
@@ -287,25 +293,32 @@ function drawFrame(layout){
   c.stroke();c.restore();
 }
 function drawScreenFinish(sec){
-  if(S.screen_profile!=='crt')return;
   c.save();
-  c.fillStyle='rgba(0,0,0,.15)';
-  for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1);
-  const reflection=c.createLinearGradient(W*.08,0,W*.82,H);
-  reflection.addColorStop(0,'rgba(255,255,255,.035)');
-  reflection.addColorStop(.32,'rgba(255,255,255,.006)');
-  reflection.addColorStop(1,'rgba(255,255,255,0)');
-  c.fillStyle=reflection;c.fillRect(0,0,W,H);
-  const vignette=c.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
-  vignette.addColorStop(0,'rgba(0,0,0,0)');
-  vignette.addColorStop(1,'rgba(0,0,0,.4)');
-  c.fillStyle=vignette;c.fillRect(0,0,W,H);
-  c.globalAlpha=.012+.006*(.5+.5*Math.sin(sec*38));
-  c.fillStyle='#fff';c.fillRect(0,H*.32,W,H*.12);
-  c.restore();
+  if(S.screen_profile==='crt'){
+    c.fillStyle='rgba(0,0,0,.13)';
+    for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1);
+    const reflection=c.createLinearGradient(W*.08,0,W*.82,H);
+    reflection.addColorStop(0,'rgba(255,255,255,.035)');reflection.addColorStop(.32,'rgba(255,255,255,.006)');reflection.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=reflection;c.fillRect(0,0,W,H);
+    const vignette=c.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
+    vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.36)');c.fillStyle=vignette;c.fillRect(0,0,W,H);
+  }
+  const phase=(sec%S.duration)/S.duration;
+  c.strokeStyle='rgba(190,205,190,.20)';c.lineWidth=1;c.strokeRect(W*.025,H*.025,W*.95,H*.95);
+  c.strokeStyle='rgba(190,205,190,.34)';
+  for(const [x,y,sx,sy] of [[W*.025,H*.025,1,1],[W*.975,H*.025,-1,1],[W*.025,H*.975,1,-1],[W*.975,H*.975,-1,-1]]){c.beginPath();c.moveTo(x+sx*25,y);c.lineTo(x,y);c.lineTo(x,y+sy*25);c.stroke()}
+  c.globalCompositeOperation='soft-light';c.globalAlpha=.052;c.fillStyle=filmPattern;c.fillRect(0,0,W,H);
+  c.globalCompositeOperation='screen';
+  for(let i=0;i<22;i++){const x=(i*317+phase*(1+(i%4))*W)%W,y=(i*197+phase*(1+(i%3))*H)%H;c.globalAlpha=.07+(i%4)*.018;c.fillStyle='#e9eee6';c.fillRect(x,y,1+(i%2),1+(i%2))}
+  for(let i=0;i<3;i++){const x=(i*631+phase*(i+1)*W)%W;c.globalAlpha=.045;c.fillStyle='#e8e9df';c.fillRect(x,0,1,H)}
+  const leak=c.createRadialGradient(W*.02,H*.08,0,W*.02,H*.08,W*.72),leakAlpha=.025+.018*(.5+.5*Math.sin(phase*Math.PI*2));
+  leak.addColorStop(0,'rgba(211,151,101,'+leakAlpha+')');leak.addColorStop(1,'rgba(211,151,101,0)');
+  c.globalAlpha=1;c.fillStyle=leak;c.fillRect(0,0,W,H);c.restore();
 }
 
 function draw(sec){
+  const phase=(sec%S.duration)/S.duration;
+  c.save();c.translate(Math.sin(phase*Math.PI*2)*1.2,Math.cos(phase*Math.PI*2)*.75);
   background();
   drawFrame(L);
   const enter=out((sec-.05)/.7),leave=1-smooth((sec-(S.duration-.8))/.8);
@@ -354,19 +367,26 @@ function draw(sec){
   c.font='500 '+Math.min(W*.054,H*.098)+'px "DM Mono",monospace';
   c.fillText(S.year,yearX,titleY+H*.265+(1-yearIn)*H*.025);c.restore();
   drawScreenFinish(sec);
-
+  c.restore();
 }
 window.record=async function(duration,fps){
   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';
-  const stream=canvas.captureStream(fps),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:24000000}),chunks=[];
+  let stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
+  if(!track||!track.requestFrame){stream.getTracks().forEach(t=>t.stop());stream=canvas.captureStream(fps);track=null}
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:24000000}),chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const stopped=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=e=>reject(e.error||Error('Recorder failed'))});
-  rec.start(250);const start=performance.now();
-  await new Promise(resolve=>{function tick(now){const t=(now-start)/1000;draw(Math.min(duration,t));if(t>=duration){rec.stop();resolve()}else requestAnimationFrame(tick)}draw(0);requestAnimationFrame(tick)});
+  rec.start(250);
+  const frames=Math.round(duration*fps);
+  for(let frame=0;frame<frames;frame++){
+    draw(frame/fps);if(track)track.requestFrame();
+    await new Promise(resolve=>setTimeout(resolve,1000/fps));
+  }
+  if(rec.state!=='inactive')rec.stop();
   await stopped;stream.getTracks().forEach(t=>t.stop());
   const blob=new Blob(chunks,{type:mime}),bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
-  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+32768,bytes.length)));
-  return {base64:btoa(binary),size:blob.size};
+  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(bytes.length,i+32768)));
+  return {base64:btoa(binary),size:blob.size,frames};
 };
 draw(0);
 </script>
