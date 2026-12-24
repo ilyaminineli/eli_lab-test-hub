@@ -19,7 +19,8 @@ The canonical registry is `render/title_presets.json`, shared by the browser UI 
 | Broadcast / Center     | Centered event slate              | Analogue film finish                         |
 | JIHANKI CRT / Terminal | Asymmetric terminal slate         | Analogue finish + scanlines, reflection, vignette |
 | Archive Plate          | Archive-oriented asymmetric plate | CRT                                          |
-| Identity Signal        | Centered identity lockup          | Clean, Nonbinary palette                     |
+| Identity Signal        | Centered identity lockup          | Analogue finish, Nonbinary palette           |
+| New Year / JIHANKI      | Terminal New Year composition     | Amber CRT + analogue finish                 |
 
 The Nonbinary palette uses yellow as the signal accent, white for primary information, purple as restrained ambient/secondary colour, and charcoal-black for the ground. It avoids a literal flag stripe and keeps the purple glow controlled.
 
