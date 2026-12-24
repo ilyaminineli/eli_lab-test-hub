@@ -3774,6 +3774,7 @@ remain with us.</textarea>
         filmCtx.putImageData(filmData,0,0);
         const filmPattern=c.createPattern(filmNoise,"repeat");
         const monitor = canvas.closest(".title-monitor");
+        const titlePanel=document.getElementById("panel-titles");
         let W = canvas.width,
           H = canvas.height;
         const DURATION = 8;
@@ -4546,6 +4547,8 @@ remain with us.</textarea>
             paused = false;
             play.textContent = "Ⅱ  PAUSE";
           }
+          cancelAnimationFrame(raf);
+          if(!titlePanel.hidden&&!paused)raf=requestAnimationFrame(tick);
         }
         async function exportTitleWebm(){
           if(recording)return;
@@ -4576,7 +4579,7 @@ remain with us.</textarea>
           finally{
             stream.getTracks().forEach(t=>t.stop());recording=false;webmButton.disabled=false;play.disabled=false;replayButton.disabled=false;webmButton.textContent="↓ RENDER WEBM";
             paused=!resumeAfter;
-            if(resumeAfter){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}
+            if(resumeAfter&&!titlePanel.hidden){started=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick)}
             else draw(elapsed%DURATION);
           }
         }
@@ -4662,14 +4665,21 @@ remain with us.</textarea>
         play.addEventListener("click", () => {
           paused = !paused;
           if (paused) {
+            cancelAnimationFrame(raf);
             play.textContent = "▶  RESUME";
             status.textContent = "PAUSED / HOLD";
           } else {
             started = performance.now() - elapsed * 1000;
             play.textContent = "Ⅱ  PAUSE";
             status.textContent = "PLAYING / 8 SEC LOOP";
+            cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
           }
         });
+        document.querySelectorAll("[data-tool-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+          if(tab.dataset.toolTab==="titles"){
+            if(!paused&&!recording){started=performance.now()-elapsed*1000;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+          }else cancelAnimationFrame(raf);
+        }));
         document
           .getElementById("titleReplay")
           .addEventListener("click", restart);
