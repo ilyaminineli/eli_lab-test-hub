@@ -73,27 +73,32 @@ jobs:
           assert abs(float(data["format"]["duration"]) - 6.0) < .02
           print("verified New Year JIHANKI sequence", json.dumps(data, sort_keys=True))
           PY
-      - name: Render unified Logo WebM
-        run: python render/render.py --width 640 --height 360 --fps 30 --duration 3 --output smoke-renders
+      - name: Render all Logo motion studies
+        run: python render/render.py --mode all --output smoke-renders
       - name: Verify Logo WebM delivery
         run: |
           python - <<'PY'
           import json, pathlib, subprocess
           root = pathlib.Path("smoke-renders")
           spec = json.loads((root / "render-spec.json").read_text())
-          assert spec["frame_count"] == 90
-          path = root / spec["render"]
-          data = json.loads(subprocess.check_output([
-              "ffprobe", "-v", "error", "-show_entries",
-              "stream=codec_name,width,height,r_frame_rate",
-              "-show_entries", "format=duration", "-of", "json", str(path)
-          ]))
-          stream = data["streams"][0]
-          assert stream["codec_name"] in {"vp9", "vp8"}
-          assert (stream["width"], stream["height"]) == (640, 360)
-          assert stream["r_frame_rate"] == "30/1"
-          assert abs(float(data["format"]["duration"]) - 3.0) < .12
-          print("verified unified Logo WebM", json.dumps(data, sort_keys=True))
+          expected = {"lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade", "identity"}
+          assert {item["mode"] for item in spec["renders"]} == expected
+          for item in spec["renders"]:
+              path = root / item["render"]
+              data = json.loads(subprocess.check_output([
+                  "ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                  "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_read_frames",
+                  "-show_entries", "packet=pts_time", "-show_packets", "-of", "json", str(path)
+              ]))
+              stream = data["streams"][0]
+              assert stream["codec_name"] in {"vp9", "vp8"}, (item["mode"], stream)
+              assert (stream["width"], stream["height"]) == (1920, 1080), (item["mode"], stream)
+              assert stream["r_frame_rate"] == "30/1", (item["mode"], stream)
+              assert int(stream["nb_read_frames"]) == 240, (item["mode"], stream)
+              pts = [float(packet["pts_time"]) for packet in data["packets"] if "pts_time" in packet]
+              assert len(pts) == 240, (item["mode"], len(pts))
+              assert abs((max(pts) - min(pts)) - (239 / 30)) < .15, (item["mode"], pts[-1])
+              print("verified Logo mode", item["mode"], "240 frames", f"{max(pts)-min(pts):.3f}s")
           PY
       - name: Upload smoke renders
         if: always()
