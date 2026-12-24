@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -198,8 +199,13 @@ def main() -> None:
                 page.locator("#personalExport").click()
             scene_download = download_info.value
             assert scene_download.suggested_filename.endswith(".webm"), "Scene render should download as a WebM video."
-            scene_script = (ROOT / "index.html").read_text(encoding="utf-8").split('const canvas=document.getElementById("personalCanvas")', 1)[1].split("</script>", 1)[0]
+            page_source = (ROOT / "index.html").read_text(encoding="utf-8")
+            scene_scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", page_source)
+            scene_script = next((script for script in scene_scripts if 'getElementById("personalCanvas")' in script), "")
+            assert scene_script, "Could not locate the Scenes renderer script."
             assert "fillText" not in scene_script and "strokeText" not in scene_script, "Scene canvas must remain free of greeting copy."
+            for scene_kind in ("kiln", "gallery", "edit", "bus", "rooftop", "printroom", "table", "winterroad", "deck", "trainwindow"):
+                assert f'case "{scene_kind}"' in scene_script, f"Missing renderer for scene kind: {scene_kind}."
 
             page.locator('[data-tool-tab="texts"]').click()
             assert page.locator("#panel-texts").is_visible()
