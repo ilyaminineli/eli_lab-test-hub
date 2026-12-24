@@ -2097,6 +2097,8 @@
       .text-field input[type="range"]{padding:0;accent-color:var(--acid)}
       .text-copy-grid{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:14px;padding:16px 18px}
       .text-note{padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.7}
+      .text-note a{color:#dce4dc;text-decoration:none;border-bottom:1px solid #647267}
+      .text-note a:hover{color:var(--acid)}
       .text-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#111613}
       .text-toolbar-group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
       @media(max-width:850px){.text-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.text-copy-grid{grid-template-columns:1fr 1fr}.text-copy-grid .text-field:nth-child(2){grid-column:span 2}}
@@ -6176,12 +6178,16 @@ remain with us.</textarea>
           ctx.save();ctx.translate(gateX,gateY);
           drawGround(sec,ink);
           const layout=style.value,alignMode=layout==="center"?"center":align.value;
-          const x=layout==="center"?W*.5:layout==="terminal"?W*.13:layout==="caption"?W*.09:alignMode==="right"?W*.87:alignMode==="center"?W*.5:W*.13;
+          const x=layout==="center"?W*.5:layout==="terminal"?W*.13:layout==="caption"?(alignMode==="right"?W*.91:alignMode==="center"?W*.5:W*.09):alignMode==="right"?W*.87:alignMode==="center"?W*.5:W*.13;
           const y=H*(Number(position.value)/100);
           if(layout==="terminal"||layout==="caption"){
             ctx.strokeStyle=ink.accent+"88";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W*.09,y-H*.17);ctx.lineTo(W*.91,y-H*.17);ctx.stroke();
             if(layout==="terminal"){ctx.beginPath();ctx.moveTo(W*.09,y+H*.19);ctx.lineTo(W*.91,y+H*.19);ctx.stroke()}
             else{ctx.fillStyle="#05070699";ctx.fillRect(0,y-H*.22,W,H*.43)}
+          }else if(layout==="lower"){
+            ctx.fillStyle="#05070688";ctx.fillRect(0,y-H*.19,W,H*.38);
+            ctx.fillStyle=signalInk;ctx.fillRect(W*.09,y-H*.19,3,H*.38);
+            ctx.fillStyle=signalInk+"88";ctx.fillRect(W*.09,y+H*.19,W*.82,2);
           }
           const intro=clamp((sec-.18)/1.05),exit=clamp((duration-sec-.45)/.7),phase=intro;
           const motionMode=motion.value;
