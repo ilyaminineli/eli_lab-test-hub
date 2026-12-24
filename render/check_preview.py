@@ -287,8 +287,8 @@ def main() -> None:
             assert len(mode_hashes) >= 8, "Logo motion directions should produce distinct rendered frames."
             page.locator('[data-palette="signal"]').click()
             assert page.locator('[data-palette="signal"]').get_attribute("aria-pressed") == "true"
-            page.locator("#logoTempo").fill("1.25")
-            page.locator("#logoEnergy").fill("1.20")
+            page.locator("#logoTempo").evaluate("(el) => { el.value = '1.25'; el.dispatchEvent(new Event('input', { bubbles: true })); }")
+            page.locator("#logoEnergy").evaluate("(el) => { el.value = '1.20'; el.dispatchEvent(new Event('input', { bubbles: true })); }")
             page.locator('.mode-btn[data-mode="trace"]').click()
             logo_downloads = []
             page.on("download", lambda download: logo_downloads.append(download))
