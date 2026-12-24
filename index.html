@@ -6174,7 +6174,7 @@ Happy New Year, my friends.</textarea>
           let recorder,frame=0,last=0,abortReason="";
           const snapshot={mode,palette,speed,power,elapsed,paused};
           try{
-            recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:14000000});
+            recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:14000000});
             recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
             const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||new Error("Recorder failed"));});
             recorder.start(1000);
