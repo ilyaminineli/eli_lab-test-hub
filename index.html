@@ -3186,6 +3186,7 @@ remain with us.</textarea>
         if(!canvas) return;
         const ctx=canvas.getContext("2d",{alpha:false});
         const select=document.getElementById("personalRecipient");
+        const textBackdrop=document.getElementById("textBackdrop");
         let tabActive=false;
         const status=document.getElementById("personalStatus");
         const play=document.getElementById("personalPlay");
@@ -3637,12 +3638,18 @@ remain with us.</textarea>
         if(reduced)play.textContent="▶ RESUME";
         exportStatus.textContent="SEAMLESS LOOP / 24 SEC";
         document.querySelectorAll("[data-tool-tab]").forEach(tab=>tab.addEventListener("click",()=>{
-          tabActive=tab.dataset.toolTab==="scenes"||tab.dataset.toolTab==="texts";
+          tabActive=tab.dataset.toolTab==="scenes"||(tab.dataset.toolTab==="texts"&&textBackdrop&&textBackdrop.value==="scene");
           cancelAnimationFrame(raf);
           if(tabActive&&!paused&&!reduced){start=performance.now();raf=requestAnimationFrame(draw)}
         }));
         const initialTab=document.querySelector('[data-tool-tab][aria-selected="true"]');
-        tabActive=!!initialTab&&(initialTab.dataset.toolTab==="scenes"||initialTab.dataset.toolTab==="texts");
+        tabActive=!!initialTab&&(initialTab.dataset.toolTab==="scenes"||(initialTab.dataset.toolTab==="texts"&&textBackdrop&&textBackdrop.value==="scene"));
+        if(textBackdrop)textBackdrop.addEventListener("change",()=>{
+          const active=document.querySelector('[data-tool-tab][aria-selected="true"]');
+          tabActive=!!active&&(active.dataset.toolTab==="scenes"||(active.dataset.toolTab==="texts"&&textBackdrop.value==="scene"));
+          cancelAnimationFrame(raf);
+          if(tabActive&&!paused&&!reduced){start=performance.now();raf=requestAnimationFrame(draw)}
+        });
         if(tabActive&&!paused&&!reduced)raf=requestAnimationFrame(draw);
       })();    </script>
     <script>
