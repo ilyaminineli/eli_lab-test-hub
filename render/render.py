@@ -75,7 +75,29 @@ def make_page(paths, width, height, fps):
       b.setLineDash([2,11]);b.strokeStyle='rgba(160,176,161,.05)';b.beginPath();b.arc(W*.5,H*.5,Math.min(W,H)*.25,0,Math.PI*2);b.stroke();b.restore();
     }
     buildBackground();
+    const filmCanvas=document.createElement('canvas');filmCanvas.width=320;filmCanvas.height=180;
+    const filmContext=filmCanvas.getContext('2d'),filmImage=filmContext.createImageData(320,180);
+    let filmSeed=271828;
+    for(let i=0;i<filmImage.data.length;i+=4){filmSeed=(filmSeed*16807)%2147483647;const n=filmSeed%256;filmImage.data[i]=n;filmImage.data[i+1]=n;filmImage.data[i+2]=n;filmImage.data[i+3]=34;}
+    filmContext.putImageData(filmImage,0,0);
     function background(){c.drawImage(bgCanvas,0,0)}
+    function drawFilmFinish(t){
+      c.save();c.globalAlpha=.12;c.globalCompositeOperation='screen';c.drawImage(filmCanvas,0,0,W,H);c.restore();
+      c.save();c.strokeStyle='rgba(185,201,181,.22)';c.lineWidth=1;c.strokeRect(18.5,18.5,W-37,H-37);
+      c.strokeStyle='rgba(214,243,106,.2)';c.lineWidth=1;
+      const tick=18;
+      for(const x of [24,W-24])for(let y=34;y<H-24;y+=Math.round(H/14)){c.beginPath();c.moveTo(x,y);c.lineTo(x+(x< W/2?tick:-tick),y);c.stroke()}
+      c.fillStyle='rgba(214,243,106,.12)';
+      for(let y=48;y<H-36;y+=Math.max(34,Math.round(H/12))){
+        c.fillRect(8,y,9,Math.max(9,H*.012));c.fillRect(W-17,y,9,Math.max(9,H*.012));
+      }
+      c.strokeStyle='rgba(214,243,106,.12)';c.lineWidth=1;
+      const scanY=H*(.12+.76*((t*1.35)%1));c.beginPath();c.moveTo(W*.08,scanY);c.lineTo(W*.92,scanY);c.stroke();
+      c.strokeStyle='rgba(225,233,221,.12)';
+      for(let i=0;i<3;i++){const x=W*(.17+i*.31)+Math.sin(t*5+i*2.4)*7;c.beginPath();c.moveTo(x,0);c.lineTo(x+Math.sin(i+t)*2,H);c.stroke()}
+      for(let i=0;i<9;i++){const x=W*(.09+((i*37)%83)/100)+Math.sin(t*2+i)*5,y=H*((i*29%91)/100);c.globalAlpha=.16+.08*Math.sin(t*4+i);c.fillStyle='#dce8dc';c.beginPath();c.arc(x,y,1+(i%3)*.45,0,Math.PI*2);c.fill()}
+      c.restore();
+    }
     function strokePartial(i,u,color='#d6f36a',width=2.1,glow=0){
       u=clamp(u);if(u<=0)return;
       c.save();c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.globalAlpha=Math.min(1,u*1.8);
@@ -102,7 +124,7 @@ def make_page(paths, width, height, fps):
     }
     function draw(mode,t){
       background();const scale=W*.705/1375.25,x0=(W-1375.25*scale)/2,y0=(H-745.83*scale)/2;
-      c.save();c.translate(x0,y0);c.scale(scale,scale);
+      c.save();c.translate(x0+Math.sin(t*Math.PI*6)*.75,y0+Math.cos(t*Math.PI*4)*.55);c.scale(scale,scale);
       const states=paths.map((p,i)=>{let x=0,y=0,a=1,tr=0,dash=lens[i];
         if(mode==='lock'){const u=clamp((t-(.075+i*.036))/.47),e=back(u);x=OFF[i][0]*(1-e);y=OFF[i][1]*(1-e);a=out(u);if(u>0&&u<1){x+=Math.sin(u*Math.PI)*2.5;y-=Math.sin(u*Math.PI)*1.8}}
         else if(mode==='trace'){const u=clamp((t-(.075+i*.018))/.53);a=smooth((t-.62)/.12);tr=u>0?1-smooth((t-.56)/.12):0;dash=lens[i]*(1-out(u))}
@@ -169,6 +191,7 @@ def make_page(paths, width, height, fps):
       if(mode==='raster'){ba=.8*(1-smooth((t-.72)/.1));by=H*(.13+.74*smooth((t-.03)/.74))}
       if(mode==='comet'){const p=c.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.min(W,H)*.32);p.addColorStop(0,'rgba(214,243,106,.06)');p.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=p;c.fillRect(0,0,W,H)}
       if(ba>0){const g=c.createLinearGradient(W*.08,0,W*.92,0);g.addColorStop(0,'rgba(214,243,106,0)');g.addColorStop(.5,'rgba(214,243,106,'+(ba*.9)+')');g.addColorStop(1,'rgba(214,243,106,0)');c.fillStyle=g;c.fillRect(W*.08,by,W*.84,2)}
+      drawFilmFinish(t);
     }
     window.recordClip=async function(mode,duration){
       const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm;codecs=vp8';
