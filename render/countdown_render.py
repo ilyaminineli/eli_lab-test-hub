@@ -339,7 +339,18 @@ def analog_finish(image):
             px[x,y]=int(125*max(0.0,(distance-.48)/.52)**1.8)
     mask=mask.resize((w,h),Image.Resampling.BILINEAR)
     dark=Image.new("RGB",(w,h),(0,0,0))
-    return Image.composite(dark,image,mask)
+    image=Image.composite(dark,image,mask)
+    # Fine film-gate apertures and registration ticks echo the browser JIHANKI treatment.
+    detail=Image.new("RGBA",(w,h),(0,0,0,0)); d=ImageDraw.Draw(detail)
+    for i in range(12):
+        y=int(h*(.085+i*.075)); aperture=max(5,int(w*.012))
+        d.rectangle((int(w*.012),y-8, int(w*.024),y+8),fill=(7,9,7,205),outline=(220,211,190,70),width=1)
+        d.rectangle((int(w*.976),y-8, int(w*.988),y+8),fill=(7,9,7,205),outline=(220,211,190,70),width=1)
+    for i in range(13):
+        x=int(w*(.14+i*.06)); length=max(3,int(h*(.010 if i%3==0 else .005)))
+        d.line((x,int(h*.045),x,int(h*.045)+length),fill=(210,198,168,95),width=1)
+        d.line((x,int(h*.955),x,int(h*.955)-length),fill=(210,198,168,95),width=1)
+    return Image.alpha_composite(image.convert("RGBA"),detail).convert("RGB")
 
 
 def jihanki_sequence_overlay(image,mode,progress,target_label="",custom=None):
