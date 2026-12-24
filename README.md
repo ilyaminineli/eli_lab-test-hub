@@ -8,7 +8,7 @@ Local-first render workspace with independent **Titles**, **Logo**, **Countdown*
 - **Logo** — original six-part identity animation and nine vector-motion directions. Its standalone renderer remains available.
 - **Countdown** — a deterministic New Year / custom countdown renderer with analog clock presets, timezone-aware Japanese date labels, and an evolving 25-second fireworks finale for the New Year / JIHANKI Clock preset.
 - **Scenes** — an independent background-scene library for the spoken New Year address: five main-speech compositions, three place interludes, ten personalized environments, and eight additional intercut plates. All 26 scenes are text-free and retain their original geometric compositions. Their motion is phase-locked to the selected loop period, with snowfall, low fog, drifting dust, light leaks, gate weave, registration drift and muted print colours. The selector is grouped by speech, places, personal greetings and intercuts. The browser renderer exports 1920 × 1080 / 30 fps WebM clips from 2 seconds up to one hour; the selected duration is also the seamless loop period.
-- **Texts** — an independent typographic insert desk with three editable tracks (kicker, primary and secondary), five compositions, six reveal behaviours, scene-plate or matte backgrounds, alignment, scale, vertical placement and grain controls. It exports clean 1920 × 1080 / 30 fps WebM clips up to 120 seconds.
+- **Texts** — an independent typographic insert desk with three editable tracks (kicker, primary and secondary), five compositions, six reveal behaviours, scene-plate or matte backgrounds, alignment, scale, vertical placement and grain controls. It exports clean 1920 × 1080 / 30 fps WebM clips up to 120 seconds. See [render/TEXTS.md](render/TEXTS.md).
 
 ## Preset architecture
 
@@ -16,8 +16,8 @@ The canonical registry is `render/title_presets.json`, shared by the browser UI 
 
 | Preset                 | Composition                       | Display                                      |
 | ---------------------- | --------------------------------- | -------------------------------------------- |
-| Broadcast / Center     | Centered event slate              | Clean                                        |
-| JIHANKI CRT / Terminal | Asymmetric terminal slate         | Subtle scanlines, glass reflection, vignette |
+| Broadcast / Center     | Centered event slate              | Analogue film finish                         |
+| JIHANKI CRT / Terminal | Asymmetric terminal slate         | Analogue finish + scanlines, reflection, vignette |
 | Archive Plate          | Archive-oriented asymmetric plate | CRT                                          |
 | Identity Signal        | Centered identity lockup          | Clean, Nonbinary palette                     |
 
