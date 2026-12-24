@@ -188,7 +188,7 @@ def main() -> None:
                 page.wait_for_timeout(40)
             assert page.locator("#personalStatus").inner_text() == "SCENE 36 / 36"
             scene_select.select_option("18")
-            assert page.locator("#personalStatus").inner_text() == "SCENE 19 / 26"
+            assert page.locator("#personalStatus").inner_text() == "SCENE 19 / 36"
             assert page.locator("#personalDuration").input_value() == "24"
             assert page.locator("#personalExportStatus").inner_text() == "SEAMLESS LOOP / 24 SEC"
             page.locator("#personalDuration").fill("2")
@@ -283,7 +283,7 @@ def main() -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
-    print("local Title Studio, Countdown, 26 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
+    print("local Title Studio, Countdown, 36 analogue scene plates, and Logo preview verified: " + ", ".join(EXPECTED))
 
 
 if __name__ == "__main__":
