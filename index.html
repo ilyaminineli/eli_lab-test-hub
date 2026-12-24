@@ -3344,6 +3344,7 @@
           if(!paused&&!reduced)raf=requestAnimationFrame(draw);
         }
         function selectScene(n){
+          cancelAnimationFrame(raf);
           if(hasFrame&&!paused&&!reduced){
             previousCtx.clearRect(0,0,W,H);previousCtx.drawImage(canvas,0,0,W,H);
             transitionAt=performance.now();
