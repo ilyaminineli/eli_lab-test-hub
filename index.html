@@ -6162,45 +6162,113 @@ Happy New Year, my friends.</textarea>
         play.addEventListener("click",()=>setPaused(!paused));
         replay.addEventListener("click",()=>{elapsed=0;started=performance.now();setPaused(false);draw(0);});
         function tick(now){if(!paused&&!exporting&&!document.hidden&&!panel.hidden){elapsed=(now-started)/1000;draw(elapsed);timeline.style.transform="scaleX("+((elapsed%DURATION)/DURATION)+")";}raf=requestAnimationFrame(tick);}
+        const bytes=(...parts)=>{const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;};
+        const hex=id=>Uint8Array.from(id.match(/../g).map(v=>parseInt(v,16)));
+        const sizeVint=value=>{let length=1;while(length<8&&value>=Math.pow(2,7*length)-1)length++;const out=new Uint8Array(length);let n=value;for(let i=length-1;i>=0;i--){out[i]=n&255;n=Math.floor(n/256);}out[0]|=1<<(8-length);return out;};
+        const element=(id,data)=>bytes(hex(id),sizeVint(data.length),data);
+        const uint=value=>{let n=BigInt(value),arr=[];do{arr.unshift(Number(n&255n));n>>=8n;}while(n>0n);return Uint8Array.from(arr);};
+        const str=value=>new TextEncoder().encode(value);
+        const float64=value=>{const a=new Uint8Array(8);new DataView(a.buffer).setFloat64(0,value,false);return a;};
+        const float32=value=>{const a=new Uint8Array(4);new DataView(a.buffer).setFloat32(0,value,false);return a;};
+        function muxWebm(encoded,codec){
+          const codecId=codec.startsWith("vp09")?"V_VP9":"V_VP8";
+          const ebml=element("1a45dfa3",bytes(
+            element("4286",uint(1)),element("42f7",uint(1)),element("42f2",uint(4)),
+            element("42f3",uint(8)),element("4282",str("webm")),element("4287",uint(4)),element("4285",uint(2))
+          ));
+          const info=element("1549a966",bytes(
+            element("2ad7b1",uint(1000000)),element("4489",float64(DURATION*1000)),
+            element("4d80",str("ELI_LAB")),element("5741",str("ELI_LAB"))
+          ));
+          const video=element("e0",bytes(
+            element("b0",uint(W)),element("ba",uint(H)),element("2383e3",float32(FPS))
+          ));
+          const track=element("ae",bytes(
+            element("d7",uint(1)),element("73c5",uint(1)),element("83",uint(1)),
+            element("9c",uint(0)),element("23e383",uint(Math.round(1000000000/FPS))),
+            element("86",str(codecId)),video
+          ));
+          const tracks=element("1654ae6b",track);
+          const clusters=[],clusterOffsets=[];
+          for(let start=0;start<encoded.length;start+=FPS){
+            const group=encoded.slice(start,start+FPS),base=Math.round(group[0].timestamp/1000),blocks=[];
+            for(const frame of group){
+              const relative=Math.round(frame.timestamp/1000)-base;
+              const stamp=new Uint8Array(2);new DataView(stamp.buffer).setInt16(0,relative,false);
+              const flags=Uint8Array.of(frame.type==="key"?0x80:0x00);
+              blocks.push(element("a3",bytes(Uint8Array.of(0x81),stamp,flags,frame.data)));
+            }
+            clusters.push(element("1f43b675",bytes(element("e7",uint(base)),...blocks)));
+          }
+          let segmentOffset=info.length+tracks.length;
+          const cues=[];
+          clusters.forEach((cluster,index)=>{
+            clusterOffsets.push(segmentOffset);segmentOffset+=cluster.length;
+            cues.push(element("bb",bytes(
+              element("b3",uint(index*1000)),
+              element("b7",bytes(element("f7",uint(1)),element("f1",uint(clusterOffsets[index]))))
+            )));
+          });
+          const cueIndex=element("1c53bb6b",bytes(...cues));
+          const segment=element("18538067",bytes(info,tracks,...clusters,cueIndex));
+          return bytes(ebml,segment);
+        }
         async function exportWebm(){
           if(exporting)return;
-          if(!canvas.captureStream||!window.MediaRecorder){status.textContent="WEBM NOT SUPPORTED";return;}
+          if(typeof VideoEncoder==="undefined"||typeof VideoFrame==="undefined"){
+            status.textContent="WEB CODECS NOT SUPPORTED IN THIS BROWSER";return;
+          }
           if(document.hidden){status.textContent="KEEP THE LOGO TAB VISIBLE DURING EXPORT";return;}
-          const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(v=>MediaRecorder.isTypeSupported(v));
-          if(!mime){status.textContent="NO WEBM ENCODER";return;}
-          exporting=true;exportButton.disabled=true;play.disabled=true;replay.disabled=true;modeButtons.forEach(b=>b.disabled=true);status.textContent="RENDERING / 240 FRAMES";
-          const stream=canvas.captureStream(0),track=stream.getVideoTracks()[0],chunks=[];
-          if(!track||typeof track.requestFrame!=="function"){stream.getTracks().forEach(t=>t.stop());exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);status.textContent="FRAME-CONTROLLED CAPTURE UNAVAILABLE";return;}
-          let recorder,frame=0,last=0,abortReason="";
-          const snapshot={mode,palette,speed,power,elapsed,paused};
+          exporting=true;exportButton.disabled=true;play.disabled=true;replay.disabled=true;modeButtons.forEach(b=>b.disabled=true);
+          status.textContent="PREPARING / WEB CODECS";
+          let encoder=null;
           try{
-            recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:14000000});
-            recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-            const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=e=>reject(e.error||new Error("Recorder failed"));});
-            recorder.start(1000);
-            const total=FPS*DURATION,frameMs=1000/FPS,origin=performance.now();
-            await new Promise((resolve,reject)=>{
-              const step=now=>{
-                try{
-                  if(document.hidden){abortReason="TAB HIDDEN — EXPORT CANCELLED";reject(new Error(abortReason));return;}
-                  if(frame>=total){resolve();return;}
-                  const target=origin+frame*frameMs;
-                  if(now+1<target){requestAnimationFrame(step);return;}
-                  if(last&&now-last>180){abortReason="FRAME DEADLINE MISSED — RETRY EXPORT";reject(new Error(abortReason));return;}
-                  draw(frame/FPS);track.requestFrame();last=now;frame++;
-                  requestAnimationFrame(step);
-                }catch(error){reject(error);}
-              };
-              draw(0);track.requestFrame();frame=1;last=performance.now();requestAnimationFrame(step);
+            const base={width:W,height:H,bitrate:14000000,framerate:FPS,hardwareAcceleration:"no-preference"};
+            let config=null;
+            for(const codec of ["vp09.00.10.08","vp8"]){
+              const candidate={...base,codec};
+              const support=await VideoEncoder.isConfigSupported(candidate);
+              if(support.supported){config=support.config;break;}
+            }
+            if(!config)throw new Error("No supported WebCodecs VP9 or VP8 encoder.");
+            const encoded=[];
+            encoder=new VideoEncoder({
+              output:chunk=>{
+                const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
+                encoded.push({timestamp:chunk.timestamp,type:chunk.type,data});
+              },
+              error:error=>{status.textContent="ENCODER ERROR / "+error.message;}
             });
-            recorder.stop();await stopped;
-            const blob=new Blob(chunks,{type:mime});if(!blob.size)throw new Error("Empty WebM output");
-            const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="eli-lab-logo-"+mode+".webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-            status.textContent="READY / "+frame+" FRAMES / "+(blob.size/1048576).toFixed(1)+" MB";
-          }catch(error){if(recorder&&recorder.state!=="inactive")recorder.stop();status.textContent="EXPORT FAILED / "+error.message;}
-          finally{
-            stream.getTracks().forEach(t=>t.stop());exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);
-            mode=snapshot.mode;palette=snapshot.palette;speed=snapshot.speed;power=snapshot.power;elapsed=snapshot.elapsed;paused=snapshot.paused;started=performance.now()-elapsed*1000;draw(elapsed);
+            encoder.configure(config);
+            const total=FPS*DURATION,frameDuration=Math.round(1000000/FPS);
+            for(let frame=0;frame<total;frame++){
+              if(document.hidden)throw new Error("TAB HIDDEN — EXPORT CANCELLED");
+              draw(frame/FPS);
+              const videoFrame=new VideoFrame(canvas,{timestamp:Math.round(frame*1000000/FPS),duration:frameDuration});
+              encoder.encode(videoFrame,{keyFrame:frame%FPS===0});
+              videoFrame.close();
+              if(frame%FPS===FPS-1){
+                status.textContent="ENCODING / "+(frame+1)+" OF "+total+" FRAMES";
+                await encoder.flush();
+                await new Promise(resolve=>requestAnimationFrame(resolve));
+              }
+            }
+            await encoder.flush();
+            if(encoded.length!==total)throw new Error("Frame count mismatch: encoded "+encoded.length+" of "+total+".");
+            encoded.sort((x,y)=>x.timestamp-y.timestamp);
+            const webm=muxWebm(encoded,config.codec);
+            const blob=new Blob([webm],{type:"video/webm"});
+            if(!blob.size)throw new Error("Empty WebM output.");
+            const url=URL.createObjectURL(blob),link=document.createElement("a");
+            link.href=url;link.download="eli-lab-logo-"+mode+".webm";link.click();
+            setTimeout(()=>URL.revokeObjectURL(url),30000);
+            status.textContent="READY / "+encoded.length+" FRAMES / "+(blob.size/1048576).toFixed(1)+" MB";
+          }catch(error){
+            status.textContent="EXPORT FAILED / "+error.message;
+          }finally{
+            if(encoder&&encoder.state!=="closed")encoder.close();
+            exporting=false;exportButton.disabled=false;play.disabled=false;replay.disabled=false;modeButtons.forEach(b=>b.disabled=false);
+            started=performance.now()-elapsed*1000;draw(elapsed);
           }
         }
         exportButton.addEventListener("click",exportWebm);
