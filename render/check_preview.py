@@ -209,6 +209,9 @@ def main() -> None:
                 assert page.locator("#textCanvas").evaluate("(c) => c.width === 1920"), "Text composition must remain renderable."
             page.locator("#textSceneMirror").select_option("25")
             assert page.locator("#personalRecipient").input_value() == "25", "Text desk scene selection must stay synchronized with Scenes."
+            page.locator("#textPrimary").fill("冬の夜に\nまだ見ぬ景色へ")
+            page.wait_for_timeout(100)
+            assert page.locator("#textCanvas").evaluate("(c) => c.width === 1920"), "Japanese multiline text must remain renderable."
             page.locator("#textBackdrop").select_option("paper")
             text_canvas = page.locator("#textCanvas")
             text_hash_before = text_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
