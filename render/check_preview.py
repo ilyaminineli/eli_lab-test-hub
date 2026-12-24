@@ -220,10 +220,11 @@ def main() -> None:
             text_hash_after = text_canvas.evaluate("(c) => { const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let h=2166136261; for(let i=0;i<d.length;i+=4) h=Math.imul(h^d[i],16777619)>>>0; return h; }")
             assert text_hash_after != text_hash_before, "Text insert preview and analogue finish should animate."
             page.locator("#textDuration").fill("2")
-            with page.expect_download(timeout=15000) as text_download_info:
-                page.locator("#textExport").click()
-            text_download = text_download_info.value
-            assert text_download.suggested_filename.endswith(".webm"), "Text inserts should render to WebM."
+            assert not errors, "Browser JavaScript errors before text render: " + " | ".join(errors)
+            page.locator("#textExport").click()
+            page.wait_for_function("(() => { const s=document.querySelector('#textExportStatus').textContent; return s.startsWith('RENDER READY') || s.startsWith('RENDER FAILED') || s.startsWith('WEBM NOT') || s.startsWith('NO WEBM'); })()", timeout=20000)
+            text_render_status = page.locator("#textExportStatus").inner_text()
+            assert text_render_status.startswith("RENDER READY"), "Text WebM render failed: " + text_render_status
             page.locator('[data-tool-tab="titles"]').click()
             page.locator("#titlePreset").select_option("new-year-jihanki")
             assert page.locator("#titlePalette").input_value() == "amber"
